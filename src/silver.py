@@ -1,0 +1,232 @@
+import polars as pl
+import json
+import re
+from datetime import datetime
+from pathlib import Path
+import logging
+from typing import Dict, Any
+
+from .config import config
+
+# Configurar logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+class SilverTransformer:
+    """Transforma datos de Bronze a Silver con limpieza y renombrado a español"""
+    
+    def __init__(self):
+        # Cargar esquemas
+        with open(config.BRONZE_SCHEMA_PATH, 'r') as f:
+            self.bronze_schema = json.load(f)
+        
+        with open(config.SILVER_SCHEMA_PATH, 'r') as f:
+            self.silver_schema = json.load(f)
+        
+        # Mapeo de columnas inglés -> español
+        self.column_mapping = {
+            "id": "id",
+            "title": "titulo",
+            "selftext": "texto",
+            "author": "autor",
+            "author_fullname": "autor_nombre_completo",
+            "author_premium": "autor_premium",
+            "author_patreon_flair": "autor_patreon",
+            "author_flair_text": "autor_flair_texto",
+            "author_flair_css_class": "autor_flair_css",
+            "author_flair_type": "autor_flair_tipo",
+            "subreddit": "subreddit_nombre",
+            "subreddit_id": "subreddit_id",
+            "subreddit_name_prefixed": "subreddit_prefijado",
+            "subreddit_type": "subreddit_tipo",
+            "subreddit_subscribers": "subreddit_suscriptores",
+            "created_utc": "fecha_creacion_utc",
+            "created_ts": "fecha_creacion",
+            "edited_bool": "editado",
+            "edited_utc": "editado_fecha",
+            "distinguished": "distinguido",
+            "is_self": "es_texto",
+            "over_18": "es_adulto",
+            "spoiler": "es_spoiler",
+            "locked": "esta_bloqueado",
+            "archived": "archivado",
+            "quarantine": "en_cuarentena",
+            "stickied": "esta_fijado",
+            "is_original_content": "es_original",
+            "is_meta": "es_meta",
+            "is_crosspostable": "es_compartible",
+            "score": "puntaje",
+            "ups": "votos_positivos",
+            "downs": "votos_negativos",
+            "upvote_ratio": "ratio_upvotes",
+            "num_comments": "total_comentarios",
+            "num_crossposts": "total_republicaciones",
+            "view_count": "vistas",
+            "visited": "visitado",
+            "hide_score": "ocultar_puntaje",
+            "send_replies": "enviar_respuestas",
+            "can_mod_post": "puede_mod",
+            "suggested_sort": "orden_sugerido",
+            "domain": "dominio",
+            "url": "url",
+            "url_overridden_by_dest": "url_destino",
+            "permalink": "enlace_permanente",
+            "thumbnail": "miniatura",
+            "thumbnail_height": "miniatura_alto",
+            "thumbnail_width": "miniatura_ancho",
+            "post_hint": "pista_contenido",
+            "is_video": "es_video",
+            "is_gallery": "es_galeria",
+            "media_only": "solo_media",
+            "media": "media_json",
+            "secure_media": "media_segura_json",
+            "media_embed": "media_embed_json",
+            "secure_media_embed": "media_segura_embed_json",
+            "preview": "previsualizacion_json",
+            "gallery_data": "datos_galeria_json",
+            "media_metadata": "metadatos_media_json",
+            "link_flair_text": "flair_texto",
+            "link_flair_css_class": "flair_css",
+            "link_flair_type": "flair_tipo",
+            "link_flair_richtext": "flair_richtext_json",
+            "author_flair_richtext": "autor_flair_richtext_json",
+            "crosspost_parent": "padre_republicacion",
+            "crosspost_parent_list": "lista_republicaciones_json",
+            "parent_whitelist_status": "estado_lista_blanca_padre",
+            "whitelist_status": "estado_lista_blanca",
+            "wls": "wls",
+            "pwls": "pwls",
+            "content_categories": "categorias_contenido_json",
+            "discussion_type": "tipo_discusion",
+            "treatment_tags": "etiquetas_tratamiento_json",
+            "is_robot_indexable": "indexable_por_robot",
+            "author_is_blocked": "autor_bloqueado",
+            "awarders": "premiadores_json",
+            "all_awardings": "premiaciones_json",
+            "total_awards_received": "total_premios",
+            "gilded": "gilded",
+            "gildings": "gildings_json",
+            "poll_data": "datos_encuesta_json"
+        }
+    
+    def clean_text(self, text: str) -> str:
+        """Limpia texto básico"""
+        if not text or text.strip() == "":
+            return ""
+        
+        # Convertir a lowercase
+        text = text.lower()
+        
+        # Remover URLs simples
+        text = re.sub(r'http[s]?://(?:[a-zA-Z]|[0-9]|[$-_@.&+]|[!*\\(\\),]|(?:%[0-9a-fA-F][0-9a-fA-F]))+', '', text)
+        
+        # Remover mentions simples
+        text = re.sub(r'@\w+', '', text)
+        text = re.sub(r'/u/\w+', '', text)
+        text = re.sub(r'u/\w+', '', text)
+        
+        # Limpiar espacios múltiples
+        text = re.sub(r'\\s+', ' ', text)
+        
+        return text.strip()
+    
+    def transform_bronze_to_silver(self) -> None:
+        """Transforma todos los archivos Bronze a Silver"""
+        
+        logger.info("Iniciando transformación Bronze -> Silver")
+        
+        # Leer todos los archivos Parquet de Bronze
+        bronze_files = list(config.BRONZE_DIR.glob("*.parquet"))
+        
+        if not bronze_files:
+            logger.warning("No se encontraron archivos Bronze para procesar")
+            return
+        
+        # Leer y combinar todos los archivos
+        dfs = []
+        for file in bronze_files:
+            try:
+                df = pl.read_parquet(file)
+                dfs.append(df)
+                logger.info(f"Leído {len(df)} registros de {file.name}")
+            except Exception as e:
+                logger.error(f"Error leyendo {file}: {e}")
+                continue
+        
+        if not dfs:
+            logger.error("No se pudieron leer archivos Bronze")
+            return
+        
+        # Combinar todos los DataFrames
+        combined_df = pl.concat(dfs)
+        logger.info(f"Total de registros combinados: {len(combined_df)}")
+        
+        # Eliminar duplicados por ID
+        combined_df = combined_df.unique("id")
+        logger.info(f"Registros únicos después de deduplicación: {len(combined_df)}")
+        
+        # Aplicar transformaciones
+        transformed_df = self._apply_transformations(combined_df)
+        
+        # Guardar resultado
+        self._save_silver_data(transformed_df)
+        
+        logger.info("Transformación Bronze -> Silver completada")
+    
+    def _apply_transformations(self, df: pl.DataFrame) -> pl.DataFrame:
+        """Aplica todas las transformaciones de limpieza y renombrado"""
+        
+        # Aplicar limpieza de texto
+        df = df.with_columns([
+            pl.col("title").map_elements(self.clean_text, return_dtype=pl.String).alias("titulo_limpio"),
+            pl.col("selftext").map_elements(self.clean_text, return_dtype=pl.String).alias("texto_limpio")
+        ])
+        
+        # Convertir timestamps a datetime
+        df = df.with_columns([
+            pl.from_epoch(pl.col("created_utc"), time_unit="s").alias("fecha_creacion_dt")
+        ])
+        
+        # Filtrar contenido adulto si se desea (opcional)
+        # df = df.filter(pl.col("over_18") == False)
+        
+        # Renombrar columnas según mapeo
+        rename_dict = {}
+        for old_col, new_col in self.column_mapping.items():
+            if old_col in df.columns:
+                rename_dict[old_col] = new_col
+        
+        df = df.rename(rename_dict)
+        
+        # Agregar columnas de fecha_creacion en formato datetime
+        if "fecha_creacion_dt" in df.columns:
+            df = df.drop("fecha_creacion_dt")
+        
+        # Usar created_ts que ya viene en formato ISO
+        if "created_ts" in df.columns:
+            df = df.with_columns([
+                pl.col("created_ts").str.to_datetime().alias("fecha_creacion")
+            ])
+        
+        return df
+    
+    def _save_silver_data(self, df: pl.DataFrame) -> None:
+        """Guarda datos transformados en capa Silver"""
+        
+        # Asegurar que el directorio existe
+        config.SILVER_DIR.mkdir(parents=True, exist_ok=True)
+        
+        # Guardar archivo (overwrite)
+        filepath = config.SILVER_DIR / "silver.parquet"
+        df.write_parquet(filepath)
+        
+        logger.info(f"Guardados {len(df)} registros en {filepath}")
+
+def main():
+    """Función principal para ejecutar transformación Silver"""
+    
+    transformer = SilverTransformer()
+    transformer.transform_bronze_to_silver()
+
+if __name__ == "__main__":
+    main()
