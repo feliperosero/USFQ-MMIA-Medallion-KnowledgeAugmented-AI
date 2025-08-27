@@ -14,9 +14,9 @@ class Config:
     REDDIT_USER_AGENT = os.getenv("REDDIT_USER_AGENT", "microbatches-reddit/1.0")
     
     # Configuración de microbatches
-    SUBREDDITS = os.getenv("SUBREDDITS", "politics,worldnews,technology,science").split(",")
-    MICROBATCH_LIMIT = int(os.getenv("MICROBATCH_LIMIT", "50"))
-    MICROBATCH_INTERVAL_SEC = int(os.getenv("MICROBATCH_INTERVAL_SEC", "300"))
+    SUBREDDITS = os.getenv("SUBREDDITS", "politics,worldnews,technology,health,economics,business,technews").split(",")
+    MICROBATCH_LIMIT = int(os.getenv("MICROBATCH_LIMIT", "100"))
+    MICROBATCH_INTERVAL_SEC = int(os.getenv("MICROBATCH_INTERVAL_SEC", "60"))
     
     # Rutas de datos
     BASE_DIR = Path(__file__).parent.parent

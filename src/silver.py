@@ -8,8 +8,19 @@ from typing import Dict, Any
 
 from .config import config
 
-# Configurar logging
-logging.basicConfig(level=logging.INFO)
+# Configurar logging para guardar en archivo
+log_dir = Path(__file__).parent.parent / "logs"
+log_dir.mkdir(parents=True, exist_ok=True)
+log_file = log_dir / "silver.log"
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s',
+    handlers=[
+        logging.FileHandler(log_file),
+        logging.StreamHandler()
+    ]
+)
 logger = logging.getLogger(__name__)
 
 class SilverTransformer:
@@ -157,6 +168,13 @@ class SilverTransformer:
             logger.error("No se pudieron leer archivos Bronze")
             return
         
+        # Registrar tipos de columnas antes de concatenar
+        for i, df in enumerate(dfs):
+            logger.info(f"Tipos de columnas en archivo {i}: {df.schema}")
+        
+        # Eliminar la columna 'extras' antes de concatenar
+        dfs = [df.drop('extras') if 'extras' in df.columns else df for df in dfs]
+        
         # Combinar todos los DataFrames
         combined_df = pl.concat(dfs)
         logger.info(f"Total de registros combinados: {len(combined_df)}")
@@ -164,6 +182,42 @@ class SilverTransformer:
         # Eliminar duplicados por ID
         combined_df = combined_df.unique("id")
         logger.info(f"Registros únicos después de deduplicación: {len(combined_df)}")
+        
+        # Forzar tipos consistentes para todas las columnas
+        for col in combined_df.columns:
+            if combined_df[col].dtype == pl.Null:
+                combined_df = combined_df.with_columns(pl.col(col).fill_null("N/A").cast(pl.Utf8))
+            elif combined_df[col].dtype == pl.Float64:
+                combined_df = combined_df.with_columns(pl.col(col).cast(pl.Float64))
+            elif combined_df[col].dtype == pl.Int64:
+                combined_df = combined_df.with_columns(pl.col(col).cast(pl.Int64))
+            elif combined_df[col].dtype == pl.Boolean:
+                combined_df = combined_df.with_columns(pl.col(col).cast(pl.Boolean))
+            elif combined_df[col].dtype == pl.Utf8:
+                combined_df = combined_df.with_columns(pl.col(col).cast(pl.Utf8))
+        
+        # Validar columnas problemáticas y asignar valores por defecto según su tipo
+        for col in combined_df.columns:
+            try:
+                # Intentar concatenar la columna para validar consistencia
+                _ = pl.concat([pl.DataFrame({col: df[col]}) for df in dfs])
+            except pl.exceptions.SchemaError as e:
+                logger.error(f"Error en la columna '{col}': {e}")
+                # Detectar el tipo de dato y asignar un valor por defecto
+                dtype = combined_df[col].dtype
+                if dtype == pl.Utf8:
+                    default_value = "NA"
+                elif dtype == pl.Int64:
+                    default_value = 0
+                elif dtype == pl.Float64:
+                    default_value = 0.0
+                elif dtype == pl.Boolean:
+                    default_value = False
+                else:
+                    default_value = None
+
+                # Reemplazar valores Null con el valor por defecto
+                combined_df = combined_df.with_columns(pl.col(col).fill_null(default_value))
         
         # Aplicar transformaciones
         transformed_df = self._apply_transformations(combined_df)
@@ -173,8 +227,18 @@ class SilverTransformer:
         
         logger.info("Transformación Bronze -> Silver completada")
     
+    def _cast_null_columns(self, df: pl.DataFrame) -> pl.DataFrame:
+        """Convierte columnas con valores Null a tipos predeterminados"""
+        for column in df.columns:
+            if df[column].dtype == pl.Null:
+                df = df.with_columns(pl.col(column).cast(pl.Utf8))
+        return df
+
     def _apply_transformations(self, df: pl.DataFrame) -> pl.DataFrame:
         """Aplica todas las transformaciones de limpieza y renombrado"""
+        
+        # Convertir columnas con valores Null a tipos predeterminados
+        df = self._cast_null_columns(df)
         
         # Aplicar limpieza de texto
         df = df.with_columns([
@@ -186,9 +250,6 @@ class SilverTransformer:
         df = df.with_columns([
             pl.from_epoch(pl.col("created_utc"), time_unit="s").alias("fecha_creacion_dt")
         ])
-        
-        # Filtrar contenido adulto si se desea (opcional)
-        # df = df.filter(pl.col("over_18") == False)
         
         # Renombrar columnas según mapeo
         rename_dict = {}
@@ -207,6 +268,27 @@ class SilverTransformer:
             df = df.with_columns([
                 pl.col("created_ts").str.to_datetime().alias("fecha_creacion")
             ])
+        
+        # Eliminar columnas complejas si no son necesarias
+        columns_to_drop = ["extras"]
+        # Verificar si la columna 'extras' existe antes de eliminarla
+        columns_to_drop = [col for col in columns_to_drop if col in df.columns]
+        df = df.drop(columns_to_drop)
+
+        # Manejar columnas con valores Null reemplazándolos por 'NA'
+        columns_with_nulls = [
+            "edited_utc", "distinguished", "view_count", "gallery_data",
+            "crosspost_parent", "parent_whitelist_status", "whitelist_status",
+            "poll_data", "discussion_type"
+        ]
+
+        for col in columns_with_nulls:
+            if col in df.columns:
+                df = df.with_columns(pl.col(col).fill_null("NA").cast(pl.Utf8))
+
+        # Eliminar la columna 'extras' si existe
+        if "extras" in df.columns:
+            df = df.drop("extras")
         
         return df
     
