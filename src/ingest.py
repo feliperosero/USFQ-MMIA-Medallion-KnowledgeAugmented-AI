@@ -7,20 +7,30 @@ from pathlib import Path
 import logging
 from tqdm import tqdm
 import time
-
-from .config import config
+from dotenv import load_dotenv
+import importlib
+import src.config as config_module  # Importar el módulo explícitamente
 
 # Configurar logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+# Recargar las variables de entorno
+load_dotenv()
+
+# Forzar recarga del módulo de configuración
+importlib.reload(config_module)
+
+# Crear una nueva instancia de configuración
+config = config_module.Config()
+
+# Validar configuración
+config.validate_env()
+
 class RedditIngestor:
     """Clase para ingestar datos desde Reddit API hacia la capa Bronze"""
     
     def __init__(self):
-        # Validar configuración
-        config.validate_env()
-        
         # Inicializar cliente Reddit
         self.reddit = praw.Reddit(
             client_id=config.REDDIT_CLIENT_ID,
@@ -158,7 +168,12 @@ class RedditIngestor:
     def ingest_microbatch(self) -> None:
         """Ejecuta un microbatch de ingesta desde Reddit"""
         
-        logger.info(f"Iniciando microbatch para subreddits: {config.SUBREDDITS}")
+        logger.info(f"Iniciando microbatch para subreddits: {', '.join(config.SUBREDDITS)}")
+        
+        # Validar que los subreddits no estén vacíos
+        if not config.SUBREDDITS:
+            logger.error("No se encontraron subreddits configurados para la ingesta.")
+            return
         
         all_submissions = []
         
@@ -189,25 +204,42 @@ class RedditIngestor:
     
     def _save_to_parquet(self, submissions: List[Dict[str, Any]]) -> None:
         """Guarda submissions en formato Parquet"""
-        
-        # Crear DataFrame
-        df = pl.DataFrame(submissions)
-        
-        # Eliminar duplicados por ID
-        df = df.unique("id")
-        
-        # Crear nombre de archivo con timestamp
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        filename = f"bronze_{timestamp}.parquet"
-        filepath = config.BRONZE_DIR / filename
-        
-        # Asegurar que el directorio existe
-        config.BRONZE_DIR.mkdir(parents=True, exist_ok=True)
-        
-        # Guardar archivo
-        df.write_parquet(filepath)
-        
-        logger.info(f"Guardado {len(df)} submissions en {filepath}")
+
+        try:
+            # Crear DataFrame con inferencia de esquema extendida
+            df = pl.DataFrame(submissions, infer_schema_length=1000)
+
+            # Forzar tipos de columnas para evitar inconsistencias
+            for column in df.columns:
+                try:
+                    if df[column].dtype == pl.Utf8:
+                        df = df.with_columns(df[column].cast(pl.Utf8).alias(column))
+                    elif df[column].dtype == pl.Int64:
+                        df = df.with_columns(df[column].cast(pl.Int64).alias(column))
+                    elif df[column].dtype == pl.Float64:
+                        df = df.with_columns(df[column].cast(pl.Float64).alias(column))
+                except Exception as e:
+                    logger.warning(f"No se pudo forzar el tipo de la columna {column}: {e}")
+
+            # Eliminar duplicados por ID
+            df = df.unique("id")
+
+            # Crear nombre de archivo con timestamp
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            filename = f"bronze_{timestamp}.parquet"
+            filepath = config.BRONZE_DIR / filename
+
+            # Asegurar que el directorio existe
+            config.BRONZE_DIR.mkdir(parents=True, exist_ok=True)
+
+            # Guardar archivo
+            df.write_parquet(filepath)
+
+            logger.info(f"Guardado {len(df)} submissions en {filepath}")
+        except Exception as e:
+            logger.error(f"Error al guardar submissions en Parquet: {e}")
+            for submission in submissions:
+                logger.debug(f"Submission problemático: {submission}")
 
 def main():
     """Función principal para ejecutar ingesta"""
