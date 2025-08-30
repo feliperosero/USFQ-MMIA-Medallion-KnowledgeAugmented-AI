@@ -1,3 +1,12 @@
+import sys
+from pathlib import Path
+import os
+
+# Ensure the project directory is in the Python path
+project_dir = Path(__file__).resolve().parent.parent
+if str(project_dir) not in sys.path:
+    sys.path.insert(0, str(project_dir))
+
 import praw
 import polars as pl
 import json
@@ -10,6 +19,11 @@ import time
 from dotenv import load_dotenv
 import importlib
 import src.config as config_module  # Importar el módulo explícitamente
+import requests
+from concurrent.futures import ThreadPoolExecutor
+import random
+from requests.exceptions import HTTPError
+from colorama import Fore, Style
 
 # Configurar logging
 logging.basicConfig(level=logging.INFO)
@@ -43,6 +57,8 @@ class RedditIngestor:
             self.bronze_schema = json.load(f)
         
         self.bronze_fields = set(self.bronze_schema["properties"].keys())
+        
+        self.use_pushshift = config.USE_PUSHSHIFT  # Nueva configuración para Pushshift
         
     def extract_submission_data(self, submission) -> Dict[str, Any]:
         """Extrae y estructura datos de un submission de Reddit"""
@@ -165,77 +181,166 @@ class RedditIngestor:
         
         return core_data
     
-    def ingest_microbatch(self) -> None:
-        """Ejecuta un microbatch de ingesta desde Reddit"""
-        
+    def fetch_pushshift_data(self, subreddit: str, limit: int) -> List[Dict[str, Any]]:
+        """Fetch historical data from Pushshift API."""
+        url = f"https://api.pushshift.io/reddit/search/submission/?subreddit={subreddit}&size={limit}"
+        response = requests.get(url)
+        if response.status_code == 200:
+            return response.json().get("data", [])
+        else:
+            logger.error(f"Pushshift API error for subreddit {subreddit}: {response.status_code}")
+            return []
+
+    def fetch_pushshift_data_with_retries(self, subreddit: str, limit: int, max_retries: int = 5, initial_wait: float = 1.0) -> List[Dict[str, Any]]:
+        """Fetch historical data from Pushshift API with retries."""
+        retries = 0
+        wait_time = initial_wait
+
+        while retries < max_retries:
+            try:
+                url = f"https://api.pushshift.io/reddit/search/submission/?subreddit={subreddit}&size={limit}"
+                response = requests.get(url)
+                if response.status_code == 200:
+                    return response.json().get("data", [])
+                else:
+                    logger.error(f"Pushshift API error for subreddit {subreddit}: {response.status_code}")
+                    if response.status_code == 403:
+                        logger.warning("Deshabilitando Pushshift globalmente debido a errores 403.")
+                        self.use_pushshift = False  # Deshabilitar Pushshift globalmente
+                        break  # No reintentar si es un error 403
+            except Exception as e:
+                logger.error(f"Error al conectar con Pushshift: {e}")
+
+            retries += 1
+            logger.warning(f"Reintentando Pushshift ({retries}/{max_retries}) en {wait_time:.2f} segundos...")
+            time.sleep(wait_time)
+            wait_time *= 2  # Incrementar el tiempo de espera exponencialmente
+
+        logger.warning(f"Fallo Pushshift después de {max_retries} intentos. Cambiando a PRAW.")
+        return []  # Retornar lista vacía si falla
+
+    def handle_api_rate_limit(self):
+        """Implementa un backoff exponencial para manejar errores 429."""
+        backoff_time = random.uniform(1, 3)  # Tiempo inicial de espera
+        max_backoff = 60  # Tiempo máximo de espera
+
+        while True:
+            try:
+                yield  # Salir si la solicitud es exitosa
+            except HTTPError as e:
+                if e.response.status_code == 429:
+                    logger.warning(f"Rate limit alcanzado. Esperando {backoff_time:.2f} segundos...")
+                    time.sleep(backoff_time)
+                    backoff_time = min(backoff_time * 2, max_backoff)  # Incrementar tiempo de espera
+                else:
+                    raise  # Re-lanzar otros errores
+
+    def process_subreddit_with_fallback(self, subreddit_name):
+        """Procesa un subreddit con Pushshift y fallback a PRAW."""
+        try:
+            logger.info(f"Procesando r/{subreddit_name}")
+            submissions = []
+
+            # Usar Pushshift solo si está habilitado
+            if self.use_pushshift:
+                submissions = self.fetch_pushshift_data_with_retries(subreddit_name, config.MICROBATCH_LIMIT)
+
+            # Si Pushshift está deshabilitado o no devuelve resultados, usar PRAW
+            if not self.use_pushshift or not submissions:
+                logger.warning(f"Usando PRAW para r/{subreddit_name}")
+                subreddit = self.reddit.subreddit(subreddit_name)
+                submissions = list(subreddit.new(limit=config.MICROBATCH_LIMIT))
+
+            return submissions
+        except Exception as e:
+            logger.error(f"Error procesando subreddit {subreddit_name}: {e}")
+            return []
+
+    def ingest_microbatch(self, show_progress: bool = False) -> None:
+        """Ejecuta un microbatch de ingesta desde Reddit o Pushshift"""
+
         logger.info(f"Iniciando microbatch para subreddits: {', '.join(config.SUBREDDITS)}")
-        
+
         # Validar que los subreddits no estén vacíos
         if not config.SUBREDDITS:
             logger.error("No se encontraron subreddits configurados para la ingesta.")
             return
-        
+
         all_submissions = []
-        
-        for subreddit_name in config.SUBREDDITS:
-            try:
-                logger.info(f"Procesando r/{subreddit_name}")
-                
-                subreddit = self.reddit.subreddit(subreddit_name)
-                submissions = list(subreddit.new(limit=config.MICROBATCH_LIMIT))
-                
-                for submission in tqdm(submissions, desc=f"r/{subreddit_name}"):
-                    try:
-                        submission_data = self.extract_submission_data(submission)
-                        all_submissions.append(submission_data)
-                    except Exception as e:
-                        logger.error(f"Error procesando submission {submission.id}: {e}")
-                        continue
-                        
-            except Exception as e:
-                logger.error(f"Error procesando subreddit {subreddit_name}: {e}")
-                continue
-        
+
+        # Medir el tiempo total de procesamiento
+        start_time = time.time()
+
+        # Registrar el número de posts procesados por subreddit
+        subreddit_post_counts = {}
+
+        def process_subreddit(subreddit_name):
+            submissions = self.process_subreddit_with_fallback(subreddit_name)
+
+            # Personalizar la barra de progreso para cada subreddit
+            if show_progress:
+                submissions = tqdm(
+                    submissions,
+                    desc=f"{Fore.GREEN}Procesando r/{subreddit_name}{Style.RESET_ALL}",
+                    bar_format="{l_bar}{bar:30}{r_bar}"
+                )
+
+            subreddit_post_counts[subreddit_name] = 0
+
+            for submission in submissions:
+                try:
+                    submission_data = self.extract_submission_data(submission)
+                    all_submissions.append(submission_data)
+                    subreddit_post_counts[subreddit_name] += 1
+                except Exception as e:
+                    logger.error(f"Error procesando submission: {e}")
+
+        subreddit_list = config.SUBREDDITS
+
+        # Personalizar la barra de progreso para subreddits
+        if show_progress:
+            subreddit_list = tqdm(
+                subreddit_list,
+                desc=f"{Fore.BLUE}Procesando subreddits{Style.RESET_ALL}",
+                bar_format="{l_bar}{bar:30}{r_bar}"
+            )
+
+        with ThreadPoolExecutor(max_workers=config.THREADS) as executor:
+            executor.map(process_subreddit, subreddit_list)
+
+        # Registrar el tiempo total de procesamiento
+        total_time = time.time() - start_time
+        logger.info(f"Tiempo total de procesamiento: {total_time:.2f} segundos")
+
+        # Registrar el número de posts procesados por subreddit
+        for subreddit, count in subreddit_post_counts.items():
+            logger.info(f"Subreddit: r/{subreddit}, Posts procesados: {count}")
+
         if all_submissions:
-            self._save_to_parquet(all_submissions)
+            self._save_to_partitioned_parquet(all_submissions)
             logger.info(f"Microbatch completado: {len(all_submissions)} submissions guardados")
+            if show_progress:
+                print(f"Total de nuevos posts agregados: {len(all_submissions)}")
         else:
             logger.warning("No se obtuvieron submissions en este microbatch")
     
-    def _save_to_parquet(self, submissions: List[Dict[str, Any]]) -> None:
-        """Guarda submissions en formato Parquet"""
-
+    def _save_to_partitioned_parquet(self, submissions: List[Dict[str, Any]]) -> None:
+        """Guarda submissions en formato Parquet particionado"""
         try:
-            # Crear DataFrame con inferencia de esquema extendida
             df = pl.DataFrame(submissions, infer_schema_length=1000)
 
-            # Forzar tipos de columnas para evitar inconsistencias
-            for column in df.columns:
-                try:
-                    if df[column].dtype == pl.Utf8:
-                        df = df.with_columns(df[column].cast(pl.Utf8).alias(column))
-                    elif df[column].dtype == pl.Int64:
-                        df = df.with_columns(df[column].cast(pl.Int64).alias(column))
-                    elif df[column].dtype == pl.Float64:
-                        df = df.with_columns(df[column].cast(pl.Float64).alias(column))
-                except Exception as e:
-                    logger.warning(f"No se pudo forzar el tipo de la columna {column}: {e}")
+            # Asegurar estructura de directorio particionada
+            for row in df.iter_rows(named=True):
+                date_partition = datetime.fromtimestamp(row["created_utc"]).strftime("%Y/%m/%d")
+                subreddit_partition = row["subreddit"]
+                partition_path = config.BRONZE_DIR / subreddit_partition / date_partition
+                partition_path.mkdir(parents=True, exist_ok=True)
 
-            # Eliminar duplicados por ID
-            df = df.unique("id")
+                # Guardar cada fila como un archivo Parquet
+                file_path = partition_path / f"{row['id']}.parquet"
+                pl.DataFrame([row]).write_parquet(file_path, compression="snappy")
 
-            # Crear nombre de archivo con timestamp
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            filename = f"bronze_{timestamp}.parquet"
-            filepath = config.BRONZE_DIR / filename
-
-            # Asegurar que el directorio existe
-            config.BRONZE_DIR.mkdir(parents=True, exist_ok=True)
-
-            # Guardar archivo
-            df.write_parquet(filepath)
-
-            logger.info(f"Guardado {len(df)} submissions en {filepath}")
+            logger.info(f"Guardado {len(df)} submissions en formato Parquet particionado.")
         except Exception as e:
             logger.error(f"Error al guardar submissions en Parquet: {e}")
             for submission in submissions:
@@ -246,12 +351,15 @@ def main():
     
     ingestor = RedditIngestor()
     
+    # Determinar si se muestra la barra de progreso
+    show_progress = os.getenv("SHOW_PROGRESS", "false").lower() == "true"
+
     # Ejecutar microbatch único o bucle continuo
     if config.MICROBATCH_INTERVAL_SEC > 0:
         logger.info(f"Iniciando ingesta continua cada {config.MICROBATCH_INTERVAL_SEC} segundos")
         while True:
             try:
-                ingestor.ingest_microbatch()
+                ingestor.ingest_microbatch(show_progress=show_progress)
                 time.sleep(config.MICROBATCH_INTERVAL_SEC)
             except KeyboardInterrupt:
                 logger.info("Ingesta detenida por usuario")
@@ -261,7 +369,7 @@ def main():
                 time.sleep(60)  # Esperar 1 minuto antes de reintentar
     else:
         # Ejecutar solo una vez
-        ingestor.ingest_microbatch()
+        ingestor.ingest_microbatch(show_progress=show_progress)
 
 if __name__ == "__main__":
     main()

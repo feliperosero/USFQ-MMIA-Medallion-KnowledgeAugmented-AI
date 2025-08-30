@@ -32,6 +32,12 @@ class Config:
     BRONZE_SCHEMA_PATH = SCHEMAS_DIR / "bronze_schema.json"
     SILVER_SCHEMA_PATH = SCHEMAS_DIR / "silver_schema.json"
     
+    # Configuración de Pushshift
+    USE_PUSHSHIFT = os.getenv("USE_PUSHSHIFT", "false").lower() == "true"
+    
+    # Configuración de hilos para procesamiento paralelo
+    THREADS = int(os.getenv("THREADS", "7"))
+    
     @classmethod
     def validate_env(cls):
         """Valida que las variables de entorno requeridas estén configuradas"""
