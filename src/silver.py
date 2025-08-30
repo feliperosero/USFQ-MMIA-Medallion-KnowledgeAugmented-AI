@@ -6,6 +6,7 @@ from pathlib import Path
 import logging
 from typing import Dict, Any
 import datetime
+from tqdm import tqdm
 
 from .config import config
 
@@ -187,9 +188,9 @@ class SilverTransformer:
             logger.warning("No se encontraron archivos Bronze para procesar")
             return
         
-        # Leer y combinar todos los archivos
+        # Leer y combinar todos los archivos con barra de progreso
         dfs = []
-        for file in bronze_files:
+        for file in tqdm(bronze_files, desc="Procesando archivos Bronze"):
             try:
                 df = pl.read_parquet(file)
                 dfs.append(df)
