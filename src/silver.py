@@ -5,6 +5,7 @@ from datetime import datetime
 from pathlib import Path
 import logging
 from typing import Dict, Any
+import datetime
 
 from .config import config
 
@@ -141,6 +142,39 @@ class SilverTransformer:
         
         return text.strip()
     
+    def _handle_inconsistent_types(self, dfs: list[pl.DataFrame]) -> tuple[list[pl.DataFrame], dict]:
+        """Maneja tipos inconsistentes en columnas y retorna DataFrames ajustados."""
+        all_columns = set(col for df in dfs for col in df.columns)
+        column_types = {}
+
+        for col in all_columns:
+            types = set(df[col].dtype for df in dfs if col in df.columns)
+            if len(types) > 1:
+                logger.warning(f"Columna '{col}' tiene tipos inconsistentes: {types}. Forzando a Utf8.")
+                column_types[col] = pl.Utf8
+            else:
+                column_types[col] = types.pop()
+
+        for i, df in enumerate(dfs):
+            for col, dtype in column_types.items():
+                if col in df.columns:
+                    try:
+                        if dtype == pl.Float64:
+                            df = df.with_columns(
+                                pl.col(col)
+                                .str.replace_all(r"[^0-9.]", "")
+                                .fill_null("0")
+                                .cast(pl.Float64)
+                                .fill_null(0.0)
+                            )
+                        else:
+                            df = df.with_columns(pl.col(col).cast(dtype))
+                    except Exception as e:
+                        logger.error(f"Error forzando tipo en columna '{col}' del archivo {i}: {e}")
+            dfs[i] = df
+
+        return dfs, column_types
+
     def transform_bronze_to_silver(self) -> None:
         """Transforma todos los archivos Bronze a Silver"""
         
@@ -168,6 +202,8 @@ class SilverTransformer:
             logger.error("No se pudieron leer archivos Bronze")
             return
         
+        dfs, column_types = self._handle_inconsistent_types(dfs)
+        
         # Registrar tipos de columnas antes de concatenar
         for i, df in enumerate(dfs):
             logger.info(f"Tipos de columnas en archivo {i}: {df.schema}")
@@ -177,12 +213,19 @@ class SilverTransformer:
         
         # Combinar todos los DataFrames
         combined_df = pl.concat(dfs)
-        logger.info(f"Total de registros combinados: {len(combined_df)}")
         
         # Eliminar duplicados por ID
         combined_df = combined_df.unique("id")
-        logger.info(f"Registros únicos después de deduplicación: {len(combined_df)}")
         
+        # Cambiar el nombre de la columna a 'subreddit' en lugar de 'subreddit_nombre'
+        subreddit_duplicates = combined_df.group_by("subreddit").agg(
+            pl.col("id").count().alias("duplicados")
+        )
+
+        # Validar rango de fechas en los datos
+        min_date = combined_df.select(pl.col("created_utc").min()).to_numpy()[0][0]
+        max_date = combined_df.select(pl.col("created_utc").max()).to_numpy()[0][0]
+
         # Forzar tipos consistentes para todas las columnas
         for col in combined_df.columns:
             if combined_df[col].dtype == pl.Null:
@@ -219,11 +262,23 @@ class SilverTransformer:
                 # Reemplazar valores Null con el valor por defecto
                 combined_df = combined_df.with_columns(pl.col(col).fill_null(default_value))
         
+        # Registrar columnas disponibles en combined_df para depuración
+        logger.info(f"Columnas disponibles en combined_df: {combined_df.columns}")
+        
         # Aplicar transformaciones
         transformed_df = self._apply_transformations(combined_df)
         
         # Guardar resultado
         self._save_silver_data(transformed_df)
+        
+        # Consolidar resumen final
+        logger.info("\nResumen del proceso:")
+        logger.info(f"Total de registros combinados: {len(combined_df)}")
+        logger.info(f"Registros únicos después de deduplicación: {len(combined_df.unique('id'))}")
+        logger.info(f"Rango de fechas en los datos: {datetime.datetime.fromtimestamp(min_date, datetime.timezone.utc)} - {datetime.datetime.fromtimestamp(max_date, datetime.timezone.utc)}")
+        logger.info(f"Archivos procesados: {len(bronze_files)}")
+        logger.info("Métricas básicas relevantes:")
+        logger.info(subreddit_duplicates)
         
         logger.info("Transformación Bronze -> Silver completada")
     
