@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleml:RuleML xmlns:ruleml="http://www.ruleml.org/spec"
+               xmlns:swrl="http://www.w3.org/2003/11/swrl#"
+               xmlns:swrlb="http://www.w3.org/2003/11/swrlb#"
+               xmlns:rr="http://example.org/reddit-ontology#">
+    
+    <!-- Regla para inferir tipo TextPost -->
+    <ruleml:Rule>
+        <ruleml:head>
+            <swrl:classAtom>
+                <swrl:classPredicate rdf:resource="http://example.org/reddit-ontology#TextPost"/>
+                <swrl:argument1 rdf:resource="?post"/>
+            </swrl:classAtom>
+        </ruleml:head>
+        <ruleml:body>
+            <swrl:classAtom>
+                <swrl:classPredicate rdf:resource="http://example.org/reddit-ontology#Post"/>
+                <swrl:argument1 rdf:resource="?post"/>
+            </swrl:classAtom>
+            <swrl:datavaluedPropertyAtom>
+                <swrl:propertyPredicate rdf:resource="http://example.org/reddit-ontology#isText"/>
+                <swrl:argument1 rdf:resource="?post"/>
+                <swrl:argument2 rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</swrl:argument2>
+            </swrl:datavaluedPropertyAtom>
+        </ruleml:body>
+    </ruleml:Rule>
+    
+    <!-- Regla para inferir tipo VideoPost -->
+    <ruleml:Rule>
+        <ruleml:head>
+            <swrl:classAtom>
+                <swrl:classPredicate rdf:resource="http://example.org/reddit-ontology#VideoPost"/>
+                <swrl:argument1 rdf:resource="?post"/>
+            </swrl:classAtom>
+        </ruleml:head>
+        <ruleml:body>
+            <swrl:classAtom>
+                <swrl:classPredicate rdf:resource="http://example.org/reddit-ontology#Post"/>
+                <swrl:argument1 rdf:resource="?post"/>
+            </swrl:classAtom>
+            <swrl:datavaluedPropertyAtom>
+                <swrl:propertyPredicate rdf:resource="http://example.org/reddit-ontology#isVideo"/>
+                <swrl:argument1 rdf:resource="?post"/>
+                <swrl:argument2 rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</swrl:argument2>
+            </swrl:datavaluedPropertyAtom>
+        </ruleml:body>
+    </ruleml:Rule>
+    
+</ruleml:RuleML>

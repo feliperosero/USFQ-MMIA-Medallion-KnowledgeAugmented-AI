@@ -1,0 +1,39 @@
+@prefix : <http://example.org/reddit-topics#> .
+@prefix rt: <http://example.org/reddit-topics#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+
+<http://example.org/reddit-topics> rdf:type skos:ConceptScheme ;
+    rdfs:label "Esquema de Temas de Reddit"@es ;
+    rdfs:comment "Clasificación temática de subreddits de Reddit"@es .
+
+rt:Technology rdf:type skos:Concept ;
+    skos:inScheme <http://example.org/reddit-topics> ;
+    skos:prefLabel "Tecnología"@es ;
+    skos:prefLabel "Technology"@en ;
+    skos:definition "Temas relacionados con tecnología, programación y ciencias de la computación"@es .
+
+rt:WorldNews rdf:type skos:Concept ;
+    skos:inScheme <http://example.org/reddit-topics> ;
+    skos:prefLabel "Noticias Mundiales"@es ;
+    skos:prefLabel "World News"@en ;
+    skos:definition "Noticias y eventos de alcance mundial"@es .
+
+rt:Science rdf:type skos:Concept ;
+    skos:inScheme <http://example.org/reddit-topics> ;
+    skos:prefLabel "Ciencia"@es ;
+    skos:prefLabel "Science"@en ;
+    skos:definition "Temas relacionados con ciencia y investigación"@es .
+
+rt:Politics rdf:type skos:Concept ;
+    skos:inScheme <http://example.org/reddit-topics> ;
+    skos:prefLabel "Política"@es ;
+    skos:prefLabel "Politics"@en ;
+    skos:definition "Temas políticos y gubernamentales"@es .
+
+rt:Economics rdf:type skos:Concept ;
+    skos:inScheme <http://example.org/reddit-topics> ;
+    skos:prefLabel "Economía"@es ;
+    skos:prefLabel "Economics"@en ;
+    skos:definition "Temas económicos y de negocios"@es .
