@@ -147,31 +147,75 @@ class SilverTransformer:
         """Maneja tipos inconsistentes en columnas y retorna DataFrames ajustados."""
         all_columns = set(col for df in dfs for col in df.columns)
         column_types = {}
+        type_conflicts = {}
 
+        # Analizar tipos inconsistentes una sola vez
         for col in all_columns:
             types = set(df[col].dtype for df in dfs if col in df.columns)
             if len(types) > 1:
-                logger.warning(f"Columna '{col}' tiene tipos inconsistentes: {types}. Forzando a Utf8.")
-                column_types[col] = pl.Utf8
+                type_conflicts[col] = types
+                # Priorizar tipos en orden: String > Float64 > Int64 > Boolean > Null
+                if pl.Utf8 in types:
+                    column_types[col] = pl.Utf8
+                elif pl.Float64 in types:
+                    column_types[col] = pl.Float64
+                elif pl.Int64 in types:
+                    column_types[col] = pl.Int64
+                elif pl.Boolean in types:
+                    column_types[col] = pl.Boolean
+                else:
+                    column_types[col] = pl.Utf8
             else:
                 column_types[col] = types.pop()
 
+        # Log consolidado de conflictos de tipos
+        if type_conflicts:
+            logger.warning(f"Detectados conflictos de tipos en {len(type_conflicts)} columnas:")
+            for col, types in type_conflicts.items():
+                logger.warning(f"  - {col}: {types} → {column_types[col]}")
+
+        # Aplicar conversiones de tipo
         for i, df in enumerate(dfs):
-            for col, dtype in column_types.items():
-                if col in df.columns:
+            for col, target_dtype in column_types.items():
+                if col in df.columns and df[col].dtype != target_dtype:
                     try:
-                        if dtype == pl.Float64:
+                        if target_dtype == pl.Float64:
+                            # Manejo especial para números con tipos inconsistentes
                             df = df.with_columns(
-                                pl.col(col)
-                                .str.replace_all(r"[^0-9.]", "")
-                                .fill_null("0")
-                                .cast(pl.Float64)
-                                .fill_null(0.0)
+                                pl.when(pl.col(col).is_null())
+                                .then(0.0)
+                                .otherwise(
+                                    pl.col(col)
+                                    .cast(pl.Utf8)
+                                    .str.replace_all(r"[^0-9.-]", "")
+                                    .str.replace(r"^-", "-")
+                                    .cast(pl.Float64, strict=False)
+                                    .fill_null(0.0)
+                                )
+                                .alias(col)
+                            )
+                        elif target_dtype == pl.Int64:
+                            df = df.with_columns(
+                                pl.when(pl.col(col).is_null())
+                                .then(0)
+                                .otherwise(
+                                    pl.col(col)
+                                    .cast(pl.Utf8)
+                                    .str.replace_all(r"[^0-9-]", "")
+                                    .str.replace(r"^-", "-")
+                                    .cast(pl.Int64, strict=False)
+                                    .fill_null(0)
+                                )
+                                .alias(col)
                             )
                         else:
-                            df = df.with_columns(pl.col(col).cast(dtype))
+                            df = df.with_columns(
+                                pl.col(col).cast(target_dtype, strict=False).fill_null("").alias(col)
+                            )
                     except Exception as e:
-                        logger.error(f"Error forzando tipo en columna '{col}' del archivo {i}: {e}")
+                        logger.error(f"Error convirtiendo tipo en columna '{col}' del archivo {i}: {e}")
+                        # Fallback: convertir a string
+                        df = df.with_columns(pl.col(col).cast(pl.Utf8, strict=False).alias(col))
             dfs[i] = df
 
         return dfs, column_types
@@ -181,8 +225,8 @@ class SilverTransformer:
         
         logger.info("Iniciando transformación Bronze -> Silver")
         
-        # Leer todos los archivos Parquet de Bronze
-        bronze_files = list(config.BRONZE_DIR.glob("*.parquet"))
+        # Leer todos los archivos Parquet de Bronze, incluyendo subdirectorios
+        bronze_files = list(config.BRONZE_DIR.rglob("*.parquet"))
         
         if not bronze_files:
             logger.warning("No se encontraron archivos Bronze para procesar")
@@ -190,11 +234,15 @@ class SilverTransformer:
         
         # Leer y combinar todos los archivos con barra de progreso
         dfs = []
+        logger.info(f"Iniciando lectura de {len(bronze_files)} archivos Bronze...")
+        
         for file in tqdm(bronze_files, desc="Procesando archivos Bronze"):
             try:
                 df = pl.read_parquet(file)
                 dfs.append(df)
-                logger.info(f"Leído {len(df)} registros de {file.name}")
+                # Solo log para archivos con errores o si es verboso
+                if len(df) == 0:
+                    logger.warning(f"Archivo vacío: {file.name}")
             except Exception as e:
                 logger.error(f"Error leyendo {file}: {e}")
                 continue
@@ -202,69 +250,86 @@ class SilverTransformer:
         if not dfs:
             logger.error("No se pudieron leer archivos Bronze")
             return
+
+        logger.info(f"Leídos {len(dfs)} archivos exitosamente")
         
+        # Manejar tipos inconsistentes
         dfs, column_types = self._handle_inconsistent_types(dfs)
         
-        # Registrar tipos de columnas antes de concatenar
-        for i, df in enumerate(dfs):
-            logger.info(f"Tipos de columnas en archivo {i}: {df.schema}")
+        # Log de schema solo una vez, del primer archivo como ejemplo
+        logger.info(f"Schema de ejemplo (primer archivo): {dfs[0].schema}")
         
-        # Eliminar la columna 'extras' antes de concatenar
+        # Preservar la columna 'extras' antes de concatenar
+        # Verificar si la columna 'extras' existe en algún archivo
+        has_extras = any('extras' in df.columns for df in dfs)
+        extras_data = None
+        
+        if has_extras:
+            logger.info("Preservando columna 'extras' con datos estructurados")
+            # Extraer y combinar datos de extras
+            extras_dfs = []
+            for df in dfs:
+                if 'extras' in df.columns:
+                    extras_df = df.select(['id', 'extras'])
+                    extras_dfs.append(extras_df)
+            
+            if extras_dfs:
+                extras_data = pl.concat(extras_dfs)
+                logger.info(f"Preservados {len(extras_data)} registros con datos 'extras'")
+        
+        # Eliminar la columna 'extras' antes de concatenar para evitar conflictos de schema
         dfs = [df.drop('extras') if 'extras' in df.columns else df for df in dfs]
         
         # Combinar todos los DataFrames
-        combined_df = pl.concat(dfs)
+        combined_df = pl.concat(dfs, how="diagonal")  # diagonal maneja columnas faltantes
         
         # Eliminar duplicados por ID
+        original_count = len(combined_df)
         combined_df = combined_df.unique("id")
+        dedup_count = len(combined_df)
         
-        # Cambiar el nombre de la columna a 'subreddit' en lugar de 'subreddit_nombre'
-        subreddit_duplicates = combined_df.group_by("subreddit").agg(
-            pl.col("id").count().alias("duplicados")
+        if original_count != dedup_count:
+            logger.info(f"Eliminados {original_count - dedup_count} duplicados")
+        
+        # Re-agregar datos de extras si existen
+        if extras_data is not None:
+            combined_df = combined_df.join(extras_data, on="id", how="left")
+            logger.info("Columna 'extras' restaurada en el dataset final")
+        
+        # Calcular métricas básicas
+        subreddit_counts = combined_df.group_by("subreddit").agg(
+            pl.col("id").count().alias("total_posts")
         )
 
         # Validar rango de fechas en los datos
-        min_date = combined_df.select(pl.col("created_utc").min()).to_numpy()[0][0]
-        max_date = combined_df.select(pl.col("created_utc").max()).to_numpy()[0][0]
+        try:
+            min_date = combined_df.select(pl.col("created_utc").min()).to_numpy()[0][0]
+            max_date = combined_df.select(pl.col("created_utc").max()).to_numpy()[0][0]
+            
+            min_datetime = datetime.datetime.fromtimestamp(min_date, datetime.timezone.utc)
+            max_datetime = datetime.datetime.fromtimestamp(max_date, datetime.timezone.utc)
+        except Exception as e:
+            logger.warning(f"Error calculando rango de fechas: {e}")
+            min_datetime = max_datetime = "N/A"
 
-        # Forzar tipos consistentes para todas las columnas
-        for col in combined_df.columns:
-            if combined_df[col].dtype == pl.Null:
-                combined_df = combined_df.with_columns(pl.col(col).fill_null("N/A").cast(pl.Utf8))
-            elif combined_df[col].dtype == pl.Float64:
-                combined_df = combined_df.with_columns(pl.col(col).cast(pl.Float64))
-            elif combined_df[col].dtype == pl.Int64:
-                combined_df = combined_df.with_columns(pl.col(col).cast(pl.Int64))
-            elif combined_df[col].dtype == pl.Boolean:
-                combined_df = combined_df.with_columns(pl.col(col).cast(pl.Boolean))
-            elif combined_df[col].dtype == pl.Utf8:
-                combined_df = combined_df.with_columns(pl.col(col).cast(pl.Utf8))
+        # Limpiar y validar datos de manera más robusta
+        logger.info("Aplicando limpieza y validación de datos...")
         
-        # Validar columnas problemáticas y asignar valores por defecto según su tipo
+        # Normalizar columnas con valores null/inconsistentes
         for col in combined_df.columns:
-            try:
-                # Intentar concatenar la columna para validar consistencia
-                _ = pl.concat([pl.DataFrame({col: df[col]}) for df in dfs])
-            except pl.exceptions.SchemaError as e:
-                logger.error(f"Error en la columna '{col}': {e}")
-                # Detectar el tipo de dato y asignar un valor por defecto
-                dtype = combined_df[col].dtype
-                if dtype == pl.Utf8:
-                    default_value = "NA"
-                elif dtype == pl.Int64:
-                    default_value = 0
-                elif dtype == pl.Float64:
-                    default_value = 0.0
-                elif dtype == pl.Boolean:
-                    default_value = False
-                else:
-                    default_value = None
-
-                # Reemplazar valores Null con el valor por defecto
-                combined_df = combined_df.with_columns(pl.col(col).fill_null(default_value))
+            col_dtype = combined_df[col].dtype
+            
+            if col_dtype == pl.Null:
+                combined_df = combined_df.with_columns(pl.col(col).cast(pl.Utf8).fill_null(""))
+            elif col_dtype in [pl.Float64, pl.Int64] and combined_df[col].null_count() > 0:
+                # Para columnas numéricas, rellenar nulls con 0
+                fill_value = 0.0 if col_dtype == pl.Float64 else 0
+                combined_df = combined_df.with_columns(pl.col(col).fill_null(fill_value))
+            elif col_dtype == pl.Utf8 and combined_df[col].null_count() > 0:
+                # Para columnas de texto, rellenar nulls con string vacío
+                combined_df = combined_df.with_columns(pl.col(col).fill_null(""))
         
-        # Registrar columnas disponibles en combined_df para depuración
-        logger.info(f"Columnas disponibles en combined_df: {combined_df.columns}")
+        logger.info(f"Dataset limpio: {len(combined_df)} registros, {len(combined_df.columns)} columnas")
         
         # Aplicar transformaciones
         transformed_df = self._apply_transformations(combined_df)
@@ -273,15 +338,43 @@ class SilverTransformer:
         self._save_silver_data(transformed_df)
         
         # Consolidar resumen final
-        logger.info("\nResumen del proceso:")
-        logger.info(f"Total de registros combinados: {len(combined_df)}")
-        logger.info(f"Registros únicos después de deduplicación: {len(combined_df.unique('id'))}")
-        logger.info(f"Rango de fechas en los datos: {datetime.datetime.fromtimestamp(min_date, datetime.timezone.utc)} - {datetime.datetime.fromtimestamp(max_date, datetime.timezone.utc)}")
-        logger.info(f"Archivos procesados: {len(bronze_files)}")
-        logger.info("Métricas básicas relevantes:")
-        logger.info(subreddit_duplicates)
+        logger.info("\n=== RESUMEN DE TRANSFORMACIÓN BRONZE → SILVER ===")
+        logger.info(f"📁 Archivos procesados: {len(bronze_files)}")
+        logger.info(f"📊 Total registros combinados: {len(combined_df)}")
+        logger.info(f"🔄 Registros únicos después de deduplicación: {dedup_count}")
+        logger.info(f"📅 Rango de fechas: {min_datetime} → {max_datetime}")
+        logger.info(f"📈 Distribución por subreddit:")
+        logger.info(subreddit_counts)
         
-        logger.info("Transformación Bronze -> Silver completada")
+        # Comparar Bronze vs Silver
+        bronze_summary = combined_df.group_by("subreddit").agg(
+            pl.col("id").count().alias("total_registros_bronze")
+        )
+
+        cleaned_summary = transformed_df.group_by("subreddit_nombre").agg(
+            pl.col("id").count().alias("total_registros_limpios")
+        )
+
+        logger.info("\n📋 Resumen por subreddit (Bronze):")
+        logger.info(bronze_summary)
+
+        logger.info("\n✨ Resumen por subreddit (Silver):")
+        logger.info(cleaned_summary)
+
+        # Calcular y mostrar distribución con porcentajes
+        total_posts = len(transformed_df)
+        distribution_with_percentages = cleaned_summary.with_columns(
+            (pl.col("total_registros_limpios") * 100.0 / total_posts).round(1).alias("porcentaje")
+        ).sort("total_registros_limpios", descending=True)
+
+        logger.info(f"\n🎯 Distribución Final por Subreddit ({total_posts} posts totales):")
+        for row in distribution_with_percentages.iter_rows(named=True):
+            subreddit = row['subreddit_nombre']
+            posts = row['total_registros_limpios']
+            percent = row['porcentaje']
+            logger.info(f"   {subreddit}: {posts} posts ({percent}%)")
+
+        logger.info("✅ Transformación Bronze → Silver completada exitosamente")
     
     def _cast_null_columns(self, df: pl.DataFrame) -> pl.DataFrame:
         """Convierte columnas con valores Null a tipos predeterminados"""
@@ -325,12 +418,13 @@ class SilverTransformer:
                 pl.col("created_ts").str.to_datetime().alias("fecha_creacion")
             ])
         
-        # Eliminar columnas complejas si no son necesarias
-        columns_to_drop = ["extras"]
-        # Verificar si la columna 'extras' existe antes de eliminarla
-        columns_to_drop = [col for col in columns_to_drop if col in df.columns]
-        df = df.drop(columns_to_drop)
-
+        # Eliminar columnas complejas solo si es necesario para el análisis final
+        # Nota: 'extras' se preservó en el dataset principal como datos estructurados
+        columns_to_drop = []
+        if "extras" in df.columns:
+            # Solo eliminar extras si causa problemas en la escritura final
+            logger.info("Columna 'extras' presente en transformación final - preservando datos estructurados")
+        
         # Manejar columnas con valores Null reemplazándolos por 'NA'
         columns_with_nulls = [
             "edited_utc", "distinguished", "view_count", "gallery_data",
@@ -341,10 +435,6 @@ class SilverTransformer:
         for col in columns_with_nulls:
             if col in df.columns:
                 df = df.with_columns(pl.col(col).fill_null("NA").cast(pl.Utf8))
-
-        # Eliminar la columna 'extras' si existe
-        if "extras" in df.columns:
-            df = df.drop("extras")
         
         return df
     
