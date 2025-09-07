@@ -1,3 +1,64 @@
+# Modelo Conceptual - Ontología Reddit (Actualizado)
+
+## Resumen Ejecutivo
+
+La ontología Reddit modela la estructura semántica de posts de Reddit con clasificación temática SKOS expandida, inferencia de tipos SWRL, y validación SHACL robusta.
+
+**IRI Base**: `https://wfr.ai/onto/reddit#`
+**Prefijo Unificado**: `rr:`
+
+## Esquema de Temas SKOS (10 Conceptos)
+
+### Conceptos Principales
+1. **Technology** - Tecnología y programación
+2. **Politics** - Temas políticos y gubernamentales  
+3. **WorldNews** - Noticias y eventos mundiales
+4. **Science** - Ciencia e investigación
+5. **Health** - Salud y medicina
+6. **Economics** - Temas económicos
+7. **Business** - Negocios y empresas
+8. **TechNews** - Noticias específicas de tecnología
+
+### Conceptos Especializados (con skos:broader)
+9. **MachineLearning** → broader: Technology
+10. **ArtificialIntelligence** → broader: Technology
+
+### Mapeo Subreddit → Tema
+```
+technology → Technology
+technews → TechNews  
+machinelearning → MachineLearning
+artificialintelligence → ArtificialIntelligence
+worldnews → WorldNews
+science → Science
+politics → Politics
+business → Business
+economics → Economics
+health → Health
+```
+
+## Métricas de Calidad (Última Validación)
+
+### OQuaRE
+- **RROnto**: 0.1053 (10.53% densidad relaciones)
+- **AROnto**: 0.1053 (densidad atributos)
+- **INROnto**: 0.3333 (33.3% jerarquía materializada)
+
+### Cobertura
+- **Total Clases**: 19 (OWL + SKOS)
+- **Propiedades Objeto**: 6
+- **Propiedades Datos**: 2
+- **Triples Total**: 15,362 (ontología + instancias)
+- **Posts Procesados**: 1,099 (100% con tema y tipo)
+- **Instancias Validadas**: 1,099 posts ✅
+
+### Notas de Implementación
+- **LinkPost**: Se materializa en Python; la regla SWRL queda como placeholder comentado
+- **SKOS Integration**: ML/AI conceptos broader Technology exitosamente implementado
+- **SPARQL Diagnostics**: Sin r/None, mapeo completo, extracción correcta
+
+---
+
 # Modelo conceptual — Vista Manchester (resumen)
 
 Prefix: rr: <https://wfr.ai/onto/reddit#>

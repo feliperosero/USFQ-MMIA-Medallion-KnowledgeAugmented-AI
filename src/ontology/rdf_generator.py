@@ -16,10 +16,70 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Namespaces
-RR = Namespace("http://example.org/reddit-ontology#")
-RT = Namespace("http://example.org/reddit-topics#")
+RR = Namespace("https://wfr.ai/onto/reddit#")
+RT = Namespace("https://wfr.ai/onto/reddit#")  # Unificado con RR
 SCHEMA = Namespace("https://schema.org/")
 BASE = Namespace("http://example.org/reddit/")
+
+# --- Normalización segura de subreddit ---
+def _norm_subreddit(name: str) -> str:
+    """Normaliza nombres de subreddit"""
+    if not name:
+        return None
+    s = str(name).strip()
+    # Normaliza capitalización y variantes típicas
+    mapping = {
+        "Economics": "economics",
+        "Health": "health", 
+        "WorldNews": "worldnews",
+        "Technology": "technology",
+        "TechNews": "technews",
+        "Business": "business",
+        "Politics": "politics",
+    }
+    return mapping.get(s, s.lower())
+
+def create_subreddit(g, base_ns, subreddit_name: str):
+    """Crea individuo Subreddit con label"""
+    sname = _norm_subreddit(subreddit_name)
+    if not sname:
+        return None
+    s_iri = URIRef(f"{base_ns}r/{sname}")
+    g.add((s_iri, RDF.type, RR.Subreddit))
+    # etiqueta legible (útil para UI/queries)
+    g.add((s_iri, RDFS.label, Literal(f"r/{sname}", lang="en")))
+    return s_iri
+
+def attach_subreddit(g, post_iri, base_ns, subreddit_name):
+    """Adjunta subreddit a post con normalización"""
+    s_iri = create_subreddit(g, base_ns, subreddit_name)
+    if s_iri:
+        g.add((post_iri, RR.hasSubreddit, s_iri))
+    else:
+        # Marca auditoría mínima (si quieres, comenta esta línea en producción)
+        pass  # sin subreddit; revisarlo con SPARQL de diagnóstico
+
+# Mapeo de temas completo (10 conceptos SKOS)
+TOPIC_BY_SUBREDDIT = {
+    "technology": "Technology",
+    "technews": "TechNews", 
+    "machinelearning": "MachineLearning",
+    "artificialintelligence": "ArtificialIntelligence",
+    "worldnews": "WorldNews",
+    "science": "Science",
+    "politics": "Politics",
+    "business": "Business",
+    "economics": "Economics",
+    "health": "Health",
+}
+
+def attach_topic_by_subreddit(g, post_iri, subreddit_name):
+    """Adjunta tema basado en subreddit normalizado"""
+    sname = _norm_subreddit(subreddit_name)
+    tlocal = TOPIC_BY_SUBREDDIT.get(sname)
+    if tlocal:
+        # Usar prefijo rr: unificado
+        g.add((post_iri, RR.hasTopic, URIRef(f"https://wfr.ai/onto/reddit#{tlocal}")))
 
 def clean_string(s):
     """Limpia strings para URIs"""
@@ -41,22 +101,23 @@ def map_post_type(row):
         return RR.TextPost  # Default
 
 def map_topic(subreddit_name):
-    """Mapea subreddit a tema"""
+    """Mapea subreddit a tema - DEPRECATED, usar attach_topic_by_subreddit"""
+    # Mantenido para compatibilidad, pero se prefiere attach_topic_by_subreddit
     if not subreddit_name:
         return None
     
     subreddit_lower = subreddit_name.lower()
     
     if subreddit_lower in ['technology', 'technews', 'machinelearning', 'programming']:
-        return RT.Technology
+        return URIRef("https://wfr.ai/onto/reddit#Technology")
     elif subreddit_lower in ['worldnews']:
-        return RT.WorldNews
+        return URIRef("https://wfr.ai/onto/reddit#WorldNews")
     elif subreddit_lower in ['science', 'health']:
-        return RT.Science
+        return URIRef("https://wfr.ai/onto/reddit#Science")
     elif subreddit_lower in ['politics']:
-        return RT.Politics
+        return URIRef("https://wfr.ai/onto/reddit#Politics") 
     elif subreddit_lower in ['business', 'economics']:
-        return RT.Economics
+        return URIRef("https://wfr.ai/onto/reddit#Economics")
     else:
         return None
 
@@ -153,13 +214,11 @@ def generate_rdf_from_parquet(input_path, output_dir):
         if url and not pd.isna(url):
             g.add((post_uri, SCHEMA.url, Literal(str(url))))
         
-        # Subreddit: /r/{subreddit_nombre}
-        subreddit = clean_string(row.get('subreddit_nombre'))
+        # Subreddit: normalizado con attach_subreddit
+        subreddit = row.get('subreddit_nombre')
         if subreddit:
-            subreddit_uri = BASE[f"r/{subreddit}"]
-            g.add((subreddit_uri, RDF.type, RR.Subreddit))
-            g.add((post_uri, RR.hasSubreddit, subreddit_uri))
-            subreddits_set.add(subreddit)
+            attach_subreddit(g, post_uri, BASE, subreddit)
+            subreddits_set.add(_norm_subreddit(subreddit) or subreddit)
         
         # Autor: /u/{autor}
         author = clean_string(row.get('autor'))
@@ -183,10 +242,9 @@ def generate_rdf_from_parquet(input_path, output_dir):
         g.add((post_uri, RR.hasPostType, post_type))
         posts_with_type += 1
         
-        # Inferir tema
-        topic = map_topic(subreddit)
-        if topic:
-            g.add((post_uri, RR.hasTopic, topic))
+        # Inferir tema con nuevo mapeo
+        attach_topic_by_subreddit(g, post_uri, subreddit)
+        if subreddit and _norm_subreddit(subreddit) in TOPIC_BY_SUBREDDIT:
             posts_with_topic += 1
     
     # Guardar grafo principal
