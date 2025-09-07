@@ -1,0 +1,51 @@
+{
+  "configuracion": {
+    "sample_size": 50000,
+    "target_column": "target_synthetic",
+    "modelo": "LogisticRegression + TF-IDF",
+    "tfidf_features": 5000,
+    "balancing": "class_weight",
+    "random_state": 42
+  },
+  "metricas_principales": {
+    "accuracy_test": 0.9593,
+    "accuracy_train": 0.968325,
+    "f1_score": 0.959714936157577,
+    "roc_auc": 0.99007328,
+    "recall_positivo": 0.9696,
+    "recall_negativo": 0.949,
+    "overfitting": 0.00902499999999995
+  },
+  "matriz_confusion": {
+    "true_negatives": 4745,
+    "false_positives": 255,
+    "false_negatives": 152,
+    "true_positives": 4848
+  },
+  "rendimiento_temporal": {
+    "tiempo_entrenamiento": 0.7033748626708984,
+    "tiempo_prediccion": 0.002022981643676758,
+    "tiempo_pipeline": 0.5164918899536133
+  },
+  "dataset_gold": {
+    "registros_finales": 3592,
+    "ids_unicos": 3592,
+    "duplicados_eliminados": 1823148,
+    "accuracy_gold_train": 0.993433434993741,
+    "accuracy_gold_test": 0.9916846827295778
+  },
+  "distribucion_target": {
+    "negativos": 4897,
+    "positivos": 5103,
+    "ratio_positivos": 0.5103
+  },
+  "archivos_generados": {
+    "modelo": "../artifacts/model_lr_text_tab.joblib",
+    "metricas": "../artifacts/metrics_baseline.json",
+    "dataset_gold": "../data/gold/gold_baseline_lr_corregido.parquet",
+    "dataset_tabular": "../data/gold/gold_tabular.parquet",
+    "info_modelo": "../artifacts/model_info.json",
+    "resumen_visual": "../artifacts/resumen_final.png"
+  },
+  "timestamp": "2025-09-07T15:24:16.682564"
+}

@@ -1,0 +1,19 @@
+{
+  "model_type": "LogisticRegression_Baseline",
+  "best_params": {
+    "max_iter": 100,
+    "class_weight": "balanced",
+    "random_state": 42,
+    "solver": "liblinear",
+    "C": 1.0,
+    "n_jobs": -1
+  },
+  "training_time": 0.7033748626708984,
+  "balancing_strategy": "class_weight",
+  "hyperparameter_tuning": false,
+  "feature_counts": {
+    "text_features": 5000,
+    "tabular_features": 0,
+    "total_features": 5000
+  }
+}

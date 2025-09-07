@@ -1,0 +1,24 @@
+{
+  "test_accuracy": 0.9593,
+  "train_accuracy": 0.968325,
+  "test_f1": 0.959714936157577,
+  "test_roc_auc": 0.99007328,
+  "test_recall_positive": 0.9696,
+  "test_recall_negative": 0.949,
+  "false_positives": 255,
+  "false_negatives": 152,
+  "confusion_matrix": [
+    [
+      4745,
+      255
+    ],
+    [
+      152,
+      4848
+    ]
+  ],
+  "model_type": "LogisticRegression_Baseline",
+  "features_count": 5000,
+  "training_samples": 40000,
+  "test_samples": 10000
+}
