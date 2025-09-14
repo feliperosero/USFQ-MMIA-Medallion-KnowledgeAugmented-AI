@@ -1,0 +1,55 @@
+{
+  "timestamp": "2025-09-07T20:50:51.814623",
+  "experiment_status": "FAILED_DEGRADATION",
+  "baseline": {
+    "test_accuracy": 0.9847,
+    "train_accuracy": 0.989975,
+    "test_f1": 0.9847533632286996,
+    "test_roc_auc": 0.99663852,
+    "test_recall_positive": 0.9882,
+    "test_recall_negative": 0.9812,
+    "false_positives": 94,
+    "false_negatives": 59,
+    "confusion_matrix": [
+      [
+        4906,
+        94
+      ],
+      [
+        59,
+        4941
+      ]
+    ],
+    "model_type": "LogisticRegression_Tuned",
+    "features_count": 5000,
+    "training_samples": 40000,
+    "test_samples": 10000
+  },
+  "enriched": {
+    "accuracy": 0.685,
+    "f1_score": 0.0,
+    "roc_auc": 0.6246,
+    "features_count": 10037,
+    "test_samples": 142658
+  },
+  "differences": {
+    "accuracy_diff": -0.29969999999999997,
+    "f1_diff": -0.9847533632286996,
+    "auc_diff": -0.37203851999999993
+  },
+  "diagnosis": {
+    "critical_degradation": true,
+    "severe_imbalance": true,
+    "model_bias": true,
+    "overfitting_risk": true,
+    "ontology_noise": true
+  },
+  "recommendations": [
+    "Rebalancear dataset con SMOTE o undersampling",
+    "Ajustar hiperpar\u00e1metros: class_weight='balanced'",
+    "Aplicar feature selection en caracter\u00edsticas ontol\u00f3gicas",
+    "Usar cross-validation estratificada",
+    "Optimizar umbral de decisi\u00f3n",
+    "Analizar calidad de enriquecimiento sem\u00e1ntico"
+  ]
+}

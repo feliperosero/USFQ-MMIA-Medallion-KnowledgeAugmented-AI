@@ -13,7 +13,7 @@
   rdfs:label "Ontología de Reddit (versión mejorada)"@es ;
   rdfs:comment "Ontología base para modelar publicaciones, autores y subreddits con variables de la capa Silver para ingeniería de características. Incluye subclases por tipo de contenido."@es ;
   rdfs:isDefinedBy "William Felipe Rosero Polo" ;
-  owl:versionInfo "0.3" .
+  owl:versionInfo "0.4" .
 
 # Datatype auxiliar para JSON serializado
 rr:JSONLiteral a rdfs:Datatype ;
@@ -60,6 +60,50 @@ rr:PublicacionGaleria a owl:Class ;
 rr:PublicacionTexto  owl:disjointWith rr:PublicacionVideo , rr:PublicacionGaleria .
 rr:PublicacionVideo  owl:disjointWith rr:PublicacionGaleria .
 
+# Clases de sentimiento para análisis enriquecido
+rr:PostPositivo a owl:Class ;
+  rdfs:label "Post Positivo"@es ;
+  rdfs:comment "Publicación con sentimiento positivo detectado"@es ;
+  rdfs:subClassOf rr:Publicacion .
+
+rr:PostNegativo a owl:Class ;
+  rdfs:label "Post Negativo"@es ;
+  rdfs:comment "Publicación con sentimiento negativo detectado"@es ;
+  rdfs:subClassOf rr:Publicacion .
+
+rr:PostNeutral a owl:Class ;
+  rdfs:label "Post Neutral"@es ;
+  rdfs:comment "Publicación con sentimiento neutral detectado"@es ;
+  rdfs:subClassOf rr:Publicacion .
+
+# Clases de intensidad emocional
+rr:IntensidadEmocional a owl:Class ;
+  rdfs:label "Intensidad Emocional"@es ;
+  rdfs:comment "Nivel de intensidad emocional de una publicación"@es .
+
+rr:IntensidadBaja a owl:Class ;
+  rdfs:label "Intensidad Baja"@es ;
+  rdfs:comment "Baja intensidad emocional (0.0-0.3)"@es ;
+  rdfs:subClassOf rr:IntensidadEmocional .
+
+rr:IntensidadMedia a owl:Class ;
+  rdfs:label "Intensidad Media"@es ;
+  rdfs:comment "Media intensidad emocional (0.3-0.7)"@es ;
+  rdfs:subClassOf rr:IntensidadEmocional .
+
+rr:IntensidadAlta a owl:Class ;
+  rdfs:label "Intensidad Alta"@es ;
+  rdfs:comment "Alta intensidad emocional (0.7-1.0)"@es ;
+  rdfs:subClassOf rr:IntensidadEmocional .
+
+# Disjuntas entre clases de sentimiento
+rr:PostPositivo owl:disjointWith rr:PostNegativo , rr:PostNeutral .
+rr:PostNegativo owl:disjointWith rr:PostNeutral .
+
+# Disjuntas entre clases de intensidad
+rr:IntensidadBaja owl:disjointWith rr:IntensidadMedia , rr:IntensidadAlta .
+rr:IntensidadMedia owl:disjointWith rr:IntensidadAlta .
+
 ############################
 # Propiedades de objeto
 ############################
@@ -85,6 +129,50 @@ rr:perteneceASubreddit a owl:ObjectProperty , owl:FunctionalProperty ;
 rr:esSubredditDe a owl:ObjectProperty ;
   rdfs:label "es subreddit de"@es ;
   rdfs:domain rr:Subreddit ;
+  rdfs:range  rr:Publicacion .
+
+# Propiedades de objeto para sentimiento y contexto emocional
+rr:tienePolaridadSentimiento a owl:ObjectProperty , owl:FunctionalProperty ;
+  rdfs:label "tiene polaridad de sentimiento"@es ;
+  rdfs:comment "Relaciona una publicación con su clase de sentimiento"@es ;
+  rdfs:domain rr:Publicacion ;
+  rdfs:range  [ owl:unionOf ( rr:PostPositivo rr:PostNegativo rr:PostNeutral ) ] .
+
+rr:tieneIntensidadEmocional a owl:ObjectProperty , owl:FunctionalProperty ;
+  rdfs:label "tiene intensidad emocional"@es ;
+  rdfs:comment "Relaciona una publicación con su nivel de intensidad emocional"@es ;
+  rdfs:domain rr:Publicacion ;
+  rdfs:range  rr:IntensidadEmocional .
+
+# Propiedades de objeto para relaciones contextuales de sentimiento
+rr:comparteSentimientoCon a owl:ObjectProperty , owl:SymmetricProperty ;
+  rdfs:label "comparte sentimiento con"@es ;
+  rdfs:comment "Indica que dos publicaciones comparten sentimiento similar"@es ;
+  rdfs:domain rr:Publicacion ;
+  rdfs:range  rr:Publicacion .
+
+rr:contradiceElSentimientoDe a owl:ObjectProperty ;
+  rdfs:label "contradice el sentimiento de"@es ;
+  rdfs:comment "Indica que una publicación contradice el sentimiento de otra"@es ;
+  rdfs:domain rr:Publicacion ;
+  rdfs:range  rr:Publicacion ;
+  owl:inverseOf rr:esSentimientoContradichotPor .
+
+rr:esSentimientoContradichotPor a owl:ObjectProperty ;
+  rdfs:label "es sentimiento contradicho por"@es ;
+  rdfs:domain rr:Publicacion ;
+  rdfs:range  rr:Publicacion .
+
+rr:influyeEnElSentimientoDe a owl:ObjectProperty ;
+  rdfs:label "influye en el sentimiento de"@es ;
+  rdfs:comment "Indica que una publicación influye en el sentimiento de otra"@es ;
+  rdfs:domain rr:Publicacion ;
+  rdfs:range  rr:Publicacion ;
+  owl:inverseOf rr:esSentimientoInfluidoPor .
+
+rr:esSentimientoInfluidoPor a owl:ObjectProperty ;
+  rdfs:label "es sentimiento influido por"@es ;
+  rdfs:domain rr:Publicacion ;
   rdfs:range  rr:Publicacion .
 
 ############################
@@ -225,6 +313,43 @@ rr:gildings_json a owl:DatatypeProperty ; rdfs:label "gildings json"@es ; rdfs:d
 # Encuestas
 rr:datos_encuesta_json a owl:DatatypeProperty ;
   rdfs:label "datos encuesta json"@es ; rdfs:domain rr:Publicacion ; rdfs:range rr:JSONLiteral .
+
+# Propiedades de datos para análisis de sentimiento
+rr:valorSentimiento a owl:DatatypeProperty ;
+  rdfs:label "valor de sentimiento"@es ;
+  rdfs:comment "Valor numérico del sentimiento (-1.0 a +1.0)"@es ;
+  rdfs:domain rr:Publicacion ;
+  rdfs:range xsd:decimal .
+
+rr:confianzaSentimiento a owl:DatatypeProperty ;
+  rdfs:label "confianza del sentimiento"@es ;
+  rdfs:comment "Nivel de confianza en la predicción de sentimiento (0.0 a 1.0)"@es ;
+  rdfs:domain rr:Publicacion ;
+  rdfs:range xsd:decimal .
+
+rr:complejidadLinguistica a owl:DatatypeProperty ;
+  rdfs:label "complejidad lingüística"@es ;
+  rdfs:comment "Medida de complejidad del texto de la publicación"@es ;
+  rdfs:domain rr:Publicacion ;
+  rdfs:range xsd:decimal .
+
+rr:nivelEngagement a owl:DatatypeProperty ;
+  rdfs:label "nivel de engagement"@es ;
+  rdfs:comment "Medida del nivel de interacción generado por la publicación"@es ;
+  rdfs:domain rr:Publicacion ;
+  rdfs:range xsd:decimal .
+
+rr:historalSentimientoAutor a owl:DatatypeProperty ;
+  rdfs:label "historial de sentimiento del autor"@es ;
+  rdfs:comment "Promedio histórico de sentimiento de las publicaciones del autor"@es ;
+  rdfs:domain rr:Publicacion ;
+  rdfs:range xsd:decimal .
+
+rr:tendenciaSentimientoSubreddit a owl:DatatypeProperty ;
+  rdfs:label "tendencia de sentimiento del subreddit"@es ;
+  rdfs:comment "Tendencia promedio de sentimiento en el subreddit"@es ;
+  rdfs:domain rr:Publicacion ;
+  rdfs:range xsd:decimal .
 
 ############################
 # Propiedades de datos (Autor)

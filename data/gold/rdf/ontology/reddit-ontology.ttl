@@ -57,6 +57,42 @@ rr:Topic rdf:type owl:Class ;
     rdfs:label "Tema"@es ;
     rdfs:comment "Tema o categoría temática"@es .
 
+# Clases de Sentimiento
+rr:PostPositivo rdf:type owl:Class ;
+    rdfs:subClassOf rr:Post ;
+    rdfs:label "Post Positivo"@es ;
+    rdfs:comment "Post con sentimiento positivo o emociones favorables"@es .
+
+rr:PostNegativo rdf:type owl:Class ;
+    rdfs:subClassOf rr:Post ;
+    rdfs:label "Post Negativo"@es ;
+    rdfs:comment "Post con sentimiento negativo o emociones desfavorables"@es .
+
+rr:PostNeutral rdf:type owl:Class ;
+    rdfs:subClassOf rr:Post ;
+    rdfs:label "Post Neutral"@es ;
+    rdfs:comment "Post con sentimiento neutral o sin carga emocional clara"@es .
+
+# Clases de Intensidad Emocional
+rr:IntensidadEmocional rdf:type owl:Class ;
+    rdfs:label "Intensidad Emocional"@es ;
+    rdfs:comment "Nivel de intensidad de la emoción expresada"@es .
+
+rr:IntensidadBaja rdf:type owl:Class ;
+    rdfs:subClassOf rr:IntensidadEmocional ;
+    rdfs:label "Intensidad Baja"@es ;
+    rdfs:comment "Expresión emocional sutil o leve"@es .
+
+rr:IntensidadMedia rdf:type owl:Class ;
+    rdfs:subClassOf rr:IntensidadEmocional ;
+    rdfs:label "Intensidad Media"@es ;
+    rdfs:comment "Expresión emocional moderada"@es .
+
+rr:IntensidadAlta rdf:type owl:Class ;
+    rdfs:subClassOf rr:IntensidadEmocional ;
+    rdfs:label "Intensidad Alta"@es ;
+    rdfs:comment "Expresión emocional fuerte o intensa"@es .
+
 #################################################################
 #    Object Properties
 #################################################################
@@ -91,6 +127,40 @@ rr:hasPostType rdf:type owl:ObjectProperty ;
     rdfs:label "tiene tipo de post"@es ;
     rdfs:comment "Relaciona un post con su tipo específico"@es .
 
+# Propiedades de Sentimiento
+rr:tienePolaridadSentimiento rdf:type owl:ObjectProperty ;
+    rdfs:domain rr:Post ;
+    rdfs:range [ owl:oneOf ( rr:PostPositivo rr:PostNegativo rr:PostNeutral ) ] ;
+    rdfs:label "tiene polaridad de sentimiento"@es ;
+    rdfs:comment "Relaciona un post con su polaridad de sentimiento"@es .
+
+rr:tieneIntensidadEmocional rdf:type owl:ObjectProperty ;
+    rdfs:domain rr:Post ;
+    rdfs:range rr:IntensidadEmocional ;
+    rdfs:label "tiene intensidad emocional"@es ;
+    rdfs:comment "Relaciona un post con su intensidad emocional"@es .
+
+# Relaciones Contextuales de Sentimiento
+rr:comparteSentimientoCon rdf:type owl:ObjectProperty ;
+    rdfs:domain rr:Post ;
+    rdfs:range rr:Post ;
+    rdfs:label "comparte sentimiento con"@es ;
+    rdfs:comment "Relaciona posts que expresan sentimientos similares"@es ;
+    rdf:type owl:SymmetricProperty .
+
+rr:contradiceElSentimientoDe rdf:type owl:ObjectProperty ;
+    rdfs:domain rr:Post ;
+    rdfs:range rr:Post ;
+    rdfs:label "contradice el sentimiento de"@es ;
+    rdfs:comment "Relaciona posts con sentimientos opuestos"@es ;
+    rdf:type owl:SymmetricProperty .
+
+rr:influyeEnElSentimientoDe rdf:type owl:ObjectProperty ;
+    rdfs:domain rr:Author ;
+    rdfs:range rr:Author ;
+    rdfs:label "influye en el sentimiento de"@es ;
+    rdfs:comment "Indica cuando un autor influye en el sentimiento de otro"@es .
+
 #################################################################
 #    Data Properties
 #################################################################
@@ -106,3 +176,40 @@ rr:score rdf:type owl:DatatypeProperty ;
     rdfs:range xsd:integer ;
     rdfs:label "puntuación"@es ;
     rdfs:comment "Puntuación del post"@es .
+
+# Propiedades de Datos para Sentimiento
+rr:valorSentimiento rdf:type owl:DatatypeProperty ;
+    rdfs:domain rr:Post ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "valor de sentimiento"@es ;
+    rdfs:comment "Valor numérico del sentimiento (-1.0 a 1.0)"@es .
+
+rr:confianzaSentimiento rdf:type owl:DatatypeProperty ;
+    rdfs:domain rr:Post ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "confianza de sentimiento"@es ;
+    rdfs:comment "Nivel de confianza en la clasificación de sentimiento (0.0 a 1.0)"@es .
+
+rr:complejidadLinguistica rdf:type owl:DatatypeProperty ;
+    rdfs:domain rr:Post ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "complejidad lingüística"@es ;
+    rdfs:comment "Métrica de complejidad del lenguaje utilizado"@es .
+
+rr:nivelEngagement rdf:type owl:DatatypeProperty ;
+    rdfs:domain rr:Post ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "nivel de engagement"@es ;
+    rdfs:comment "Nivel de interacción que genera el post"@es .
+
+rr:historalSentimientoAutor rdf:type owl:DatatypeProperty ;
+    rdfs:domain rr:Author ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "historial de sentimiento del autor"@es ;
+    rdfs:comment "Promedio histórico del sentimiento expresado por el autor"@es .
+
+rr:tendenciaSentimientoSubreddit rdf:type owl:DatatypeProperty ;
+    rdfs:domain rr:Subreddit ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "tendencia de sentimiento del subreddit"@es ;
+    rdfs:comment "Tendencia promedio del sentimiento en el subreddit"@es .

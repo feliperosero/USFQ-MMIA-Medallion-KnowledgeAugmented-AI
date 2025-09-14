@@ -1,0 +1,14 @@
+{
+  "labels_present": [
+    0,
+    1,
+    2
+  ],
+  "class_weights": [
+    0.2103665918739608,
+    2.4630421798576245,
+    0.3265912282684143
+  ],
+  "used_stratify": true,
+  "target_neu_min": 60
+}

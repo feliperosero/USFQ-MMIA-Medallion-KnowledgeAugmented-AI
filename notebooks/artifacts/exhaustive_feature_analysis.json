@@ -1,0 +1,1806 @@
+{
+  "metadata": {
+    "timestamp": "2025-09-08 20:23:47",
+    "model_type": "LogisticRegression",
+    "model_name": "model_demo (LogisticRegression simulado)",
+    "total_features": 10037,
+    "analysis_type": "exhaustive_feature_analysis"
+  },
+  "summary_statistics": {
+    "n_features": 10037,
+    "mean_importance": 0.028641396209965437,
+    "max_importance": 0.1786770571857203,
+    "min_importance": 1.2800884384883268e-06,
+    "std_importance": 0.026479907702672455,
+    "median_importance": 0.022546472561594443,
+    "q75_importance": 0.04419270917375766,
+    "q25_importance": 0.005735221475718037
+  },
+  "polaridad_analysis": {
+    "positive_coefficients": 4995,
+    "negative_coefficients": 5042,
+    "zero_coefficients": 0,
+    "positive_percentage": 49.765866294709575,
+    "negative_percentage": 50.23413370529043,
+    "zero_percentage": 0.0
+  },
+  "percentile_analysis": {
+    "p99": {
+      "threshold": 0.10842442240253872,
+      "count_above": 101,
+      "percentage": 1.0062767759290625
+    },
+    "p95": {
+      "threshold": 0.08061520528558214,
+      "count_above": 502,
+      "percentage": 5.001494470459301
+    },
+    "p90": {
+      "threshold": 0.06579601928773371,
+      "count_above": 1004,
+      "percentage": 10.002988940918602
+    },
+    "p75": {
+      "threshold": 0.04419270917375766,
+      "count_above": 2510,
+      "percentage": 25.0074723522965
+    },
+    "p50": {
+      "threshold": 0.022546472561594443,
+      "count_above": 5019,
+      "percentage": 50.00498156819767
+    },
+    "p25": {
+      "threshold": 0.005735221475718037,
+      "count_above": 7528,
+      "percentage": 75.00249078409882
+    },
+    "p10": {
+      "threshold": 0.0008376568097990126,
+      "count_above": 9033,
+      "percentage": 89.9970110590814
+    },
+    "p5": {
+      "threshold": 0.00024868008836443164,
+      "count_above": 9535,
+      "percentage": 94.9985055295407
+    },
+    "p1": {
+      "threshold": 4.5729656033467386e-05,
+      "count_above": 9936,
+      "percentage": 98.99372322407093
+    }
+  },
+  "range_analysis": {
+    "very_high": {
+      "count": 101,
+      "threshold": 0.10842442240253872,
+      "description": "Top 1% - Criticas"
+    },
+    "high": {
+      "count": 401,
+      "threshold": 0.08061520528558214,
+      "description": "Top 5% - Muy importantes"
+    },
+    "medium": {
+      "count": 2008,
+      "threshold": 0.04419270917375766,
+      "description": "Top 25% - Importantes"
+    },
+    "low": {
+      "count": 7527,
+      "threshold": 0.0,
+      "description": "Resto - Menos relevantes"
+    }
+  },
+  "regularization_metrics": {
+    "sparsity_ratio": 0.0,
+    "l1_norm": 287.4736937594231,
+    "l2_norm": 3.907869873251703,
+    "intercept": 0.015395177298747767
+  },
+  "top_50_features": {
+    "feature_7723": {
+      "importance": 0.1786770571857203,
+      "coefficient": 0.1786770571857203,
+      "rank": 1,
+      "percentile": 100.0
+    },
+    "feature_1608": {
+      "importance": 0.15780033658910578,
+      "coefficient": 0.15780033658910578,
+      "rank": 2,
+      "percentile": 99.99003686360466
+    },
+    "feature_4617": {
+      "importance": 0.15416449638066548,
+      "coefficient": 0.15416449638066548,
+      "rank": 3,
+      "percentile": 99.98007372720933
+    },
+    "feature_2743": {
+      "importance": 0.14691367540454653,
+      "coefficient": 0.14691367540454653,
+      "rank": 4,
+      "percentile": 99.97011059081399
+    },
+    "feature_5120": {
+      "importance": 0.14171364105897494,
+      "coefficient": -0.14171364105897494,
+      "rank": 5,
+      "percentile": 99.96014745441865
+    },
+    "feature_2298": {
+      "importance": 0.14026353572790012,
+      "coefficient": -0.14026353572790012,
+      "rank": 6,
+      "percentile": 99.95018431802332
+    },
+    "feature_9415": {
+      "importance": 0.14024500387767752,
+      "coefficient": 0.14024500387767752,
+      "rank": 7,
+      "percentile": 99.94022118162798
+    },
+    "feature_6806": {
+      "importance": 0.1394174614210634,
+      "coefficient": 0.1394174614210634,
+      "rank": 8,
+      "percentile": 99.93025804523263
+    },
+    "feature_6661": {
+      "importance": 0.13931918792937906,
+      "coefficient": -0.13931918792937906,
+      "rank": 9,
+      "percentile": 99.9202949088373
+    },
+    "feature_8769": {
+      "importance": 0.13849168983449336,
+      "coefficient": 0.13849168983449336,
+      "rank": 10,
+      "percentile": 99.91033177244196
+    },
+    "feature_6065": {
+      "importance": 0.13647240958890866,
+      "coefficient": 0.13647240958890866,
+      "rank": 11,
+      "percentile": 99.90036863604664
+    },
+    "feature_6378": {
+      "importance": 0.13578978412288484,
+      "coefficient": 0.13578978412288484,
+      "rank": 12,
+      "percentile": 99.8904054996513
+    },
+    "feature_2629": {
+      "importance": 0.13538278039024132,
+      "coefficient": -0.13538278039024132,
+      "rank": 13,
+      "percentile": 99.88044236325595
+    },
+    "feature_2706": {
+      "importance": 0.13492837654593343,
+      "coefficient": -0.13492837654593343,
+      "rank": 14,
+      "percentile": 99.87047922686062
+    },
+    "feature_477": {
+      "importance": 0.13465310177704579,
+      "coefficient": 0.13465310177704579,
+      "rank": 15,
+      "percentile": 99.86051609046528
+    },
+    "feature_5393": {
+      "importance": 0.1331446874243235,
+      "coefficient": -0.1331446874243235,
+      "rank": 16,
+      "percentile": 99.85055295406994
+    },
+    "feature_7693": {
+      "importance": 0.13307868701072403,
+      "coefficient": -0.13307868701072403,
+      "rank": 17,
+      "percentile": 99.84058981767461
+    },
+    "feature_818": {
+      "importance": 0.13250621396814632,
+      "coefficient": 0.13250621396814632,
+      "rank": 18,
+      "percentile": 99.83062668127927
+    },
+    "feature_2093": {
+      "importance": 0.1324082575364567,
+      "coefficient": -0.1324082575364567,
+      "rank": 19,
+      "percentile": 99.82066354488393
+    },
+    "feature_3223": {
+      "importance": 0.13204436313683468,
+      "coefficient": -0.13204436313683468,
+      "rank": 20,
+      "percentile": 99.8107004084886
+    },
+    "feature_2694": {
+      "importance": 0.13178387911657724,
+      "coefficient": -0.13178387911657724,
+      "rank": 21,
+      "percentile": 99.80073727209326
+    },
+    "feature_4128": {
+      "importance": 0.13175755876688003,
+      "coefficient": 0.13175755876688003,
+      "rank": 22,
+      "percentile": 99.79077413569792
+    },
+    "feature_9862": {
+      "importance": 0.13132218728709819,
+      "coefficient": 0.13132218728709819,
+      "rank": 23,
+      "percentile": 99.78081099930259
+    },
+    "feature_1060": {
+      "importance": 0.13127981482741755,
+      "coefficient": 0.13127981482741755,
+      "rank": 24,
+      "percentile": 99.77084786290725
+    },
+    "feature_4035": {
+      "importance": 0.12985858152228746,
+      "coefficient": -0.12985858152228746,
+      "rank": 25,
+      "percentile": 99.76088472651192
+    },
+    "feature_3344": {
+      "importance": 0.12950213668102997,
+      "coefficient": -0.12950213668102997,
+      "rank": 26,
+      "percentile": 99.75092159011658
+    },
+    "feature_2648": {
+      "importance": 0.12930588338148183,
+      "coefficient": 0.12930588338148183,
+      "rank": 27,
+      "percentile": 99.74095845372123
+    },
+    "feature_5005": {
+      "importance": 0.12892977461868724,
+      "coefficient": 0.12892977461868724,
+      "rank": 28,
+      "percentile": 99.73099531732589
+    },
+    "feature_6367": {
+      "importance": 0.1280129888572626,
+      "coefficient": 0.1280129888572626,
+      "rank": 29,
+      "percentile": 99.72103218093056
+    },
+    "feature_1305": {
+      "importance": 0.12762867814102338,
+      "coefficient": -0.12762867814102338,
+      "rank": 30,
+      "percentile": 99.71106904453522
+    },
+    "feature_8991": {
+      "importance": 0.12738141184906482,
+      "coefficient": -0.12738141184906482,
+      "rank": 31,
+      "percentile": 99.70110590813988
+    },
+    "feature_5901": {
+      "importance": 0.1264336776739509,
+      "coefficient": 0.1264336776739509,
+      "rank": 32,
+      "percentile": 99.69114277174455
+    },
+    "feature_10006": {
+      "importance": 0.12640861300492018,
+      "coefficient": -0.12640861300492018,
+      "rank": 33,
+      "percentile": 99.68117963534921
+    },
+    "feature_2914": {
+      "importance": 0.1256820930743628,
+      "coefficient": -0.1256820930743628,
+      "rank": 34,
+      "percentile": 99.67121649895387
+    },
+    "feature_7050": {
+      "importance": 0.12565414124698498,
+      "coefficient": 0.12565414124698498,
+      "rank": 35,
+      "percentile": 99.66125336255854
+    },
+    "feature_7061": {
+      "importance": 0.1251128915131952,
+      "coefficient": 0.1251128915131952,
+      "rank": 36,
+      "percentile": 99.6512902261632
+    },
+    "feature_1724": {
+      "importance": 0.12502032553489334,
+      "coefficient": 0.12502032553489334,
+      "rank": 37,
+      "percentile": 99.64132708976786
+    },
+    "feature_2684": {
+      "importance": 0.12459149634534691,
+      "coefficient": -0.12459149634534691,
+      "rank": 38,
+      "percentile": 99.63136395337251
+    },
+    "feature_355": {
+      "importance": 0.12420402313090645,
+      "coefficient": -0.12420402313090645,
+      "rank": 39,
+      "percentile": 99.62140081697719
+    },
+    "feature_8748": {
+      "importance": 0.12417730937903303,
+      "coefficient": 0.12417730937903303,
+      "rank": 40,
+      "percentile": 99.61143768058184
+    },
+    "feature_3550": {
+      "importance": 0.12335624585567467,
+      "coefficient": -0.12335624585567467,
+      "rank": 41,
+      "percentile": 99.6014745441865
+    },
+    "feature_454": {
+      "importance": 0.1223332950413598,
+      "coefficient": -0.1223332950413598,
+      "rank": 42,
+      "percentile": 99.59151140779117
+    },
+    "feature_3493": {
+      "importance": 0.12195729380398704,
+      "coefficient": -0.12195729380398704,
+      "rank": 43,
+      "percentile": 99.58154827139583
+    },
+    "feature_3397": {
+      "importance": 0.12194069492299855,
+      "coefficient": -0.12194069492299855,
+      "rank": 44,
+      "percentile": 99.57158513500049
+    },
+    "feature_892": {
+      "importance": 0.12169537417699439,
+      "coefficient": 0.12169537417699439,
+      "rank": 45,
+      "percentile": 99.56162199860516
+    },
+    "feature_2554": {
+      "importance": 0.12121500878568836,
+      "coefficient": 0.12121500878568836,
+      "rank": 46,
+      "percentile": 99.55165886220982
+    },
+    "feature_6344": {
+      "importance": 0.12065666661023726,
+      "coefficient": -0.12065666661023726,
+      "rank": 47,
+      "percentile": 99.54169572581448
+    },
+    "feature_2853": {
+      "importance": 0.11982399453282401,
+      "coefficient": 0.11982399453282401,
+      "rank": 48,
+      "percentile": 99.53173258941915
+    },
+    "feature_7016": {
+      "importance": 0.119770612933763,
+      "coefficient": -0.119770612933763,
+      "rank": 49,
+      "percentile": 99.52176945302381
+    },
+    "feature_4960": {
+      "importance": 0.11924654572816797,
+      "coefficient": 0.11924654572816797,
+      "rank": 50,
+      "percentile": 99.51180631662847
+    }
+  },
+  "top_200_detailed": {
+    "feature_7723": {
+      "importance": 0.1786770571857203,
+      "coefficient": 0.1786770571857203,
+      "rank": 1,
+      "percentile": 100.0,
+      "range_category": "very_high"
+    },
+    "feature_1608": {
+      "importance": 0.15780033658910578,
+      "coefficient": 0.15780033658910578,
+      "rank": 2,
+      "percentile": 99.99003686360466,
+      "range_category": "very_high"
+    },
+    "feature_4617": {
+      "importance": 0.15416449638066548,
+      "coefficient": 0.15416449638066548,
+      "rank": 3,
+      "percentile": 99.98007372720933,
+      "range_category": "very_high"
+    },
+    "feature_2743": {
+      "importance": 0.14691367540454653,
+      "coefficient": 0.14691367540454653,
+      "rank": 4,
+      "percentile": 99.97011059081399,
+      "range_category": "very_high"
+    },
+    "feature_5120": {
+      "importance": 0.14171364105897494,
+      "coefficient": -0.14171364105897494,
+      "rank": 5,
+      "percentile": 99.96014745441865,
+      "range_category": "very_high"
+    },
+    "feature_2298": {
+      "importance": 0.14026353572790012,
+      "coefficient": -0.14026353572790012,
+      "rank": 6,
+      "percentile": 99.95018431802332,
+      "range_category": "very_high"
+    },
+    "feature_9415": {
+      "importance": 0.14024500387767752,
+      "coefficient": 0.14024500387767752,
+      "rank": 7,
+      "percentile": 99.94022118162798,
+      "range_category": "very_high"
+    },
+    "feature_6806": {
+      "importance": 0.1394174614210634,
+      "coefficient": 0.1394174614210634,
+      "rank": 8,
+      "percentile": 99.93025804523263,
+      "range_category": "very_high"
+    },
+    "feature_6661": {
+      "importance": 0.13931918792937906,
+      "coefficient": -0.13931918792937906,
+      "rank": 9,
+      "percentile": 99.9202949088373,
+      "range_category": "very_high"
+    },
+    "feature_8769": {
+      "importance": 0.13849168983449336,
+      "coefficient": 0.13849168983449336,
+      "rank": 10,
+      "percentile": 99.91033177244196,
+      "range_category": "very_high"
+    },
+    "feature_6065": {
+      "importance": 0.13647240958890866,
+      "coefficient": 0.13647240958890866,
+      "rank": 11,
+      "percentile": 99.90036863604664,
+      "range_category": "very_high"
+    },
+    "feature_6378": {
+      "importance": 0.13578978412288484,
+      "coefficient": 0.13578978412288484,
+      "rank": 12,
+      "percentile": 99.8904054996513,
+      "range_category": "very_high"
+    },
+    "feature_2629": {
+      "importance": 0.13538278039024132,
+      "coefficient": -0.13538278039024132,
+      "rank": 13,
+      "percentile": 99.88044236325595,
+      "range_category": "very_high"
+    },
+    "feature_2706": {
+      "importance": 0.13492837654593343,
+      "coefficient": -0.13492837654593343,
+      "rank": 14,
+      "percentile": 99.87047922686062,
+      "range_category": "very_high"
+    },
+    "feature_477": {
+      "importance": 0.13465310177704579,
+      "coefficient": 0.13465310177704579,
+      "rank": 15,
+      "percentile": 99.86051609046528,
+      "range_category": "very_high"
+    },
+    "feature_5393": {
+      "importance": 0.1331446874243235,
+      "coefficient": -0.1331446874243235,
+      "rank": 16,
+      "percentile": 99.85055295406994,
+      "range_category": "very_high"
+    },
+    "feature_7693": {
+      "importance": 0.13307868701072403,
+      "coefficient": -0.13307868701072403,
+      "rank": 17,
+      "percentile": 99.84058981767461,
+      "range_category": "very_high"
+    },
+    "feature_818": {
+      "importance": 0.13250621396814632,
+      "coefficient": 0.13250621396814632,
+      "rank": 18,
+      "percentile": 99.83062668127927,
+      "range_category": "very_high"
+    },
+    "feature_2093": {
+      "importance": 0.1324082575364567,
+      "coefficient": -0.1324082575364567,
+      "rank": 19,
+      "percentile": 99.82066354488393,
+      "range_category": "very_high"
+    },
+    "feature_3223": {
+      "importance": 0.13204436313683468,
+      "coefficient": -0.13204436313683468,
+      "rank": 20,
+      "percentile": 99.8107004084886,
+      "range_category": "very_high"
+    },
+    "feature_2694": {
+      "importance": 0.13178387911657724,
+      "coefficient": -0.13178387911657724,
+      "rank": 21,
+      "percentile": 99.80073727209326,
+      "range_category": "very_high"
+    },
+    "feature_4128": {
+      "importance": 0.13175755876688003,
+      "coefficient": 0.13175755876688003,
+      "rank": 22,
+      "percentile": 99.79077413569792,
+      "range_category": "very_high"
+    },
+    "feature_9862": {
+      "importance": 0.13132218728709819,
+      "coefficient": 0.13132218728709819,
+      "rank": 23,
+      "percentile": 99.78081099930259,
+      "range_category": "very_high"
+    },
+    "feature_1060": {
+      "importance": 0.13127981482741755,
+      "coefficient": 0.13127981482741755,
+      "rank": 24,
+      "percentile": 99.77084786290725,
+      "range_category": "very_high"
+    },
+    "feature_4035": {
+      "importance": 0.12985858152228746,
+      "coefficient": -0.12985858152228746,
+      "rank": 25,
+      "percentile": 99.76088472651192,
+      "range_category": "very_high"
+    },
+    "feature_3344": {
+      "importance": 0.12950213668102997,
+      "coefficient": -0.12950213668102997,
+      "rank": 26,
+      "percentile": 99.75092159011658,
+      "range_category": "very_high"
+    },
+    "feature_2648": {
+      "importance": 0.12930588338148183,
+      "coefficient": 0.12930588338148183,
+      "rank": 27,
+      "percentile": 99.74095845372123,
+      "range_category": "very_high"
+    },
+    "feature_5005": {
+      "importance": 0.12892977461868724,
+      "coefficient": 0.12892977461868724,
+      "rank": 28,
+      "percentile": 99.73099531732589,
+      "range_category": "very_high"
+    },
+    "feature_6367": {
+      "importance": 0.1280129888572626,
+      "coefficient": 0.1280129888572626,
+      "rank": 29,
+      "percentile": 99.72103218093056,
+      "range_category": "very_high"
+    },
+    "feature_1305": {
+      "importance": 0.12762867814102338,
+      "coefficient": -0.12762867814102338,
+      "rank": 30,
+      "percentile": 99.71106904453522,
+      "range_category": "very_high"
+    },
+    "feature_8991": {
+      "importance": 0.12738141184906482,
+      "coefficient": -0.12738141184906482,
+      "rank": 31,
+      "percentile": 99.70110590813988,
+      "range_category": "very_high"
+    },
+    "feature_5901": {
+      "importance": 0.1264336776739509,
+      "coefficient": 0.1264336776739509,
+      "rank": 32,
+      "percentile": 99.69114277174455,
+      "range_category": "very_high"
+    },
+    "feature_10006": {
+      "importance": 0.12640861300492018,
+      "coefficient": -0.12640861300492018,
+      "rank": 33,
+      "percentile": 99.68117963534921,
+      "range_category": "very_high"
+    },
+    "feature_2914": {
+      "importance": 0.1256820930743628,
+      "coefficient": -0.1256820930743628,
+      "rank": 34,
+      "percentile": 99.67121649895387,
+      "range_category": "very_high"
+    },
+    "feature_7050": {
+      "importance": 0.12565414124698498,
+      "coefficient": 0.12565414124698498,
+      "rank": 35,
+      "percentile": 99.66125336255854,
+      "range_category": "very_high"
+    },
+    "feature_7061": {
+      "importance": 0.1251128915131952,
+      "coefficient": 0.1251128915131952,
+      "rank": 36,
+      "percentile": 99.6512902261632,
+      "range_category": "very_high"
+    },
+    "feature_1724": {
+      "importance": 0.12502032553489334,
+      "coefficient": 0.12502032553489334,
+      "rank": 37,
+      "percentile": 99.64132708976786,
+      "range_category": "very_high"
+    },
+    "feature_2684": {
+      "importance": 0.12459149634534691,
+      "coefficient": -0.12459149634534691,
+      "rank": 38,
+      "percentile": 99.63136395337251,
+      "range_category": "very_high"
+    },
+    "feature_355": {
+      "importance": 0.12420402313090645,
+      "coefficient": -0.12420402313090645,
+      "rank": 39,
+      "percentile": 99.62140081697719,
+      "range_category": "very_high"
+    },
+    "feature_8748": {
+      "importance": 0.12417730937903303,
+      "coefficient": 0.12417730937903303,
+      "rank": 40,
+      "percentile": 99.61143768058184,
+      "range_category": "very_high"
+    },
+    "feature_3550": {
+      "importance": 0.12335624585567467,
+      "coefficient": -0.12335624585567467,
+      "rank": 41,
+      "percentile": 99.6014745441865,
+      "range_category": "very_high"
+    },
+    "feature_454": {
+      "importance": 0.1223332950413598,
+      "coefficient": -0.1223332950413598,
+      "rank": 42,
+      "percentile": 99.59151140779117,
+      "range_category": "very_high"
+    },
+    "feature_3493": {
+      "importance": 0.12195729380398704,
+      "coefficient": -0.12195729380398704,
+      "rank": 43,
+      "percentile": 99.58154827139583,
+      "range_category": "very_high"
+    },
+    "feature_3397": {
+      "importance": 0.12194069492299855,
+      "coefficient": -0.12194069492299855,
+      "rank": 44,
+      "percentile": 99.57158513500049,
+      "range_category": "very_high"
+    },
+    "feature_892": {
+      "importance": 0.12169537417699439,
+      "coefficient": 0.12169537417699439,
+      "rank": 45,
+      "percentile": 99.56162199860516,
+      "range_category": "very_high"
+    },
+    "feature_2554": {
+      "importance": 0.12121500878568836,
+      "coefficient": 0.12121500878568836,
+      "rank": 46,
+      "percentile": 99.55165886220982,
+      "range_category": "very_high"
+    },
+    "feature_6344": {
+      "importance": 0.12065666661023726,
+      "coefficient": -0.12065666661023726,
+      "rank": 47,
+      "percentile": 99.54169572581448,
+      "range_category": "very_high"
+    },
+    "feature_2853": {
+      "importance": 0.11982399453282401,
+      "coefficient": 0.11982399453282401,
+      "rank": 48,
+      "percentile": 99.53173258941915,
+      "range_category": "very_high"
+    },
+    "feature_7016": {
+      "importance": 0.119770612933763,
+      "coefficient": -0.119770612933763,
+      "rank": 49,
+      "percentile": 99.52176945302381,
+      "range_category": "very_high"
+    },
+    "feature_4960": {
+      "importance": 0.11924654572816797,
+      "coefficient": 0.11924654572816797,
+      "rank": 50,
+      "percentile": 99.51180631662847,
+      "range_category": "very_high"
+    },
+    "feature_1278": {
+      "importance": 0.11913608245540261,
+      "coefficient": -0.11913608245540261,
+      "rank": 51,
+      "percentile": 99.50184318023314,
+      "range_category": "very_high"
+    },
+    "feature_6814": {
+      "importance": 0.11909823277106069,
+      "coefficient": 0.11909823277106069,
+      "rank": 52,
+      "percentile": 99.4918800438378,
+      "range_category": "very_high"
+    },
+    "feature_8740": {
+      "importance": 0.1190740874040423,
+      "coefficient": 0.1190740874040423,
+      "rank": 53,
+      "percentile": 99.48191690744245,
+      "range_category": "very_high"
+    },
+    "feature_9630": {
+      "importance": 0.11800370622472563,
+      "coefficient": 0.11800370622472563,
+      "rank": 54,
+      "percentile": 99.47195377104713,
+      "range_category": "very_high"
+    },
+    "feature_1990": {
+      "importance": 0.1173836077516725,
+      "coefficient": -0.1173836077516725,
+      "rank": 55,
+      "percentile": 99.46199063465178,
+      "range_category": "very_high"
+    },
+    "feature_8950": {
+      "importance": 0.11728089117671302,
+      "coefficient": 0.11728089117671302,
+      "rank": 56,
+      "percentile": 99.45202749825644,
+      "range_category": "very_high"
+    },
+    "feature_6312": {
+      "importance": 0.11705283841440535,
+      "coefficient": 0.11705283841440535,
+      "rank": 57,
+      "percentile": 99.44206436186111,
+      "range_category": "very_high"
+    },
+    "feature_7232": {
+      "importance": 0.11682244048403975,
+      "coefficient": 0.11682244048403975,
+      "rank": 58,
+      "percentile": 99.43210122546577,
+      "range_category": "very_high"
+    },
+    "feature_3497": {
+      "importance": 0.11650152438766272,
+      "coefficient": -0.11650152438766272,
+      "rank": 59,
+      "percentile": 99.42213808907044,
+      "range_category": "very_high"
+    },
+    "feature_8969": {
+      "importance": 0.11645934509201622,
+      "coefficient": -0.11645934509201622,
+      "rank": 60,
+      "percentile": 99.4121749526751,
+      "range_category": "very_high"
+    },
+    "feature_5540": {
+      "importance": 0.11613078127150152,
+      "coefficient": -0.11613078127150152,
+      "rank": 61,
+      "percentile": 99.40221181627976,
+      "range_category": "very_high"
+    },
+    "feature_570": {
+      "importance": 0.11598939488598752,
+      "coefficient": 0.11598939488598752,
+      "rank": 62,
+      "percentile": 99.39224867988443,
+      "range_category": "very_high"
+    },
+    "feature_3612": {
+      "importance": 0.11574157757435698,
+      "coefficient": -0.11574157757435698,
+      "rank": 63,
+      "percentile": 99.38228554348909,
+      "range_category": "very_high"
+    },
+    "feature_3793": {
+      "importance": 0.11568050814897633,
+      "coefficient": 0.11568050814897633,
+      "rank": 64,
+      "percentile": 99.37232240709375,
+      "range_category": "very_high"
+    },
+    "feature_9694": {
+      "importance": 0.11529184531610404,
+      "coefficient": 0.11529184531610404,
+      "rank": 65,
+      "percentile": 99.36235927069842,
+      "range_category": "very_high"
+    },
+    "feature_8452": {
+      "importance": 0.11492292396141254,
+      "coefficient": -0.11492292396141254,
+      "rank": 66,
+      "percentile": 99.35239613430308,
+      "range_category": "very_high"
+    },
+    "feature_5277": {
+      "importance": 0.11489427045460228,
+      "coefficient": -0.11489427045460228,
+      "rank": 67,
+      "percentile": 99.34243299790774,
+      "range_category": "very_high"
+    },
+    "feature_3373": {
+      "importance": 0.11488547083154077,
+      "coefficient": -0.11488547083154077,
+      "rank": 68,
+      "percentile": 99.33246986151241,
+      "range_category": "very_high"
+    },
+    "feature_524": {
+      "importance": 0.11453601710105189,
+      "coefficient": 0.11453601710105189,
+      "rank": 69,
+      "percentile": 99.32250672511707,
+      "range_category": "very_high"
+    },
+    "feature_3095": {
+      "importance": 0.11392824041032323,
+      "coefficient": 0.11392824041032323,
+      "rank": 70,
+      "percentile": 99.31254358872172,
+      "range_category": "very_high"
+    },
+    "feature_7081": {
+      "importance": 0.11371578125341217,
+      "coefficient": 0.11371578125341217,
+      "rank": 71,
+      "percentile": 99.3025804523264,
+      "range_category": "very_high"
+    },
+    "feature_3055": {
+      "importance": 0.11365946632695353,
+      "coefficient": -0.11365946632695353,
+      "rank": 72,
+      "percentile": 99.29261731593105,
+      "range_category": "very_high"
+    },
+    "feature_6293": {
+      "importance": 0.113448044015661,
+      "coefficient": -0.113448044015661,
+      "rank": 73,
+      "percentile": 99.28265417953573,
+      "range_category": "very_high"
+    },
+    "feature_7719": {
+      "importance": 0.11323848903736299,
+      "coefficient": 0.11323848903736299,
+      "rank": 74,
+      "percentile": 99.27269104314038,
+      "range_category": "very_high"
+    },
+    "feature_5444": {
+      "importance": 0.11322438212612793,
+      "coefficient": 0.11322438212612793,
+      "rank": 75,
+      "percentile": 99.26272790674504,
+      "range_category": "very_high"
+    },
+    "feature_6485": {
+      "importance": 0.11300889797813987,
+      "coefficient": 0.11300889797813987,
+      "rank": 76,
+      "percentile": 99.25276477034971,
+      "range_category": "very_high"
+    },
+    "feature_8814": {
+      "importance": 0.11285841636234507,
+      "coefficient": -0.11285841636234507,
+      "rank": 77,
+      "percentile": 99.24280163395437,
+      "range_category": "very_high"
+    },
+    "feature_8737": {
+      "importance": 0.11281954835350488,
+      "coefficient": -0.11281954835350488,
+      "rank": 78,
+      "percentile": 99.23283849755903,
+      "range_category": "very_high"
+    },
+    "feature_9485": {
+      "importance": 0.11263935502909617,
+      "coefficient": -0.11263935502909617,
+      "rank": 79,
+      "percentile": 99.2228753611637,
+      "range_category": "very_high"
+    },
+    "feature_3546": {
+      "importance": 0.11182971084864177,
+      "coefficient": 0.11182971084864177,
+      "rank": 80,
+      "percentile": 99.21291222476836,
+      "range_category": "very_high"
+    },
+    "feature_1981": {
+      "importance": 0.11159691774006825,
+      "coefficient": -0.11159691774006825,
+      "rank": 81,
+      "percentile": 99.20294908837302,
+      "range_category": "very_high"
+    },
+    "feature_5323": {
+      "importance": 0.11152992334406074,
+      "coefficient": -0.11152992334406074,
+      "rank": 82,
+      "percentile": 99.19298595197769,
+      "range_category": "very_high"
+    },
+    "feature_9514": {
+      "importance": 0.11142376903730676,
+      "coefficient": -0.11142376903730676,
+      "rank": 83,
+      "percentile": 99.18302281558235,
+      "range_category": "very_high"
+    },
+    "feature_875": {
+      "importance": 0.11135898771635765,
+      "coefficient": 0.11135898771635765,
+      "rank": 84,
+      "percentile": 99.173059679187,
+      "range_category": "very_high"
+    },
+    "feature_9901": {
+      "importance": 0.11123498239085751,
+      "coefficient": 0.11123498239085751,
+      "rank": 85,
+      "percentile": 99.16309654279168,
+      "range_category": "very_high"
+    },
+    "feature_3023": {
+      "importance": 0.1111371396253097,
+      "coefficient": -0.1111371396253097,
+      "rank": 86,
+      "percentile": 99.15313340639634,
+      "range_category": "very_high"
+    },
+    "feature_1034": {
+      "importance": 0.11110155129307157,
+      "coefficient": 0.11110155129307157,
+      "rank": 87,
+      "percentile": 99.143170270001,
+      "range_category": "very_high"
+    },
+    "feature_6136": {
+      "importance": 0.11071488925465156,
+      "coefficient": -0.11071488925465156,
+      "rank": 88,
+      "percentile": 99.13320713360567,
+      "range_category": "very_high"
+    },
+    "feature_4457": {
+      "importance": 0.11052166046052406,
+      "coefficient": -0.11052166046052406,
+      "rank": 89,
+      "percentile": 99.12324399721032,
+      "range_category": "very_high"
+    },
+    "feature_2762": {
+      "importance": 0.11042971128596368,
+      "coefficient": 0.11042971128596368,
+      "rank": 90,
+      "percentile": 99.113280860815,
+      "range_category": "very_high"
+    },
+    "feature_8698": {
+      "importance": 0.11009693235331566,
+      "coefficient": 0.11009693235331566,
+      "rank": 91,
+      "percentile": 99.10331772441965,
+      "range_category": "very_high"
+    },
+    "feature_462": {
+      "importance": 0.10993446276517264,
+      "coefficient": -0.10993446276517264,
+      "rank": 92,
+      "percentile": 99.09335458802431,
+      "range_category": "very_high"
+    },
+    "feature_1922": {
+      "importance": 0.10937851768966933,
+      "coefficient": 0.10937851768966933,
+      "rank": 93,
+      "percentile": 99.08339145162898,
+      "range_category": "very_high"
+    },
+    "feature_2036": {
+      "importance": 0.10927191558187943,
+      "coefficient": -0.10927191558187943,
+      "rank": 94,
+      "percentile": 99.07342831523364,
+      "range_category": "very_high"
+    },
+    "feature_2041": {
+      "importance": 0.10926752786460539,
+      "coefficient": -0.10926752786460539,
+      "rank": 95,
+      "percentile": 99.0634651788383,
+      "range_category": "very_high"
+    },
+    "feature_2167": {
+      "importance": 0.1091358879589365,
+      "coefficient": -0.1091358879589365,
+      "rank": 96,
+      "percentile": 99.05350204244297,
+      "range_category": "very_high"
+    },
+    "feature_1969": {
+      "importance": 0.10903815794900583,
+      "coefficient": -0.10903815794900583,
+      "rank": 97,
+      "percentile": 99.04353890604763,
+      "range_category": "very_high"
+    },
+    "feature_1282": {
+      "importance": 0.10884381586979208,
+      "coefficient": -0.10884381586979208,
+      "rank": 98,
+      "percentile": 99.03357576965229,
+      "range_category": "very_high"
+    },
+    "feature_4090": {
+      "importance": 0.10854986072606816,
+      "coefficient": 0.10854986072606816,
+      "rank": 99,
+      "percentile": 99.02361263325695,
+      "range_category": "very_high"
+    },
+    "feature_5535": {
+      "importance": 0.10851068351951547,
+      "coefficient": 0.10851068351951547,
+      "rank": 100,
+      "percentile": 99.01364949686162,
+      "range_category": "very_high"
+    },
+    "feature_2447": {
+      "importance": 0.10849841576708498,
+      "coefficient": -0.10849841576708498,
+      "rank": 101,
+      "percentile": 99.00368636046628,
+      "range_category": "very_high"
+    },
+    "feature_1465": {
+      "importance": 0.1082928786433457,
+      "coefficient": -0.1082928786433457,
+      "rank": 102,
+      "percentile": 98.99372322407093,
+      "range_category": "high"
+    },
+    "feature_8976": {
+      "importance": 0.10824595310339756,
+      "coefficient": 0.10824595310339756,
+      "rank": 103,
+      "percentile": 98.98376008767559,
+      "range_category": "high"
+    },
+    "feature_3046": {
+      "importance": 0.10812060562905977,
+      "coefficient": -0.10812060562905977,
+      "rank": 104,
+      "percentile": 98.97379695128026,
+      "range_category": "high"
+    },
+    "feature_1703": {
+      "importance": 0.1078982341672428,
+      "coefficient": -0.1078982341672428,
+      "rank": 105,
+      "percentile": 98.96383381488492,
+      "range_category": "high"
+    },
+    "feature_3115": {
+      "importance": 0.10776952461813175,
+      "coefficient": 0.10776952461813175,
+      "rank": 106,
+      "percentile": 98.95387067848958,
+      "range_category": "high"
+    },
+    "feature_5828": {
+      "importance": 0.10761292086345395,
+      "coefficient": 0.10761292086345395,
+      "rank": 107,
+      "percentile": 98.94390754209425,
+      "range_category": "high"
+    },
+    "feature_5939": {
+      "importance": 0.10758987466142114,
+      "coefficient": 0.10758987466142114,
+      "rank": 108,
+      "percentile": 98.93394440569891,
+      "range_category": "high"
+    },
+    "feature_715": {
+      "importance": 0.10745600084238816,
+      "coefficient": -0.10745600084238816,
+      "rank": 109,
+      "percentile": 98.92398126930357,
+      "range_category": "high"
+    },
+    "feature_822": {
+      "importance": 0.10720798875555816,
+      "coefficient": -0.10720798875555816,
+      "rank": 110,
+      "percentile": 98.91401813290824,
+      "range_category": "high"
+    },
+    "feature_2577": {
+      "importance": 0.10717825633010895,
+      "coefficient": -0.10717825633010895,
+      "rank": 111,
+      "percentile": 98.9040549965129,
+      "range_category": "high"
+    },
+    "feature_2737": {
+      "importance": 0.10715798427697383,
+      "coefficient": -0.10715798427697383,
+      "rank": 112,
+      "percentile": 98.89409186011756,
+      "range_category": "high"
+    },
+    "feature_7758": {
+      "importance": 0.10715013869114808,
+      "coefficient": 0.10715013869114808,
+      "rank": 113,
+      "percentile": 98.88412872372223,
+      "range_category": "high"
+    },
+    "feature_143": {
+      "importance": 0.1067947739158557,
+      "coefficient": -0.1067947739158557,
+      "rank": 114,
+      "percentile": 98.87416558732689,
+      "range_category": "high"
+    },
+    "feature_6220": {
+      "importance": 0.10675035069607382,
+      "coefficient": 0.10675035069607382,
+      "rank": 115,
+      "percentile": 98.86420245093154,
+      "range_category": "high"
+    },
+    "feature_8990": {
+      "importance": 0.10671966576406607,
+      "coefficient": -0.10671966576406607,
+      "rank": 116,
+      "percentile": 98.85423931453622,
+      "range_category": "high"
+    },
+    "feature_780": {
+      "importance": 0.10670949452369038,
+      "coefficient": -0.10670949452369038,
+      "rank": 117,
+      "percentile": 98.84427617814087,
+      "range_category": "high"
+    },
+    "feature_30": {
+      "importance": 0.10668988875474864,
+      "coefficient": -0.10668988875474864,
+      "rank": 118,
+      "percentile": 98.83431304174553,
+      "range_category": "high"
+    },
+    "feature_10011": {
+      "importance": 0.1065860739629476,
+      "coefficient": 0.1065860739629476,
+      "rank": 119,
+      "percentile": 98.8243499053502,
+      "range_category": "high"
+    },
+    "feature_7365": {
+      "importance": 0.10644702852684901,
+      "coefficient": 0.10644702852684901,
+      "rank": 120,
+      "percentile": 98.81438676895486,
+      "range_category": "high"
+    },
+    "feature_604": {
+      "importance": 0.1063241822192465,
+      "coefficient": -0.1063241822192465,
+      "rank": 121,
+      "percentile": 98.80442363255953,
+      "range_category": "high"
+    },
+    "feature_5307": {
+      "importance": 0.10631118022773474,
+      "coefficient": -0.10631118022773474,
+      "rank": 122,
+      "percentile": 98.79446049616419,
+      "range_category": "high"
+    },
+    "feature_8521": {
+      "importance": 0.10625866609559519,
+      "coefficient": 0.10625866609559519,
+      "rank": 123,
+      "percentile": 98.78449735976885,
+      "range_category": "high"
+    },
+    "feature_8257": {
+      "importance": 0.10612680543850046,
+      "coefficient": 0.10612680543850046,
+      "rank": 124,
+      "percentile": 98.77453422337352,
+      "range_category": "high"
+    },
+    "feature_2244": {
+      "importance": 0.10610093150975083,
+      "coefficient": 0.10610093150975083,
+      "rank": 125,
+      "percentile": 98.76457108697818,
+      "range_category": "high"
+    },
+    "feature_9997": {
+      "importance": 0.10599700137779626,
+      "coefficient": 0.10599700137779626,
+      "rank": 126,
+      "percentile": 98.75460795058284,
+      "range_category": "high"
+    },
+    "feature_969": {
+      "importance": 0.10595383861958568,
+      "coefficient": -0.10595383861958568,
+      "rank": 127,
+      "percentile": 98.74464481418751,
+      "range_category": "high"
+    },
+    "feature_6672": {
+      "importance": 0.1056040091306236,
+      "coefficient": 0.1056040091306236,
+      "rank": 128,
+      "percentile": 98.73468167779217,
+      "range_category": "high"
+    },
+    "feature_4724": {
+      "importance": 0.10548904904568632,
+      "coefficient": 0.10548904904568632,
+      "rank": 129,
+      "percentile": 98.72471854139683,
+      "range_category": "high"
+    },
+    "feature_3124": {
+      "importance": 0.10536930630312037,
+      "coefficient": -0.10536930630312037,
+      "rank": 130,
+      "percentile": 98.7147554050015,
+      "range_category": "high"
+    },
+    "feature_3001": {
+      "importance": 0.10526898163807266,
+      "coefficient": 0.10526898163807266,
+      "rank": 131,
+      "percentile": 98.70479226860616,
+      "range_category": "high"
+    },
+    "feature_3303": {
+      "importance": 0.10495219913574436,
+      "coefficient": 0.10495219913574436,
+      "rank": 132,
+      "percentile": 98.69482913221081,
+      "range_category": "high"
+    },
+    "feature_3413": {
+      "importance": 0.10485870291158085,
+      "coefficient": -0.10485870291158085,
+      "rank": 133,
+      "percentile": 98.68486599581549,
+      "range_category": "high"
+    },
+    "feature_1155": {
+      "importance": 0.10478135057194142,
+      "coefficient": -0.10478135057194142,
+      "rank": 134,
+      "percentile": 98.67490285942014,
+      "range_category": "high"
+    },
+    "feature_9897": {
+      "importance": 0.10476232775825904,
+      "coefficient": 0.10476232775825904,
+      "rank": 135,
+      "percentile": 98.66493972302482,
+      "range_category": "high"
+    },
+    "feature_1048": {
+      "importance": 0.10460623141854021,
+      "coefficient": 0.10460623141854021,
+      "rank": 136,
+      "percentile": 98.65497658662947,
+      "range_category": "high"
+    },
+    "feature_5696": {
+      "importance": 0.10455748753032743,
+      "coefficient": 0.10455748753032743,
+      "rank": 137,
+      "percentile": 98.64501345023413,
+      "range_category": "high"
+    },
+    "feature_701": {
+      "importance": 0.10445538559718105,
+      "coefficient": -0.10445538559718105,
+      "rank": 138,
+      "percentile": 98.6350503138388,
+      "range_category": "high"
+    },
+    "feature_1488": {
+      "importance": 0.10428484971193945,
+      "coefficient": -0.10428484971193945,
+      "rank": 139,
+      "percentile": 98.62508717744346,
+      "range_category": "high"
+    },
+    "feature_7507": {
+      "importance": 0.1041733946450508,
+      "coefficient": 0.1041733946450508,
+      "rank": 140,
+      "percentile": 98.61512404104812,
+      "range_category": "high"
+    },
+    "feature_3109": {
+      "importance": 0.1041090025762128,
+      "coefficient": 0.1041090025762128,
+      "rank": 141,
+      "percentile": 98.60516090465279,
+      "range_category": "high"
+    },
+    "feature_5900": {
+      "importance": 0.10378023458834387,
+      "coefficient": 0.10378023458834387,
+      "rank": 142,
+      "percentile": 98.59519776825745,
+      "range_category": "high"
+    },
+    "feature_2327": {
+      "importance": 0.10356408463399423,
+      "coefficient": -0.10356408463399423,
+      "rank": 143,
+      "percentile": 98.58523463186211,
+      "range_category": "high"
+    },
+    "feature_8201": {
+      "importance": 0.10333021545877805,
+      "coefficient": -0.10333021545877805,
+      "rank": 144,
+      "percentile": 98.57527149546678,
+      "range_category": "high"
+    },
+    "feature_7159": {
+      "importance": 0.10326163912409392,
+      "coefficient": -0.10326163912409392,
+      "rank": 145,
+      "percentile": 98.56530835907144,
+      "range_category": "high"
+    },
+    "feature_416": {
+      "importance": 0.10299135550355383,
+      "coefficient": -0.10299135550355383,
+      "rank": 146,
+      "percentile": 98.5553452226761,
+      "range_category": "high"
+    },
+    "feature_7893": {
+      "importance": 0.10298213876831665,
+      "coefficient": -0.10298213876831665,
+      "rank": 147,
+      "percentile": 98.54538208628077,
+      "range_category": "high"
+    },
+    "feature_6000": {
+      "importance": 0.10282685795991461,
+      "coefficient": -0.10282685795991461,
+      "rank": 148,
+      "percentile": 98.53541894988543,
+      "range_category": "high"
+    },
+    "feature_9883": {
+      "importance": 0.102558035293246,
+      "coefficient": -0.102558035293246,
+      "rank": 149,
+      "percentile": 98.52545581349008,
+      "range_category": "high"
+    },
+    "feature_1501": {
+      "importance": 0.10250306438748796,
+      "coefficient": -0.10250306438748796,
+      "rank": 150,
+      "percentile": 98.51549267709476,
+      "range_category": "high"
+    },
+    "feature_3326": {
+      "importance": 0.1024386984750754,
+      "coefficient": -0.1024386984750754,
+      "rank": 151,
+      "percentile": 98.50552954069941,
+      "range_category": "high"
+    },
+    "feature_3618": {
+      "importance": 0.10231123913210993,
+      "coefficient": -0.10231123913210993,
+      "rank": 152,
+      "percentile": 98.49556640430409,
+      "range_category": "high"
+    },
+    "feature_6527": {
+      "importance": 0.10230639819075907,
+      "coefficient": -0.10230639819075907,
+      "rank": 153,
+      "percentile": 98.48560326790874,
+      "range_category": "high"
+    },
+    "feature_9930": {
+      "importance": 0.10226804617357395,
+      "coefficient": -0.10226804617357395,
+      "rank": 154,
+      "percentile": 98.4756401315134,
+      "range_category": "high"
+    },
+    "feature_5934": {
+      "importance": 0.10189922813825018,
+      "coefficient": 0.10189922813825018,
+      "rank": 155,
+      "percentile": 98.46567699511807,
+      "range_category": "high"
+    },
+    "feature_5757": {
+      "importance": 0.1018014372496518,
+      "coefficient": -0.1018014372496518,
+      "rank": 156,
+      "percentile": 98.45571385872273,
+      "range_category": "high"
+    },
+    "feature_4093": {
+      "importance": 0.1017658550647893,
+      "coefficient": 0.1017658550647893,
+      "rank": 157,
+      "percentile": 98.44575072232739,
+      "range_category": "high"
+    },
+    "feature_3143": {
+      "importance": 0.10172446313713053,
+      "coefficient": -0.10172446313713053,
+      "rank": 158,
+      "percentile": 98.43578758593206,
+      "range_category": "high"
+    },
+    "feature_1790": {
+      "importance": 0.10157711215522837,
+      "coefficient": 0.10157711215522837,
+      "rank": 159,
+      "percentile": 98.42582444953672,
+      "range_category": "high"
+    },
+    "feature_8598": {
+      "importance": 0.10144467315123619,
+      "coefficient": -0.10144467315123619,
+      "rank": 160,
+      "percentile": 98.41586131314138,
+      "range_category": "high"
+    },
+    "feature_4746": {
+      "importance": 0.10133679038147031,
+      "coefficient": -0.10133679038147031,
+      "rank": 161,
+      "percentile": 98.40589817674605,
+      "range_category": "high"
+    },
+    "feature_2875": {
+      "importance": 0.10131617692619783,
+      "coefficient": -0.10131617692619783,
+      "rank": 162,
+      "percentile": 98.39593504035071,
+      "range_category": "high"
+    },
+    "feature_1019": {
+      "importance": 0.10117066303506975,
+      "coefficient": -0.10117066303506975,
+      "rank": 163,
+      "percentile": 98.38597190395537,
+      "range_category": "high"
+    },
+    "feature_3938": {
+      "importance": 0.10091774068031588,
+      "coefficient": 0.10091774068031588,
+      "rank": 164,
+      "percentile": 98.37600876756002,
+      "range_category": "high"
+    },
+    "feature_4083": {
+      "importance": 0.100887762423859,
+      "coefficient": 0.100887762423859,
+      "rank": 165,
+      "percentile": 98.3660456311647,
+      "range_category": "high"
+    },
+    "feature_2642": {
+      "importance": 0.10079192284171319,
+      "coefficient": 0.10079192284171319,
+      "rank": 166,
+      "percentile": 98.35608249476935,
+      "range_category": "high"
+    },
+    "feature_1299": {
+      "importance": 0.10070295833935877,
+      "coefficient": -0.10070295833935877,
+      "rank": 167,
+      "percentile": 98.34611935837401,
+      "range_category": "high"
+    },
+    "feature_6843": {
+      "importance": 0.10056880393700503,
+      "coefficient": -0.10056880393700503,
+      "rank": 168,
+      "percentile": 98.33615622197868,
+      "range_category": "high"
+    },
+    "feature_2076": {
+      "importance": 0.10049479514113786,
+      "coefficient": -0.10049479514113786,
+      "rank": 169,
+      "percentile": 98.32619308558334,
+      "range_category": "high"
+    },
+    "feature_5031": {
+      "importance": 0.10041320290021923,
+      "coefficient": -0.10041320290021923,
+      "rank": 170,
+      "percentile": 98.316229949188,
+      "range_category": "high"
+    },
+    "feature_1758": {
+      "importance": 0.10039921680291682,
+      "coefficient": 0.10039921680291682,
+      "rank": 171,
+      "percentile": 98.30626681279267,
+      "range_category": "high"
+    },
+    "feature_8899": {
+      "importance": 0.10034247957953729,
+      "coefficient": 0.10034247957953729,
+      "rank": 172,
+      "percentile": 98.29630367639733,
+      "range_category": "high"
+    },
+    "feature_1427": {
+      "importance": 0.1003178940895863,
+      "coefficient": -0.1003178940895863,
+      "rank": 173,
+      "percentile": 98.28634054000199,
+      "range_category": "high"
+    },
+    "feature_3181": {
+      "importance": 0.1000381764514595,
+      "coefficient": -0.1000381764514595,
+      "rank": 174,
+      "percentile": 98.27637740360665,
+      "range_category": "high"
+    },
+    "feature_2304": {
+      "importance": 0.09997769912446494,
+      "coefficient": -0.09997769912446494,
+      "rank": 175,
+      "percentile": 98.26641426721132,
+      "range_category": "high"
+    },
+    "feature_334": {
+      "importance": 0.09966984141183051,
+      "coefficient": 0.09966984141183051,
+      "rank": 176,
+      "percentile": 98.25645113081598,
+      "range_category": "high"
+    },
+    "feature_1006": {
+      "importance": 0.09948698771986342,
+      "coefficient": 0.09948698771986342,
+      "rank": 177,
+      "percentile": 98.24648799442063,
+      "range_category": "high"
+    },
+    "feature_2169": {
+      "importance": 0.0992537718993122,
+      "coefficient": -0.0992537718993122,
+      "rank": 178,
+      "percentile": 98.2365248580253,
+      "range_category": "high"
+    },
+    "feature_9969": {
+      "importance": 0.09921031967697057,
+      "coefficient": 0.09921031967697057,
+      "rank": 179,
+      "percentile": 98.22656172162996,
+      "range_category": "high"
+    },
+    "feature_7708": {
+      "importance": 0.09914324953420507,
+      "coefficient": -0.09914324953420507,
+      "rank": 180,
+      "percentile": 98.21659858523462,
+      "range_category": "high"
+    },
+    "feature_6172": {
+      "importance": 0.09909685138699445,
+      "coefficient": -0.09909685138699445,
+      "rank": 181,
+      "percentile": 98.2066354488393,
+      "range_category": "high"
+    },
+    "feature_7798": {
+      "importance": 0.0990946257303741,
+      "coefficient": 0.0990946257303741,
+      "rank": 182,
+      "percentile": 98.19667231244395,
+      "range_category": "high"
+    },
+    "feature_6643": {
+      "importance": 0.09906454385109141,
+      "coefficient": 0.09906454385109141,
+      "rank": 183,
+      "percentile": 98.18670917604862,
+      "range_category": "high"
+    },
+    "feature_3661": {
+      "importance": 0.09904807752494539,
+      "coefficient": -0.09904807752494539,
+      "rank": 184,
+      "percentile": 98.17674603965328,
+      "range_category": "high"
+    },
+    "feature_9919": {
+      "importance": 0.09900050289334192,
+      "coefficient": -0.09900050289334192,
+      "rank": 185,
+      "percentile": 98.16678290325794,
+      "range_category": "high"
+    },
+    "feature_3471": {
+      "importance": 0.09899631845014684,
+      "coefficient": -0.09899631845014684,
+      "rank": 186,
+      "percentile": 98.15681976686261,
+      "range_category": "high"
+    },
+    "feature_4350": {
+      "importance": 0.09898410471406847,
+      "coefficient": 0.09898410471406847,
+      "rank": 187,
+      "percentile": 98.14685663046727,
+      "range_category": "high"
+    },
+    "feature_4622": {
+      "importance": 0.09855883429810391,
+      "coefficient": -0.09855883429810391,
+      "rank": 188,
+      "percentile": 98.13689349407193,
+      "range_category": "high"
+    },
+    "feature_3332": {
+      "importance": 0.09842984709725797,
+      "coefficient": -0.09842984709725797,
+      "rank": 189,
+      "percentile": 98.1269303576766,
+      "range_category": "high"
+    },
+    "feature_2439": {
+      "importance": 0.09840317038788866,
+      "coefficient": -0.09840317038788866,
+      "rank": 190,
+      "percentile": 98.11696722128126,
+      "range_category": "high"
+    },
+    "feature_7655": {
+      "importance": 0.09838744012618779,
+      "coefficient": 0.09838744012618779,
+      "rank": 191,
+      "percentile": 98.10700408488592,
+      "range_category": "high"
+    },
+    "feature_759": {
+      "importance": 0.09834979780816808,
+      "coefficient": -0.09834979780816808,
+      "rank": 192,
+      "percentile": 98.09704094849059,
+      "range_category": "high"
+    },
+    "feature_9026": {
+      "importance": 0.0983393096347983,
+      "coefficient": 0.0983393096347983,
+      "rank": 193,
+      "percentile": 98.08707781209525,
+      "range_category": "high"
+    },
+    "feature_8739": {
+      "importance": 0.09787823065851503,
+      "coefficient": -0.09787823065851503,
+      "rank": 194,
+      "percentile": 98.0771146756999,
+      "range_category": "high"
+    },
+    "feature_287": {
+      "importance": 0.09787762369545143,
+      "coefficient": -0.09787762369545143,
+      "rank": 195,
+      "percentile": 98.06715153930458,
+      "range_category": "high"
+    },
+    "feature_6092": {
+      "importance": 0.0977835697804783,
+      "coefficient": 0.0977835697804783,
+      "rank": 196,
+      "percentile": 98.05718840290923,
+      "range_category": "high"
+    },
+    "feature_2933": {
+      "importance": 0.09764353041339412,
+      "coefficient": -0.09764353041339412,
+      "rank": 197,
+      "percentile": 98.04722526651389,
+      "range_category": "high"
+    },
+    "feature_5416": {
+      "importance": 0.09746244024029017,
+      "coefficient": 0.09746244024029017,
+      "rank": 198,
+      "percentile": 98.03726213011856,
+      "range_category": "high"
+    },
+    "feature_3402": {
+      "importance": 0.09744231372919755,
+      "coefficient": -0.09744231372919755,
+      "rank": 199,
+      "percentile": 98.02729899372322,
+      "range_category": "high"
+    },
+    "feature_2468": {
+      "importance": 0.09743521916395467,
+      "coefficient": 0.09743521916395467,
+      "rank": 200,
+      "percentile": 98.0173358573279,
+      "range_category": "high"
+    }
+  }
+}

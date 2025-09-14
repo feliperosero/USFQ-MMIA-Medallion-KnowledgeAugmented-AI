@@ -1,0 +1,36 @@
+{
+  "timestamp": "2025-09-08T22:50:37.882537",
+  "silver_path": "../data/silver/silver.parquet",
+  "gold_enriched_path": "../data/gold/gold_enriched.parquet",
+  "ontology_path": "../src/ontology/ontology_protege/ontologia_reddit.ttl",
+  "original_shape": [
+    713287,
+    95
+  ],
+  "enriched_shape": [
+    713287,
+    121
+  ],
+  "new_columns": [
+    "clase_inferida",
+    "conflicto_ontologico",
+    "falta_autor",
+    "falta_subreddit",
+    "autor_freq_global",
+    "autor_avg_puntaje",
+    "subreddit_freq_global",
+    "subreddit_avg_puntaje",
+    "subreddit_ratio_adulto",
+    "anio",
+    "mes",
+    "dia",
+    "hora",
+    "antiguedad_dias",
+    "puntaje_norm_por_subreddit",
+    "com_ratio",
+    "is_publicacion_texto",
+    "is_publicacion_video",
+    "is_publicacion_galeria"
+  ],
+  "file_size_mb": 7.07
+}

@@ -1,0 +1,48 @@
+{
+  "model_type": "LogisticRegression_Optimized",
+  "balance_method": "smote",
+  "data_source": "simulated_small",
+  "data_shape": [
+    6890,
+    100
+  ],
+  "training_time": 0.010719060897827148,
+  "cv_time": 0.028889894485473633,
+  "optimal_threshold": 0.2634908918610999,
+  "n_folds": 3,
+  "metrics": {
+    "accuracy": 0.534833091436865,
+    "balanced_accuracy": 0.5348330914368651,
+    "f1_binary": 0.5371841155234657,
+    "f1_macro": 0.5348210876669115,
+    "roc_auc": 0.5554315060846265,
+    "accuracy_threshold": 0.5014513788098693,
+    "balanced_acc_threshold": 0.5014513788098693,
+    "f1_threshold": 0.6673123486682808,
+    "cv_f1_mean": 0.5289873800084893,
+    "cv_f1_std": 0.005370298181238514
+  },
+  "config": {
+    "C": 0.1,
+    "random_state": 42,
+    "max_iter": 1000,
+    "solver": "liblinear"
+  },
+  "cv_scores": [
+    0.5338305807139052,
+    0.5214994487320838,
+    0.531632110579479
+  ],
+  "top_features": {
+    "feature_3": 0.11354622230303883,
+    "feature_10": 0.08460310656463654,
+    "feature_5": 0.07851109561432787,
+    "feature_56": 0.07276504994116366,
+    "feature_49": 0.07227602780795175,
+    "feature_85": 0.07085835108637713,
+    "feature_17": 0.06616761965701637,
+    "feature_98": 0.06388804471749238,
+    "feature_57": 0.06173598041716936,
+    "feature_27": 0.061138823673624366
+  }
+}

@@ -1,0 +1,65 @@
+columna,dtype,%_nulos,ejemplo
+id,object,0.0,1n4boz5
+subreddit_nombre,object,0.0,technology
+fecha_creacion_utc,"datetime64[s, UTC]",0.0,2025-08-30 20:27:34+00:00
+titulo,object,0.0,U.S. And Allies Declare Salt Typhoon Hack A National Defense Crisis
+texto,object,0.0,
+titulo_limpio,object,0.0,u.s. and allies declare salt typhoon hack a national defense crisis
+texto_limpio,object,0.0,
+puntaje,int64,0.0,11338
+total_comentarios,int64,0.0,468
+ratio_upvotes,float64,0.0,0.97
+autor,object,0.0,lurker_bee
+autor_premium,bool,0.0,False
+autor_patreon,bool,0.0,False
+es_adulto,bool,0.0,False
+es_spoiler,bool,0.0,False
+solo_media,bool,0.0,False
+texto_model,object,0.0,u.s. and allies declare salt typhoon hack a national defense crisis
+idioma_detectado,object,0.0,en
+longitud_texto,int64,0.0,67
+autor_nombre_completo,object,0.0,t2_c7n3w
+autor_flair_texto,object,0.0,
+autor_flair_tipo,object,0.0,text
+subreddit_id,object,0.0,t5_2qh16
+subreddit_prefijado,object,0.0,r/technology
+subreddit_tipo,object,0.0,public
+subreddit_suscriptores,int64,0.0,19937737
+fecha_creacion,object,0.0,2025-08-30T20:27:34+00:00
+editado,bool,0.0,False
+editado_fecha,float64,0.0,0.0
+distinguido,object,0.0,
+es_texto,bool,0.0,False
+esta_bloqueado,bool,0.0,False
+archivado,bool,0.0,False
+en_cuarentena,bool,0.0,False
+esta_fijado,bool,0.0,False
+es_original,bool,0.0,False
+es_meta,bool,0.0,False
+es_compartible,bool,0.0,False
+votos_positivos,int64,0.0,11338
+votos_negativos,int64,0.0,0
+total_republicaciones,int64,0.0,6
+vistas,object,0.0,
+visitado,bool,0.0,False
+ocultar_puntaje,bool,0.0,False
+enviar_respuestas,bool,0.0,True
+puede_mod,bool,0.0,False
+orden_sugerido,object,0.0,
+dominio,object,0.0,forbes.com
+url,object,0.0,https://www.forbes.com/sites/emilsayegh/2025/08/30/us-and-allies-declare-salt-typhoon-hack-a-national-defense-crisis/
+url_destino,object,0.0,https://www.forbes.com/sites/emilsayegh/2025/08/30/us-and-allies-declare-salt-typhoon-hack-a-national-defense-crisis/
+enlace_permanente,object,0.0,/r/technology/comments/1n4boz5/us_and_allies_declare_salt_typhoon_hack_a/
+pista_contenido,object,0.0,link
+es_video,bool,0.0,False
+es_galeria,bool,0.0,False
+flair_texto,object,0.0,ADBLOCK WARNING
+flair_tipo,object,0.0,text
+padre_republicacion,object,0.0,
+tipo_discusion,object,0.0,
+indexable_por_robot,bool,0.0,True
+autor_bloqueado,bool,0.0,False
+total_premios,int64,0.0,0
+gilded,int64,0.0,0
+_ingest_ts,float64,0.0,1756819647.6127
+_ingest_ts_ts,object,0.0,2025-09-02T13:27:27.612700+00:00
