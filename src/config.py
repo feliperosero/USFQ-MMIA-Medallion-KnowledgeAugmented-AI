@@ -14,7 +14,7 @@ class Config:
     REDDIT_USER_AGENT = os.getenv("REDDIT_USER_AGENT", "microbatches-reddit/1.0")
     
     # Configuración de microbatches
-    SUBREDDITS = os.getenv("SUBREDDITS", "politics,worldnews,technology,health,economics,business,technews").split(",")
+    SUBREDDITS = os.getenv("SUBREDDITS", "politics,worldnews,technology,health,ecuador,business,technews,artificial,futurology,tecnología,ecuador,datasciencees").split(",")
     MICROBATCH_LIMIT = int(os.getenv("MICROBATCH_LIMIT", "100"))
     MICROBATCH_INTERVAL_SEC = int(os.getenv("MICROBATCH_INTERVAL_SEC", "60"))
     
@@ -36,7 +36,7 @@ class Config:
     USE_PUSHSHIFT = os.getenv("USE_PUSHSHIFT", "false").lower() == "true"
     
     # Configuración de hilos para procesamiento paralelo
-    THREADS = int(os.getenv("THREADS", "7"))
+    THREADS = int(os.getenv("THREADS", "12"))
     
     @classmethod
     def validate_env(cls):

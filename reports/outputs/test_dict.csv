@@ -1,0 +1,4 @@
+columna,dtype,ejemplo
+id,int64,1
+text,object,test 1
+score,float64,1.0

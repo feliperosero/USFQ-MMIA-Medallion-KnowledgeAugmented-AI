@@ -8,44 +8,44 @@
     "random_state": 42
   },
   "metricas_principales": {
-    "accuracy_test": 0.9593,
-    "accuracy_train": 0.968325,
-    "f1_score": 0.959714936157577,
-    "roc_auc": 0.99007328,
-    "recall_positivo": 0.9696,
-    "recall_negativo": 0.949,
-    "overfitting": 0.00902499999999995
+    "accuracy_test": 0.9847,
+    "accuracy_train": 0.989975,
+    "f1_score": 0.9847533632286996,
+    "roc_auc": 0.99663852,
+    "recall_positivo": 0.9882,
+    "recall_negativo": 0.9812,
+    "overfitting": 0.00527500000000003
   },
   "matriz_confusion": {
-    "true_negatives": 4745,
-    "false_positives": 255,
-    "false_negatives": 152,
-    "true_positives": 4848
+    "true_negatives": 4906,
+    "false_positives": 94,
+    "false_negatives": 59,
+    "true_positives": 4941
   },
   "rendimiento_temporal": {
-    "tiempo_entrenamiento": 0.7033748626708984,
-    "tiempo_prediccion": 0.002022981643676758,
-    "tiempo_pipeline": 0.5164918899536133
+    "tiempo_entrenamiento": 4.323099136352539,
+    "tiempo_prediccion": 0.004371166229248047,
+    "tiempo_pipeline": 0.5288610458374023
   },
   "dataset_gold": {
     "registros_finales": 3592,
     "ids_unicos": 3592,
     "duplicados_eliminados": 1823148,
-    "accuracy_gold_train": 0.993433434993741,
-    "accuracy_gold_test": 0.9916846827295778
+    "accuracy_gold_train": 0.997992087306259,
+    "accuracy_gold_test": 0.9972611921643175
   },
   "distribucion_target": {
-    "negativos": 4897,
-    "positivos": 5103,
-    "ratio_positivos": 0.5103
+    "negativos": 4965,
+    "positivos": 5035,
+    "ratio_positivos": 0.5035
   },
   "archivos_generados": {
     "modelo": "../artifacts/model_lr_text_tab.joblib",
     "metricas": "../artifacts/metrics_baseline.json",
-    "dataset_gold": "../data/gold/gold_baseline_lr_corregido.parquet",
+    "dataset_gold": "../data/gold/gold_baseline_lr.parquet",
     "dataset_tabular": "../data/gold/gold_tabular.parquet",
     "info_modelo": "../artifacts/model_info.json",
     "resumen_visual": "../artifacts/resumen_final.png"
   },
-  "timestamp": "2025-09-07T15:24:16.682564"
+  "timestamp": "2025-09-07T16:05:00.645402"
 }
