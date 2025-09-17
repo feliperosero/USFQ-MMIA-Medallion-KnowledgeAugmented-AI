@@ -1,13 +1,13 @@
 {
   "model_type": "LogisticRegression",
-  "features": 2755,
+  "features": 3203,
   "classes": 3,
-  "vectorization_time_seconds": 0.09566593170166016,
-  "training_time_seconds": 0.008050918579101562,
-  "f1_macro_cv_mean": 0.34362099359665804,
-  "f1_macro_cv_std": 0.03269739210228839,
-  "accuracy_cv_mean": 0.8343951501791128,
-  "accuracy_cv_std": 0.007559945793356832,
+  "vectorization_time_seconds": 0.11081075668334961,
+  "training_time_seconds": 0.00837087631225586,
+  "f1_macro_cv_mean": 0.33184484261652714,
+  "f1_macro_cv_std": 0.028064542660002773,
+  "accuracy_cv_mean": 0.8370615083677462,
+  "accuracy_cv_std": 0.006479133839664475,
   "hyperparameters": {
     "random_state": 42,
     "max_iter": 1000,
@@ -401,5 +401,5 @@
     "token_pattern": "\\b[0-9A-Za-z][0-9A-Za-z\\-]{1,}\\b",
     "sublinear_tf": true
   },
-  "vocabulary_size": 2755
+  "vocabulary_size": 3203
 }
