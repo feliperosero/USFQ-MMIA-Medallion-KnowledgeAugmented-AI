@@ -1,0 +1,31 @@
+# Configuración automática para el proyecto de análisis sentimental
+# Agrega estas líneas a tu ~/.zshrc para activación automática
+
+# Alias para activar rápidamente el entorno del proyecto
+alias activate-reddit="cd '/Users/feliperosero/Library/CloudStorage/OneDrive-UniversidadSanFranciscodeQuito/USFQ/Maestría en Inteligencia Artificial/Tesis/PRY_Ingenieria_Caracteristicas/tesis-analisis-sentimantal-reddit-v2' && source activate_env.sh"
+
+# Alias alternativo más simple
+alias activate-reddit-simple="cd '/Users/feliperosero/Library/CloudStorage/OneDrive-UniversidadSanFranciscodeQuito/USFQ/Maestría en Inteligencia Artificial/Tesis/PRY_Ingenieria_Caracteristicas/tesis-analisis-sentimantal-reddit-v2' && source activate_env_simple.sh"
+
+# Función para detectar automáticamente cuando entras al directorio del proyecto
+auto_activate_reddit_env() {
+    local project_dir="/Users/feliperosero/Library/CloudStorage/OneDrive-UniversidadSanFranciscodeQuito/USFQ/Maestría en Inteligencia Artificial/Tesis/PRY_Ingenieria_Caracteristicas/tesis-analisis-sentimantal-reddit-v2"
+    
+    if [[ "$PWD" == "$project_dir"* ]]; then
+        if [[ ! "$VIRTUAL_ENV" == "$project_dir/.venv"* ]] && [[ ! "$CONDA_DEFAULT_ENV" ]]; then
+            if [[ -f "$project_dir/activate_env_simple.sh" ]]; then
+                echo "🔍 Proyecto detectado, configurando entorno básico..."
+                source "$project_dir/activate_env_simple.sh" 2>/dev/null || echo "ℹ️  Entorno básico aplicado"
+            fi
+        fi
+    fi
+}
+
+# Hook para ejecutar la función cuando cambies de directorio (solo si está disponible)
+if command -v add-zsh-hook >/dev/null 2>&1; then
+    autoload -U add-zsh-hook
+    add-zsh-hook chpwd auto_activate_reddit_env
+fi
+
+# Ejecutar una vez al inicio si ya estás en el directorio del proyecto
+auto_activate_reddit_env 2>/dev/null || true
