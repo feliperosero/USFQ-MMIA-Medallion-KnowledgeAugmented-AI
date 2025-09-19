@@ -1,0 +1,193 @@
+{
+  "model_name": "TF-IDF + Logistic Regression (Enriched)",
+  "creation_date": "2025-09-18T18:46:25.041343",
+  "dataset_info": {
+    "total_samples": 1124,
+    "train_samples": 786,
+    "val_samples": 169,
+    "test_samples": 169,
+    "features": [
+      "id",
+      "titulo",
+      "texto",
+      "autor",
+      "autor_nombre_completo",
+      "autor_premium",
+      "autor_patreon",
+      "autor_flair_texto",
+      "autor_flair_css",
+      "autor_flair_tipo",
+      "subreddit_nombre",
+      "subreddit_id",
+      "subreddit_prefijado",
+      "subreddit_tipo",
+      "subreddit_suscriptores",
+      "fecha_creacion_utc",
+      "fecha_creacion",
+      "editado",
+      "editado_fecha",
+      "distinguido",
+      "es_texto",
+      "es_adulto",
+      "es_spoiler",
+      "esta_bloqueado",
+      "archivado",
+      "en_cuarentena",
+      "esta_fijado",
+      "es_original",
+      "es_meta",
+      "es_compartible",
+      "puntaje",
+      "votos_positivos",
+      "votos_negativos",
+      "ratio_upvotes",
+      "total_comentarios",
+      "total_republicaciones",
+      "vistas",
+      "visitado",
+      "ocultar_puntaje",
+      "enviar_respuestas",
+      "puede_mod",
+      "orden_sugerido",
+      "dominio",
+      "url",
+      "url_destino",
+      "enlace_permanente",
+      "miniatura",
+      "miniatura_alto",
+      "miniatura_ancho",
+      "pista_contenido",
+      "es_video",
+      "es_galeria",
+      "solo_media",
+      "media_json",
+      "media_segura_json",
+      "media_embed_json",
+      "media_segura_embed_json",
+      "previsualizacion_json",
+      "datos_galeria_json",
+      "metadatos_media_json",
+      "flair_texto",
+      "flair_css",
+      "flair_tipo",
+      "flair_richtext_json",
+      "autor_flair_richtext_json",
+      "padre_republicacion",
+      "lista_republicaciones_json",
+      "estado_lista_blanca_padre",
+      "estado_lista_blanca",
+      "wls",
+      "pwls",
+      "categorias_contenido_json",
+      "tipo_discusion",
+      "etiquetas_tratamiento_json",
+      "indexable_por_robot",
+      "autor_bloqueado",
+      "premiadores_json",
+      "premiaciones_json",
+      "total_premios",
+      "gilded",
+      "gildings_json",
+      "datos_encuesta_json",
+      "_ingest_ts",
+      "_ingest_ts_ts",
+      "raw_payload",
+      "extras",
+      "titulo_limpio",
+      "texto_limpio",
+      "texto_model",
+      "longitud_texto",
+      "idioma_detectado",
+      "label_confidence"
+    ],
+    "target_classes": [
+      1,
+      0,
+      2
+    ]
+  },
+  "model_params": {
+    "max_features": 10000,
+    "ngram_range": [
+      1,
+      2
+    ],
+    "min_df": 2,
+    "max_df": 0.95,
+    "C": 1.0,
+    "class_weight": "balanced",
+    "random_state": 42
+  },
+  "performance": {
+    "model_name": "TF-IDF + Logistic Regression (Enriched)",
+    "validation": {
+      "accuracy": 0.8047337278106509,
+      "f1_macro": 0.4900249176111245,
+      "f1_weighted": 0.7554893178643434
+    },
+    "test": {
+      "accuracy": 0.7988165680473372,
+      "f1_macro": 0.46256101965444524,
+      "f1_weighted": 0.7467492434221207
+    },
+    "dataset_info": {
+      "train_size": 786,
+      "val_size": 169,
+      "test_size": 169,
+      "total_size": 1124,
+      "random_state": 42,
+      "test_split_ratio": 0.15,
+      "val_split_ratio": 0.176,
+      "train_distribution": {
+        "1": 608,
+        "0": 104,
+        "2": 74
+      },
+      "val_distribution": {
+        "1": 131,
+        "0": 22,
+        "2": 16
+      },
+      "test_distribution": {
+        "1": 131,
+        "0": 22,
+        "2": 16
+      }
+    },
+    "model_params": {
+      "max_features": 10000,
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_df": 2,
+      "max_df": 0.95,
+      "C": 1.0,
+      "class_weight": "balanced",
+      "random_state": 42
+    },
+    "class_weights": {
+      "0": 2.519230769230769,
+      "1": 0.4309210526315789,
+      "2": 3.5405405405405403
+    }
+  },
+  "artifacts": {
+    "model": "/Users/feliperosero/Library/CloudStorage/OneDrive-UniversidadSanFranciscodeQuito/USFQ/Maestria en Inteligencia Artificial/Tesis/PRY_Ingenieria_Caracteristicas/tesis-analisis-sentimantal-reddit-v2/artifacts/model_lr_enriched.joblib",
+    "tfidf_vectorizer": "/Users/feliperosero/Library/CloudStorage/OneDrive-UniversidadSanFranciscodeQuito/USFQ/Maestria en Inteligencia Artificial/Tesis/PRY_Ingenieria_Caracteristicas/tesis-analisis-sentimantal-reddit-v2/artifacts/tfidf_vectorizer_enriched.joblib",
+    "metrics": "/Users/feliperosero/Library/CloudStorage/OneDrive-UniversidadSanFranciscodeQuito/USFQ/Maestria en Inteligencia Artificial/Tesis/PRY_Ingenieria_Caracteristicas/tesis-analisis-sentimantal-reddit-v2/artifacts/metrics_enriched.json",
+    "split_indices": "/Users/feliperosero/Library/CloudStorage/OneDrive-UniversidadSanFranciscodeQuito/USFQ/Maestria en Inteligencia Artificial/Tesis/PRY_Ingenieria_Caracteristicas/tesis-analisis-sentimantal-reddit-v2/artifacts/split_indices_enriched.joblib",
+    "feature_extractor": "/Users/feliperosero/Library/CloudStorage/OneDrive-UniversidadSanFranciscodeQuito/USFQ/Maestria en Inteligencia Artificial/Tesis/PRY_Ingenieria_Caracteristicas/tesis-analisis-sentimantal-reddit-v2/artifacts/enriched_feature_extractor.joblib",
+    "ontology_enricher": "/Users/feliperosero/Library/CloudStorage/OneDrive-UniversidadSanFranciscodeQuito/USFQ/Maestria en Inteligencia Artificial/Tesis/PRY_Ingenieria_Caracteristicas/tesis-analisis-sentimantal-reddit-v2/artifacts/ontology_enricher.joblib"
+  },
+  "ontology_info": {
+    "files_used": [
+      "core",
+      "sentiment",
+      "domain",
+      "shapes"
+    ],
+    "shacl_validation": true,
+    "enriched_features": 91
+  }
+}

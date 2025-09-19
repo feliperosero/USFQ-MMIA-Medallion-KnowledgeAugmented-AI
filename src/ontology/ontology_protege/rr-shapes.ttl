@@ -31,13 +31,14 @@ rr:PostShape a sh:NodeShape ;
   ] ;
 
   # idioma permitido {es,en}
+  # idiomaDetectado: string, obligatorio y en {es,en}
   sh:property [
     sh:path rr:idiomaDetectado ;
     sh:datatype xsd:string ;
     sh:in ( "es" "en" ) ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:message "rr:idiomaDetectado debe ser 'es' o 'en' (xsd:string)."@es
+    sh:message "Idioma debe ser 'es' o 'en' (xsd:string, cardinalidad 1)."@es
   ] ;
 
   # longitud mínima (≥ 40)
@@ -49,11 +50,13 @@ rr:PostShape a sh:NodeShape ;
   ] ;
 
   # etiquetaSentimiento permitida (sin Mixto como final)
+  # etiquetaSentimiento permitida y única (+ tipado)
   sh:property [
     sh:path rr:etiquetaSentimiento ;
     sh:in ( rrsent:Positivo rrsent:Neutro rrsent:Negativo ) ;
+    sh:class rrsent:Sentiment ;
     sh:maxCount 1 ;
-    sh:message "etiquetaSentimiento permitido: Positivo/Neutro/Negativo (1 valor)."@es
+    sh:message "etiquetaSentimiento debe ser Positivo/Neutro/Negativo (1 valor, tipo rrsent:Sentiment)."@es
   ] ;
 
   # probabilidades en [0,1] y bien tipadas
