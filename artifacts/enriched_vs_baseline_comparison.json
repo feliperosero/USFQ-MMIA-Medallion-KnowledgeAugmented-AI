@@ -1,0 +1,132 @@
+{
+  "comparison_table": {
+    "M\u00e9trica": [
+      "Accuracy",
+      "F1-Macro",
+      "F1-Weighted"
+    ],
+    "Baseline_Test": [
+      0.8297872340425532,
+      0.3023255813953488,
+      0.7525977238990598
+    ],
+    "Enriquecido_Test": [
+      0.7988165680473372,
+      0.46256101965444524,
+      0.7467492434221207
+    ],
+    "Baseline_Val": [
+      0.8297872340425532,
+      0.3023255813953488,
+      0.7590301830776843
+    ],
+    "Enriquecido_Val": [
+      0.8047337278106509,
+      0.4900249176111245,
+      0.7554893178643434
+    ],
+    "Mejora_Test": [
+      -3.7323623122439695,
+      53.0009526549319,
+      -0.7771057885531821
+    ],
+    "Mejora_Val": [
+      -3.0192686997420695,
+      62.085165055987346,
+      -0.46649860470417737
+    ]
+  },
+  "summary": {
+    "average_improvement_test": 16.163828184711583,
+    "average_improvement_val": 19.53313258384703,
+    "best_metric": "F1-Macro",
+    "worst_metric": "Accuracy",
+    "conclusion": "improved"
+  },
+  "enriched_metrics": {
+    "model_name": "TF-IDF + Logistic Regression (Enriched)",
+    "validation": {
+      "accuracy": 0.8047337278106509,
+      "f1_macro": 0.4900249176111245,
+      "f1_weighted": 0.7554893178643434
+    },
+    "test": {
+      "accuracy": 0.7988165680473372,
+      "f1_macro": 0.46256101965444524,
+      "f1_weighted": 0.7467492434221207
+    },
+    "dataset_info": {
+      "train_size": 786,
+      "val_size": 169,
+      "test_size": 169,
+      "total_size": 1124,
+      "random_state": 42,
+      "test_split_ratio": 0.15,
+      "val_split_ratio": 0.176,
+      "train_distribution": {
+        "1": 608,
+        "0": 104,
+        "2": 74
+      },
+      "val_distribution": {
+        "1": 131,
+        "0": 22,
+        "2": 16
+      },
+      "test_distribution": {
+        "1": 131,
+        "0": 22,
+        "2": 16
+      }
+    },
+    "model_params": {
+      "max_features": 10000,
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_df": 2,
+      "max_df": 0.95,
+      "C": 1.0,
+      "class_weight": "balanced",
+      "random_state": 42
+    },
+    "class_weights": {
+      "0": 2.519230769230769,
+      "1": 0.4309210526315789,
+      "2": 3.5405405405405403
+    }
+  },
+  "baseline_metrics": {
+    "train": {
+      "accuracy": 0.8809946714031972,
+      "f1_macro": 0.6108377862896234,
+      "f1_weighted": 0.8513936270012475
+    },
+    "validation": {
+      "accuracy": 0.8297872340425532,
+      "f1_macro": 0.3023255813953488,
+      "f1_weighted": 0.7590301830776843
+    },
+    "test": {
+      "accuracy": 0.8297872340425532,
+      "f1_macro": 0.3023255813953488,
+      "f1_weighted": 0.7525977238990598
+    },
+    "overfitting_score": 0.05120743736064404,
+    "prediction_distribution": {
+      "0": 0,
+      "1": 0,
+      "2": 141
+    },
+    "missing_classes": [
+      "0",
+      "1"
+    ],
+    "recommendations": {
+      "high_priority": true,
+      "missing_classes_detected": true,
+      "f1_macro_low": "True"
+    }
+  }
+}
