@@ -1,0 +1,14 @@
+excel,ttl
+createdAt,rr:fechaCreacion
+hasSentimentTerm,rr:tieneTerminoSentimiento
+sentimentLabel,rr:etiquetaSentimiento
+topic,rr:trataSobre | rr:perteneceDominio
+prob_pos,rr:probPos
+prob_neu,rr:probNeu
+prob_neg,rr:probNeg
+language,rr:idiomaDetectado
+id,rr:identificador
+length,rr:longitudTexto
+intensity,rr:tieneIntensidad
+subreddit,rr:enSubreddit
+author,rr:publicadoPor / rr:autorDe
