@@ -1,0 +1,101 @@
+@prefix :       <http://example.org/instances#> .
+@prefix rr:     <http://wfrp.ia/ontologia/ia-sentimiento#> .
+@prefix rrsent: <http://wfrp.ia/sentimiento/core#> .
+@prefix rrdom:  <http://wfrp.ia/dominio/ciencia-tecnologia#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+
+#################################################################
+# Instancias de prueba para validación SHACL
+# Caso 1: Post válido completo
+#################################################################
+
+:post001 a rr:Post ;
+  rr:identificador "abc123def" ;
+  rr:fechaCreacion "2025-10-28T10:30:00Z"^^xsd:dateTime ;
+  rr:publicadoPor :author001 ;
+  rr:enSubreddit :subreddit_artificialintelligence ;
+  rr:idiomaDetectado "es" ;
+  rr:longitudTexto 150 ;
+  rr:textoModelo "Este es un post de ejemplo sobre inteligencia artificial y su impacto en la sociedad moderna. La IA está transformando múltiples sectores." ;
+  rr:etiquetaSentimiento rrsent:Positivo ;
+  rr:probPos 0.70 ;
+  rr:probNeu 0.20 ;
+  rr:probNeg 0.10 ;
+  rr:tieneIntensidad 0.8 ;
+  rr:perteneceDominio rrdom:InteligenciaArtificial .
+
+:author001 a rr:Author ;
+  rdfs:label "Usuario de prueba 001" .
+
+:subreddit_artificialintelligence a rr:Subreddit ;
+  rdfs:label "r/artificialintelligence" .
+
+#################################################################
+# Caso 2: Post válido mínimo (solo propiedades obligatorias)
+#################################################################
+
+:post002 a rr:Post ;
+  rr:identificador "xyz789ghi" ;
+  rr:fechaCreacion "2025-10-28T11:00:00Z"^^xsd:dateTime ;
+  rr:publicadoPor :author002 ;
+  rr:enSubreddit :subreddit_machinelearning ;
+  rr:idiomaDetectado "en" ;
+  rr:longitudTexto 75 ;
+  rr:etiquetaSentimiento rrsent:Neutro ;
+  rr:probPos 0.25 ;
+  rr:probNeu 0.50 ;
+  rr:probNeg 0.25 .
+
+:author002 a rr:Author ;
+  rdfs:label "Usuario de prueba 002" .
+
+:subreddit_machinelearning a rr:Subreddit ;
+  rdfs:label "r/MachineLearning" .
+
+#################################################################
+# Caso 3: Post con warning de longitud (< 40 caracteres)
+# Esperado: sh:Warning (no sh:Violation)
+#################################################################
+
+:post003 a rr:Post ;
+  rr:identificador "short123" ;
+  rr:fechaCreacion "2025-10-28T12:00:00Z"^^xsd:dateTime ;
+  rr:publicadoPor :author003 ;
+  rr:enSubreddit :subreddit_technology ;
+  rr:idiomaDetectado "es" ;
+  rr:longitudTexto 25 ;
+  rr:textoModelo "Texto muy corto para test" ;
+  rr:etiquetaSentimiento rrsent:Negativo ;
+  rr:probPos 0.10 ;
+  rr:probNeu 0.20 ;
+  rr:probNeg 0.70 .
+
+:author003 a rr:Author ;
+  rdfs:label "Usuario de prueba 003" .
+
+:subreddit_technology a rr:Subreddit ;
+  rdfs:label "r/technology" .
+
+#################################################################
+# Caso 4: Post con dominio correcto y concepto SKOS
+#################################################################
+
+:post004 a rr:Post ;
+  rr:identificador "dom456test" ;
+  rr:fechaCreacion "2025-10-28T13:00:00Z"^^xsd:dateTime ;
+  rr:publicadoPor :author001 ;
+  rr:enSubreddit :subreddit_science ;
+  rr:idiomaDetectado "en" ;
+  rr:longitudTexto 120 ;
+  rr:textoModelo "Scientific discussion about AI applications in healthcare and research methodologies. Machine learning is revolutionizing diagnostics." ;
+  rr:etiquetaSentimiento rrsent:Positivo ;
+  rr:probPos 0.65 ;
+  rr:probNeu 0.30 ;
+  rr:probNeg 0.05 ;
+  rr:trataSobre rrdom:Ciencia ;
+  rr:refiereTecnica rrdom:InteligenciaArtificial .
+
+:subreddit_science a rr:Subreddit ;
+  rdfs:label "r/science" .
