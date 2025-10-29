@@ -36,8 +36,6 @@ rrsent:Negativo a rrsent:Sentiment, skos:Concept ;
   skos:inScheme rrsent:SentimentScheme ;
   skos:prefLabel "Negativo"@es , "Negative"@en .
 
-#[ a owl:AllDisjointClasses ; owl:members ( rrsent:Positivo rrsent:Neutro rrsent:Negativo ) ] .
-
 ### Modificadores de polaridad
 rrsent:ModificadorPolaridad a owl:Class ; rdfs:subClassOf skos:Concept .
 rrsent:Negacion        a owl:Class ; rdfs:subClassOf rrsent:ModificadorPolaridad .
@@ -91,3 +89,9 @@ rrsent:Positiva rdfs:comment
   "Clase de metáfora con connotación positiva; NO es la polaridad rrsent:Positivo."@es .
 
   [ a owl:AllDifferent ; owl:distinctMembers ( rrsent:Positivo rrsent:Neutro rrsent:Negativo ) ] .
+
+# === CHANGE LOG (auto-fix Claude 4.5 Copilot) ===
+# [2025-10-28] Correcciones según informe de validación ontológica:
+# 1. Eliminado punning de rrsent:Positivo/Neutro/Negativo
+# 2. Mantenidos SOLO como individuos (rrsent:Sentiment, skos:Concept)
+# 3. Eliminada declaración owl:AllDisjointClasses (comentada)

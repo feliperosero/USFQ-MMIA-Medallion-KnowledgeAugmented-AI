@@ -124,7 +124,7 @@ class SilverTransformer:
     
     def clean_text(self, text: str) -> str:
         """Limpia texto básico"""
-        if not text or text.strip() == "":
+        if not text or text.strip() == "" or text == "null":
             return ""
         
         # Convertir a lowercase
@@ -138,8 +138,8 @@ class SilverTransformer:
         text = re.sub(r'/u/\w+', '', text)
         text = re.sub(r'u/\w+', '', text)
         
-        # Limpiar espacios múltiples
-        text = re.sub(r'\\s+', ' ', text)
+        # Limpiar espacios múltiples (corregir regex)
+        text = re.sub(r'\s+', ' ', text)
         
         return text.strip()
     
@@ -168,11 +168,22 @@ class SilverTransformer:
             else:
                 column_types[col] = types.pop()
 
-        # Log consolidado de conflictos de tipos
+        # Log consolidado de conflictos de tipos (solo resumen para evitar logs extensos)
         if type_conflicts:
-            logger.warning(f"Detectados conflictos de tipos en {len(type_conflicts)} columnas:")
-            for col, types in type_conflicts.items():
-                logger.warning(f"  - {col}: {types} → {column_types[col]}")
+            basic_conflicts = {col: types for col, types in type_conflicts.items() 
+                             if col not in ['extras', 'raw_payload', 'preview', 'media', 'secure_media']}
+            
+            if basic_conflicts:
+                logger.info(f"🔄 Resolviendo {len(type_conflicts)} conflictos de tipos de columnas...")
+                # Solo logear conflictos de columnas importantes
+                important_cols = ['author_flair_text', 'link_flair_text', 'crosspost_parent', 
+                                'distinguished', 'suggested_sort', 'thumbnail_width', 'thumbnail_height',
+                                'author_flair_css_class', 'url_overridden_by_dest']
+                
+                for col in important_cols:
+                    if col in basic_conflicts:
+                        types_str = f"{{{', '.join(str(t) for t in basic_conflicts[col])}}}"
+                        logger.info(f"  • {col}: {types_str} → {column_types[col]}")
 
         # Aplicar conversiones de tipo
         for i, df in enumerate(dfs):
@@ -315,19 +326,28 @@ class SilverTransformer:
         # Limpiar y validar datos de manera más robusta
         logger.info("Aplicando limpieza y validación de datos...")
         
-        # Normalizar columnas con valores null/inconsistentes
-        for col in combined_df.columns:
-            col_dtype = combined_df[col].dtype
+        # Normalizar columnas con valores null/inconsistentes de manera más eficiente
+        null_counts = {col: combined_df[col].null_count() for col in combined_df.columns}
+        columns_with_nulls = [col for col, count in null_counts.items() if count > 0]
+        
+        if columns_with_nulls:
+            logger.info(f"🧹 Limpiando valores nulos en {len(columns_with_nulls)} columnas...")
             
-            if col_dtype == pl.Null:
-                combined_df = combined_df.with_columns(pl.col(col).cast(pl.Utf8).fill_null(""))
-            elif col_dtype in [pl.Float64, pl.Int64] and combined_df[col].null_count() > 0:
-                # Para columnas numéricas, rellenar nulls con 0
-                fill_value = 0.0 if col_dtype == pl.Float64 else 0
-                combined_df = combined_df.with_columns(pl.col(col).fill_null(fill_value))
-            elif col_dtype == pl.Utf8 and combined_df[col].null_count() > 0:
-                # Para columnas de texto, rellenar nulls con string vacío
-                combined_df = combined_df.with_columns(pl.col(col).fill_null(""))
+            for col in columns_with_nulls:
+                col_dtype = combined_df[col].dtype
+                
+                if col_dtype == pl.Null:
+                    combined_df = combined_df.with_columns(pl.col(col).cast(pl.Utf8).fill_null(""))
+                elif col_dtype in [pl.Float64, pl.Int64]:
+                    # Para columnas numéricas, rellenar nulls con 0
+                    fill_value = 0.0 if col_dtype == pl.Float64 else 0
+                    combined_df = combined_df.with_columns(pl.col(col).fill_null(fill_value))
+                elif col_dtype == pl.Utf8:
+                    # Para columnas de texto, rellenar nulls con string vacío
+                    combined_df = combined_df.with_columns(pl.col(col).fill_null(""))
+                elif col_dtype == pl.Boolean:
+                    # Para columnas booleanas, rellenar nulls con False
+                    combined_df = combined_df.with_columns(pl.col(col).fill_null(False))
         
         logger.info(f"Dataset limpio: {len(combined_df)} registros, {len(combined_df.columns)} columnas")
         
@@ -389,16 +409,30 @@ class SilverTransformer:
         # Convertir columnas con valores Null a tipos predeterminados
         df = self._cast_null_columns(df)
         
-        # Aplicar limpieza de texto
-        df = df.with_columns([
-            pl.col("title").map_elements(self.clean_text, return_dtype=pl.String).alias("titulo_limpio"),
-            pl.col("selftext").map_elements(self.clean_text, return_dtype=pl.String).alias("texto_limpio")
-        ])
+        logger.info("📝 Aplicando transformaciones de texto y fechas...")
         
-        # Convertir timestamps a datetime
-        df = df.with_columns([
-            pl.from_epoch(pl.col("created_utc"), time_unit="s").alias("fecha_creacion_dt")
-        ])
+        # Aplicar limpieza de texto solo si las columnas existen
+        text_transformations = []
+        if "title" in df.columns:
+            text_transformations.append(
+                pl.col("title").map_elements(self.clean_text, return_dtype=pl.String).alias("titulo_limpio")
+            )
+        if "selftext" in df.columns:
+            text_transformations.append(
+                pl.col("selftext").map_elements(self.clean_text, return_dtype=pl.String).alias("texto_limpio")
+            )
+        
+        if text_transformations:
+            df = df.with_columns(text_transformations)
+        
+        # Convertir timestamps a datetime solo si la columna existe
+        if "created_utc" in df.columns:
+            try:
+                df = df.with_columns([
+                    pl.from_epoch(pl.col("created_utc"), time_unit="s").alias("fecha_creacion_dt")
+                ])
+            except Exception as e:
+                logger.warning(f"Error convirtiendo timestamp: {e}")
         
         # Renombrar columnas según mapeo
         rename_dict = {}
@@ -406,35 +440,58 @@ class SilverTransformer:
             if old_col in df.columns:
                 rename_dict[old_col] = new_col
         
-        df = df.rename(rename_dict)
+        if rename_dict:
+            logger.info(f"🔄 Renombrando {len(rename_dict)} columnas al español...")
+            df = df.rename(rename_dict)
         
-        # Agregar columnas de fecha_creacion en formato datetime
+        # Limpiar columna temporal de fecha
         if "fecha_creacion_dt" in df.columns:
             df = df.drop("fecha_creacion_dt")
         
-        # Usar created_ts que ya viene en formato ISO
-        if "created_ts" in df.columns:
-            df = df.with_columns([
-                pl.col("created_ts").str.to_datetime().alias("fecha_creacion")
-            ])
+        # Procesar timestamp correctamente según el tipo de columna disponible
+        if "fecha_creacion_utc" in df.columns:
+            try:
+                # Si es float (timestamp Unix), convertir desde epoch
+                if df["fecha_creacion_utc"].dtype == pl.Float64:
+                    df = df.with_columns([
+                        pl.from_epoch(pl.col("fecha_creacion_utc"), time_unit="s").alias("fecha_creacion")
+                    ])
+                # Si es string (formato ISO), parsear directamente
+                elif df["fecha_creacion_utc"].dtype == pl.Utf8:
+                    df = df.with_columns([
+                        pl.col("fecha_creacion_utc").str.to_datetime().alias("fecha_creacion")
+                    ])
+            except Exception as e:
+                logger.warning(f"Error procesando timestamp: {e}")
+                # Fallback: usar timestamp raw como string
+                if "fecha_creacion_utc" in df.columns:
+                    df = df.with_columns([
+                        pl.col("fecha_creacion_utc").cast(pl.Utf8).alias("fecha_creacion")
+                    ])
         
-        # Eliminar columnas complejas solo si es necesario para el análisis final
-        # Nota: 'extras' se preservó en el dataset principal como datos estructurados
-        columns_to_drop = []
+        # Preservar datos estructurados
         if "extras" in df.columns:
-            # Solo eliminar extras si causa problemas en la escritura final
-            logger.info("Columna 'extras' presente en transformación final - preservando datos estructurados")
+            logger.info("📦 Columna 'extras' preservada con datos estructurados")
         
-        # Manejar columnas con valores Null reemplazándolos por 'NA'
-        columns_with_nulls = [
-            "edited_utc", "distinguished", "view_count", "gallery_data",
-            "crosspost_parent", "parent_whitelist_status", "whitelist_status",
-            "poll_data", "discussion_type"
-        ]
+        # Manejar columnas con valores Null específicas (después del renombrado)
+        nullable_columns_mapping = {
+            "editado_fecha": "NA",
+            "distinguido": "NA", 
+            "vistas": "0",
+            "datos_galeria_json": "{}",
+            "padre_republicacion": "NA",
+            "estado_lista_blanca_padre": "NA",
+            "estado_lista_blanca": "NA",
+            "datos_encuesta_json": "{}",
+            "tipo_discusion": "NA"
+        }
 
-        for col in columns_with_nulls:
+        for col, default_value in nullable_columns_mapping.items():
             if col in df.columns:
-                df = df.with_columns(pl.col(col).fill_null("NA").cast(pl.Utf8))
+                if df[col].dtype in [pl.Int64, pl.Float64] and default_value.isdigit():
+                    df = df.with_columns(pl.col(col).fill_null(int(default_value)))
+                else:
+                    df = df.with_columns(pl.col(col).fill_null(default_value).cast(pl.Utf8))
         
         return df
     

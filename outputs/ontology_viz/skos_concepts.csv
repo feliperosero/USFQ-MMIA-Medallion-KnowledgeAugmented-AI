@@ -1,0 +1,17 @@
+Concepto,Etiqueta,Esquema,Concepto Superior,Es Top Concept
+Ciencia,Ciencia,ContextoCienciaTecnologia,TecnologiaIA,False
+Contexto,Context,ContextoCienciaTecnologia,Top Concept,False
+Economia,Economics,ContextoCienciaTecnologia,Contexto,False
+Ecuador,Ecuador,ContextoCienciaTecnologia,Contexto,False
+Futurologia,Futurology & Tech,ContextoCienciaTecnologia,TecnologiaIA,False
+InteligenciaArtificial,Artificial Intelligence,ContextoCienciaTecnologia,TecnologiaIA,False
+Negocios,Business,ContextoCienciaTecnologia,Contexto,False
+NoticiasMundo,Noticias mundiales,ContextoCienciaTecnologia,Contexto,False
+NoticiasTecnologia,Noticias de tecnología,ContextoCienciaTecnologia,TecnologiaIA,False
+Politica,Politics,ContextoCienciaTecnologia,Contexto,False
+Salud,Health,ContextoCienciaTecnologia,Contexto,False
+Tecnologia,Technology,ContextoCienciaTecnologia,TecnologiaIA,False
+TecnologiaIA,Technology & AI,ContextoCienciaTecnologia,Top Concept,False
+Negativo,Negative,SentimentScheme,Top Concept,False
+Neutro,Neutral,SentimentScheme,Top Concept,False
+Positivo,Positive,SentimentScheme,Top Concept,False
