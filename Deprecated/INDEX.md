@@ -48,9 +48,16 @@ Los archivos `.DS_Store` son metadata del sistema macOS que no deben estar en co
 
 | Origen | Destino | Motivo | Fecha |
 |--------|---------|--------|-------|
-| `notebooks/lightning_logs/` | N/A | Directorio no encontrado (ya removido previamente) | 2025-10-29 |
+| `notebooks/lightning_logs/` | `Deprecated/Training_Logs/lightning_logs_2025-10-29/` | Logs de entrenamiento PyTorch Lightning (6 archivos) | 2025-10-29 |
 
-**Nota:** El directorio `lightning_logs/` no fue encontrado en el workspace, posiblemente ya fue eliminado en una limpieza anterior.
+**Archivos archivados:**
+- `version_0/hparams.yaml`
+- `version_1/hparams.yaml`
+- `version_1/metrics.csv`
+- `version_2/hparams.yaml`
+- `version_3/hparams.yaml`
+
+**Total:** 6 archivos de configuración y métricas de entrenamiento.
 
 ---
 
@@ -101,9 +108,9 @@ Movidos desde `src/ontology/ontology_protege/`:
 |-----------|----------|--------|
 | Documentos reorganizados | 18 | Movidos a `Documents/` categorizada |
 | Logs archivados | 1 | Movidos a `Deprecated/Notebooks/` |
+| Training logs archivados | 6 | Movidos a `Deprecated/Training_Logs/` |
 | .DS_Store encontrados | 19 | Agregados a `.gitignore` (no trackeados) |
-| Training logs | 0 | Directorio no encontrado |
-| **Total archivos procesados** | **38** | **Refactorización completa** |
+| **Total archivos procesados** | **44** | **Refactorización completa** |
 
 ---
 
