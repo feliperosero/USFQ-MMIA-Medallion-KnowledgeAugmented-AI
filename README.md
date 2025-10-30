@@ -1,12 +1,94 @@
-# Microbatches Reddit - Análisis de Sentimientos
+# 🔬 Análisis de Sentimiento en Reddit con Enriquecimiento Ontológico
 
-Proyecto de análisis de sentimientos de posts de Reddit usando arquitectura de microbatches con features baseline y ontológicas.
+[![Python](https://img.shields.io/badge/Python-3.12+-blue.svg)](https://www.python.org/downloads/)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 
-## Estructura del Proyecto
+> **Tesis de Ingeniería:** Análisis comparativo de clasificación de sentimientos en posts de Reddit usando TF-IDF baseline vs TF-IDF + features ontológicas (RRO - Reddit Representation Ontology).
 
+**Dataset:** 733,607 posts de 13 subreddits (Agosto-Septiembre 2025)  
+**Arquitectura:** Medallion (Bronze → Silver → Gold)  
+**Modelos:** Logistic Regression baseline (98.47% acc) vs Enriquecido (68.50% acc con desafíos de desbalance)
+
+---
+
+## 📋 Tabla de Contenidos
+
+- [¿Qué hace este proyecto?](#-qué-hace-este-proyecto)
+- [Arquitectura del Sistema](#️-arquitectura-del-sistema)
+- [Inicio Rápido](#-inicio-rápido)
+- [Estructura del Repositorio](#-estructura-del-repositorio)
+- [Pipeline de Ejecución](#-pipeline-de-ejecución)
+- [Resultados y Métricas](#-resultados-y-métricas)
+- [Documentación Completa](#-documentación-completa)
+- [Desarrollo](#-desarrollo)
+- [Licencia](#-licencia)
+
+---
+
+## 🎯 ¿Qué hace este proyecto?
+
+Este proyecto implementa un **pipeline completo de análisis de sentimiento** en posts de Reddit, comparando dos enfoques:
+
+1. **Modelo Baseline:** TF-IDF vectorization (5,000 features) → 98.47% accuracy en dataset balanceado (50k posts)
+2. **Modelo Enriquecido:** TF-IDF (10,000 features) + 37 features ontológicas (RRO) → 68.50% accuracy en dataset real desbalanceado (733k posts)
+
+### Problema de Investigación
+
+**¿El enriquecimiento ontológico mejora la clasificación de sentimientos en redes sociales?**
+
+**Respuesta actual:** ⚠️ **No en la implementación actual**. El modelo enriquecido sufre degradación (-29.97% accuracy) debido a:
+- Desbalance severo de clases (68.5% negativos vs 31.5% positivos)
+- Posible ruido en features ontológicas
+- Dataset 14.6x más grande que baseline (generalización vs overfitting)
+
+Ver [Comparación de Modelos](Documents/Technical/models-comparison.md) para análisis completo.
+
+---
+
+## 🏗️ Arquitectura del Sistema
+
+### Diagrama de Contexto (C4 Nivel 1)
+
+```mermaid
+C4Context
+    title Sistema de Análisis de Sentimiento en Reddit
+
+    Person(researcher, "Investigador", "Analiza sentimientos en Reddit")
+    System(sentiment_sys, "Sistema de Análisis", "Pipeline automatizado de extracción a predicción")
+    System_Ext(reddit, "Reddit API", "PRAW")
+    System_Ext(rro, "Ontología RRO", "OWL + SHACL")
+
+    Rel(researcher, sentiment_sys, "Ejecuta pipeline", "make, notebooks")
+    Rel(sentiment_sys, reddit, "Extrae posts", "PRAW")
+    Rel(sentiment_sys, rro, "Enriquece features", "RDFLib, SPARQL")
 ```
-microbatches-reddit/
-├── .env.example              # Variables de entorno
+
+### Arquitectura Medallion
+
+```mermaid
+graph LR
+    A[Reddit API] -->|PRAW| B[Bronze Layer]
+    B -->|Polars<br/>Limpieza| C[Silver Layer<br/>733k posts]
+    C -->|RDFLib<br/>TF-IDF| D[Gold Layer<br/>10k features]
+    D -->|scikit-learn| E[Modelos<br/>Baseline + Enriched]
+    E --> F[Artifacts<br/>Métricas]
+
+    style B fill:#ff9,stroke:#333,stroke-width:2px
+    style C fill:#9f9,stroke:#333,stroke-width:2px
+    style D fill:#99f,stroke:#333,stroke-width:2px
+    style E fill:#f99,stroke:#333,stroke-width:2px
+```
+
+**Capas:**
+- **Bronze:** Datos crudos por subreddit (Parquet)
+- **Silver:** Dataset limpio, deduplicado, con idioma detectado (`silver.parquet`)
+- **Gold:** Features enriquecidas (TF-IDF + ontología)
+- **Artifacts:** Modelos entrenados + métricas JSON
+
+Ver [Arquitectura Detallada](Documents/Architecture/architecture-overview.md) para más diagramas.
+
+---
 ├── README.md                 # Este archivo
 ├── requirements.txt          # Dependencias Python
 ├── Makefile                 # Comandos de automatización
@@ -30,114 +112,51 @@ microbatches-reddit/
 └── models/                  # Modelos entrenados (.pkl)
 ```
 
-## Configuración Rápida
+## 🚀 Inicio Rápido
 
-1. **Instalar dependencias:**
-```bash
-make venv
-```
+### Requisitos
+- **Python:** 3.12+
+- **RAM:** 8 GB mínimo (16 GB recomendado)
+- **Disco:** 10 GB libres
+- **OS:** macOS / Linux / Windows WSL2
 
-2. **Configurar credenciales:**
+### Instalación
+
 ```bash
+# 1. Clonar repositorio
+git clone https://github.com/feliperosero/analisis_sentimental_reddit.git
+cd tesis-analisis-sentimantal-reddit-v2
+
+# 2. Crear virtual environment
+python3.12 -m venv .venv
+source .venv/bin/activate  # macOS/Linux
+
+# 3. Instalar dependencias
+pip install --upgrade pip
+pip install -r requirements.txt
+
+# 4. Configurar credenciales Reddit
 cp .env.example .env
-# Editar .env con tus credenciales de Reddit
+# Editar .env con tus credenciales (ver https://www.reddit.com/prefs/apps)
+
+# 5. Validar setup
+make validate-setup
 ```
 
-3. **Ejecutar pipeline completo:**
-```bash
-make all_once
-```
-
-## Variables de Entorno
-
-- `REDDIT_CLIENT_ID`: ID de aplicación Reddit
-- `REDDIT_CLIENT_SECRET`: Secret de aplicación Reddit  
-- `REDDIT_USER_AGENT`: User agent personalizado
-- `SUBREDDITS`: Lista de subreddits separados por coma
-- `MICROBATCH_LIMIT`: Número de posts por batch
-- `MICROBATCH_INTERVAL_SEC`: Intervalo entre batches (0 = una vez)
-
-## Flujo de Trabajo
-
-### 1. Bronze Layer (Inglés)
-- Ingesta periódica desde Reddit API
-- Esquema fijo con campos core + raw_payload + extras
-- Validación estricta de tipos
-- Storage: Parquet particionado por timestamp
-
-### 2. Silver Layer (Español)
-- Renombrado determinista inglés→español
-- Limpieza básica de texto (URLs, mentions)
-- Conversión de tipos y fechas
-- Storage: single file `silver.parquet`
-
-### 3. Gold Layer (Features)
-- **Features A (Baseline)**: longitud, engagement, características temporales
-- **Features B (Ontológicas)**: A + conteos de conceptos temáticos
-- Diccionarios ES/EN para matching de conceptos
-- Storage: `features_A.parquet` y `features_B.parquet`
-
-### 4. Predicciones Paralelas
-- Modelo A y B corren en paralelo independiente
-- Cada modelo genera tabla de predicciones
-- Campos: id, fecha, subreddit, titulo, prediccion, probabilidad
-
-### 5. Métricas y Comparación
-- Une predicciones A y B por clave compuesta
-- Calcula concordancia, diferencias, métricas por ventana
-- Genera visualizaciones de comparación
-
-## Comandos Principales
+### Ejecución del Pipeline
 
 ```bash
-# Pipeline por pasos
-make ingest      # Descargar posts → bronze/
-make silver      # Limpiar bronze → silver/
-make features    # Generar features A/B → gold/
-make predict_A   # Ejecutar modelo A → reports/predicciones_a.parquet
-make predict_B   # Ejecutar modelo B → reports/predicciones_b.parquet
-make metrics     # Comparar A vs B → reports/metricas_ab.parquet
+# Pipeline completo (todas las fases)
+make all_once  # ~60-90 minutos
 
-# Pipeline completo
-make all_once
-
-# Entrenamiento
-make notebook    # Abrir Jupyter Lab
-
-# Limpieza
-make clean       # Borrar datos y modelos
+# O paso por paso:
+make ingest      # Extraer posts de Reddit → Bronze
+make silver      # Limpiar y optimizar → Silver
+make features    # Enriquecimiento ontológico → Gold
+make predict     # Entrenar modelos baseline + enriched
+make metrics     # Comparar A vs B y generar reportes
 ```
 
-## Archivos Generados
+Ver [Deployment Guide](Documents/Operations/deployment.md) para configuración avanzada.
 
-### En `data/reports/`:
-- `predicciones_a.parquet`: Resultados modelo baseline
-- `predicciones_b.parquet`: Resultados modelo ontológico  
-- `metricas_ab.parquet`: Comparación A vs B
-- `metricas_ab.csv`: Métricas en formato legible
-- `comparacion_ab.png`: Gráficos de comparación
-
-### En `models/`:
-- `modelo_a.pkl`: Modelo baseline entrenado
-- `modelo_b.pkl`: Modelo ontológico entrenado
-
-## Características Técnicas
-
-- **Sin spanglish**: Bronze en inglés, Silver+ en español puro
-- **Esquemas deterministas**: Validación con JSON Schema
-- **Paralelización**: A y B corren simultáneamente
-- **Reproducible**: Seeds fijos, entorno versionado
-- **Local-first**: Sin servicios externos complejos
-- **Stack**: polars, duckdb, scikit-learn, pydantic
-
-## Desarrollo
-
-El notebook `Entrenamiento_rapido.ipynb` permite:
-1. Cargar datos reales desde Silver
-2. Generar features A y B 
-3. Entrenar modelos con etiquetado proxy por subreddit
-4. Evaluar rendimiento y ablation studies
-5. Exportar modelos entrenados
-
-Para desarrollo iterativo, usa datos reales del pipeline en lugar de datos sintéticos.
 ---

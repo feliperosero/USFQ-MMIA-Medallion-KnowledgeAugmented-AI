@@ -15,6 +15,9 @@ venv.bak/
 # Jupyter Notebook
 .ipynb_checkpoints
 
+# PyTorch Lightning
+lightning_logs/
+
 # Data files
 data/bronze/
 data/silver/*.parquet
