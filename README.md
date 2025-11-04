@@ -24,6 +24,7 @@
   - [Categorías de Artifacts](#categorías-de-artifacts)
   - [Capas de Datos (LAYER)](#capas-de-datos-layer)
   - [Ejemplos por Notebook](#ejemplos-completos-por-notebook)
+- [Sistema de Validación Automática](#️-sistema-de-validación-automática)
 - [Pipeline de Ejecución](#-pipeline-de-ejecución)
 - [Resultados y Métricas](#-resultados-y-métricas)
 - [Documentación Completa](#-documentación-completa)
@@ -406,5 +407,70 @@ BSL_model_gld_svm_v01.joblib         # Nuevo algoritmo (diferente nombre)
 - ✅ **Implementación:** [`Documents/References/IMPLEMENTACION_NOMENCLATURA_COMPLETADA.md`](Documents/References/IMPLEMENTACION_NOMENCLATURA_COMPLETADA.md)
 - 💻 **Código:** [`src/utils/artifact_paths.py`](src/utils/artifact_paths.py)
 - 📦 **Guía en artifacts:** [`artifacts/NOMENCLATURA_README.md`](artifacts/NOMENCLATURA_README.md)
+- 🛡️ **Sistema de validación:** [`Documents/Operations/validation-system.md`](Documents/Operations/validation-system.md)
+
+---
+
+## 🛡️ Sistema de Validación Automática
+
+El proyecto incluye un **sistema de validación automática** que garantiza que todos los archivos sigan el estándar de nomenclatura.
+
+### Instalación
+
+```bash
+# Instalar pre-commit hooks
+make install-hooks
+```
+
+### Validaciones Automáticas
+
+Cada commit ejecuta automáticamente:
+
+- ✅ **Nomenclatura de notebooks** - Formato `ENFOQUE_TIPO_LAYER_MODELO_SEQ.ipynb`
+- ✅ **Nomenclatura de artifacts** - Formato `ENFOQUE_CATEGORIA_LAYER_NOMBRE_VERSION.ext`
+- ✅ **Bloqueo de nombres legacy** - Previene `tfidf_vectorizer.joblib`, etc.
+- ✅ **Formateo de código (Black)** - Código Python limpio
+- ✅ **Linting (flake8)** - Sin errores de estilo
+- ✅ **Ordenamiento de imports (isort)** - Imports organizados
+
+### Comandos de Validación
+
+```bash
+# Validación completa (notebooks + artifacts + legacy)
+make validate-nomenclature
+
+# Validar solo notebooks
+make validate-notebooks
+
+# Validar solo artifacts
+make validate-artifacts
+
+# Ejecutar todos los linters
+make lint-all
+```
+
+### Ejemplo de Uso
+
+```bash
+# Crear notebook con nombre correcto
+touch notebooks/BSL_ML_gld_new_model_01.ipynb
+
+# Hacer commit (validación automática)
+git add notebooks/BSL_ML_gld_new_model_01.ipynb
+git commit -m "feat: add new baseline model"
+
+# ✅ Si el nombre es correcto, commit exitoso
+# ❌ Si el nombre es incorrecto, commit bloqueado con mensaje de error
+```
+
+### CI/CD
+
+GitHub Actions valida automáticamente cada Pull Request:
+
+- ✅ Nomenclatura de archivos modificados
+- ✅ Bloqueo de nombres legacy
+- ✅ Formateo y linting de código
+
+Ver documentación completa: [`Documents/Operations/validation-system.md`](Documents/Operations/validation-system.md)
 
 ---
