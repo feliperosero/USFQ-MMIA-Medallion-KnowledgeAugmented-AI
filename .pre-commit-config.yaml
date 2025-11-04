@@ -1,0 +1,82 @@
+# Pre-commit hooks para validar nomenclatura y estándares del proyecto
+# Instalación: pip install pre-commit && pre-commit install
+# Uso manual: pre-commit run --all-files
+
+repos:
+  # Hook personalizado para validar nomenclatura
+  - repo: local
+    hooks:
+      # Validar nomenclatura de notebooks
+      - id: validate-notebook-nomenclature
+        name: Validar nomenclatura de notebooks
+        entry: python -m src.quality.validate_nomenclature --type notebooks
+        language: system
+        files: '^notebooks/.*\.ipynb$'
+        pass_filenames: true
+
+      # Validar nomenclatura de artifacts
+      - id: validate-artifact-nomenclature
+        name: Validar nomenclatura de artifacts
+        entry: python -m src.quality.validate_nomenclature --type artifacts
+        language: system
+        files: '^artifacts/.*\.(joblib|json|npy|csv|pt|png|pkl)$'
+        pass_filenames: true
+
+      # Prevenir archivos temporales/legacy
+      - id: block-legacy-artifacts
+        name: Bloquear artifacts con nombres legacy
+        entry: python -m src.quality.validate_nomenclature --type legacy
+        language: system
+        files: '^artifacts/.*\.(joblib|json|npy)$'
+        pass_filenames: true
+
+  # Hooks estándar de Python
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: '^(data/|outputs/)'
+      - id: end-of-file-fixer
+        exclude: '^(data/|outputs/)'
+      - id: check-yaml
+      - id: check-added-large-files
+        args: ['--maxkb=10240']  # 10MB max
+      - id: check-json
+        exclude: '^notebooks/.*\.ipynb$'  # notebooks son JSON pero con formato especial
+      - id: check-merge-conflict
+      - id: detect-private-key
+
+  # Formateo de Python con Black
+  - repo: https://github.com/psf/black
+    rev: 24.3.0
+    hooks:
+      - id: black
+        exclude: '^(data/|outputs/|notebooks/)'
+        args: ['--line-length=100']
+
+  # Linting con flake8
+  - repo: https://github.com/pycqa/flake8
+    rev: 7.0.0
+    hooks:
+      - id: flake8
+        exclude: '^(data/|outputs/|notebooks/)'
+        args: ['--max-line-length=100', '--extend-ignore=E203,W503']
+
+  # Ordenar imports
+  - repo: https://github.com/pycqa/isort
+    rev: 5.13.2
+    hooks:
+      - id: isort
+        exclude: '^(data/|outputs/|notebooks/)'
+        args: ['--profile', 'black', '--line-length', '100']
+
+  # Validar notebooks (limpieza de outputs) - DESHABILITADO por problemas con emojis
+  # - repo: https://github.com/nbQA-dev/nbQA
+  #   rev: 1.8.4
+  #   hooks:
+  #     - id: nbqa-black
+  #       args: ['--line-length=100']
+  #       additional_dependencies: [black==24.3.0]
+  #     - id: nbqa-isort
+  #       args: ['--profile=black']
+  #       additional_dependencies: [isort==5.13.2]

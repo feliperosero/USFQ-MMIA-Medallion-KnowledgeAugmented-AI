@@ -6,8 +6,8 @@
 
 > **Tesis de Ingeniería:** Análisis comparativo de clasificación de sentimientos en posts de Reddit usando TF-IDF baseline vs TF-IDF + features ontológicas (RRO - Reddit Representation Ontology).
 
-**Dataset:** 733,607 posts de 13 subreddits (Agosto-Septiembre 2025)  
-**Arquitectura:** Medallion (Bronze → Silver → Gold)  
+**Dataset:** 733,607 posts de 13 subreddits (Agosto-Septiembre 2025)
+**Arquitectura:** Medallion (Bronze → Silver → Gold)
 **Modelos:** Logistic Regression baseline (98.47% acc) vs Enriquecido (68.50% acc con desafíos de desbalance)
 
 ---
@@ -18,6 +18,12 @@
 - [Arquitectura del Sistema](#️-arquitectura-del-sistema)
 - [Inicio Rápido](#-inicio-rápido)
 - [Estructura del Repositorio](#-estructura-del-repositorio)
+- [Nomenclatura de Artifacts](#-nomenclatura-de-artifacts)
+  - [Formato General](#formato-general)
+  - [Prefijos de Enfoque](#prefijos-de-enfoque)
+  - [Categorías de Artifacts](#categorías-de-artifacts)
+  - [Capas de Datos (LAYER)](#capas-de-datos-layer)
+  - [Ejemplos por Notebook](#ejemplos-completos-por-notebook)
 - [Pipeline de Ejecución](#-pipeline-de-ejecución)
 - [Resultados y Métricas](#-resultados-y-métricas)
 - [Documentación Completa](#-documentación-completa)
@@ -89,6 +95,57 @@ graph LR
 Ver [Arquitectura Detallada](Documents/Architecture/architecture-overview.md) para más diagramas.
 
 ---
+
+## 📓 Notebooks de Análisis
+
+El proyecto incluye notebooks organizados por **enfoque** y **tipo de análisis**:
+
+### 🔵 Baseline (BSL) - Sin Enriquecimiento Ontológico
+
+Notebooks que usan features tradicionales (TF-IDF, embeddings estándar):
+
+- **`BSL_EDA_slv_temporal_01.ipynb`** - Análisis temporal del dataset silver
+  - Crecimiento de posts por subreddit
+  - Distribución temporal de 733k posts
+
+- **`BSL_ML_gld_tfidf_lr_01.ipynb`** - Baseline TF-IDF + Logistic Regression ⭐
+  - **Accuracy:** 88.09% (train), 82.98% (test)
+  - **F1-macro:** 0.302 (bajo por desbalance de clases)
+  - Modelo de referencia para comparación
+
+- **`BSL_DL_slv_xlm_roberta_01.ipynb`** - XLM-RoBERTa sobre silver
+  - Transformer multilingüe sin features ontológicas
+
+- **`BSL_DL_gld_xlm_roberta_01.ipynb`** - XLM-RoBERTa sobre gold
+  - Deep learning sobre datos gold (sin ontología)
+
+### 🟢 Enriched (ENR) - Con Enriquecimiento Ontológico
+
+Notebooks que incorporan features semánticas de la ontología RRO:
+
+- **`ENR_ML_gld_tfidf_lr_01.ipynb`** - TF-IDF + LR + Ontología ⭐⭐⭐
+  - **37 features ontológicas:** Conceptos de dominio, modificadores de polaridad, emociones
+  - **F1-macro:** 0.481 (**+59% mejora vs baseline**)
+  - **Accuracy:** 78.31% (trade-off aceptable)
+  - Demuestra impacto del enriquecimiento semántico
+
+- **`ENR_VIZ_gld_ontology_01.ipynb`** - Visualización RRO Ontology
+  - Jerarquía de clases OWL, propiedades, conceptos SKOS
+  - Grafos interactivos para documentación de tesis
+
+**Nomenclatura:** `{BSL|ENR}_{TIPO}_{LAYER}_{MODELO}_{SEQ}.ipynb`
+- **ENFOQUE:** BSL (Baseline) | ENR (Enriched)
+- **TIPO:** EDA | ML | DL | VIZ
+- **LAYER:** slv (silver) | gld (gold)
+
+Ver [`notebooks/INDEX.md`](notebooks/INDEX.md) para documentación completa de cada notebook.
+
+---
+
+## 📂 Estructura del Repositorio
+
+```
+tesis-analisis-sentimantal-reddit-v2/
 ├── README.md                 # Este archivo
 ├── requirements.txt          # Dependencias Python
 ├── Makefile                 # Comandos de automatización
@@ -97,8 +154,14 @@ Ver [Arquitectura Detallada](Documents/Architecture/architecture-overview.md) pa
 │   ├── silver/              # Datos limpios (español)
 │   ├── gold/                # Features A y B
 │   └── reports/             # Métricas y predicciones
-├── notebooks/
-│   └── Entrenamiento_rapido.ipynb  # Notebook de entrenamiento
+├── notebooks/                       # Notebooks de análisis y ML
+│   ├── INDEX.md                    # Índice completo de notebooks
+│   ├── BSL_EDA_slv_temporal_01.ipynb     # EDA temporal silver
+│   ├── BSL_ML_gld_tfidf_lr_01.ipynb      # Baseline TF-IDF + LR
+│   ├── BSL_DL_slv_xlm_roberta_01.ipynb   # DL XLM-RoBERTa silver
+│   ├── BSL_DL_gld_xlm_roberta_01.ipynb   # DL XLM-RoBERTa gold
+│   ├── ENR_ML_gld_tfidf_lr_01.ipynb      # ML enriquecido ontología
+│   └── ENR_VIZ_gld_ontology_01.ipynb     # Visualización ontología
 ├── src/
 │   ├── config.py            # Configuración central
 │   ├── schemas/             # Esquemas JSON de validación
@@ -158,5 +221,190 @@ make metrics     # Comparar A vs B y generar reportes
 ```
 
 Ver [Deployment Guide](Documents/Operations/deployment.md) para configuración avanzada.
+
+---
+
+## 📦 Nomenclatura de Artifacts
+
+El proyecto usa una **nomenclatura estándar** para todos los artifacts generados (modelos, métricas, configuraciones):
+
+### Formato General
+
+```
+{ENFOQUE}_{CATEGORIA}_{LAYER}_{NOMBRE}_{VERSION}.{EXT}
+```
+
+### Componentes
+
+| Componente | Descripción | Valores Posibles | Ejemplo |
+|-----------|-------------|------------------|---------|
+| **ENFOQUE** | Enfoque experimental | `BSL`, `ENR`, `CMP`, `GEN`, `SUM`, `EXP` | `BSL`, `ENR` |
+| **CATEGORIA** | Tipo de artifact | `model`, `vec`, `fe`, `pipeline`, `metric`, `config`, `split`, `data`, `viz` | `model` |
+| **LAYER** | Capa de datos | `slv` (silver), `gld` (gold) | `gld` |
+| **NOMBRE** | Descriptor específico | snake_case | `tfidf_lr` |
+| **VERSION** | Versión numérica | `v01`, `v02`, ... | `v01` |
+| **EXT** | Extensión de archivo | `.joblib`, `.json`, `.csv`, `.npy`, `.png`, `.pt` | `.joblib` |
+
+### Prefijos de Enfoque
+
+| Prefijo | Significado | Descripción | Ejemplo |
+|---------|-------------|-------------|---------|
+| **BSL** | **Baseline** | Sin enriquecimiento ontológico (features tradicionales) | `BSL_model_gld_tfidf_lr_v01.joblib` |
+| **ENR** | **Enriched** | Con enriquecimiento ontológico (37 features semánticas) | `ENR_model_gld_tfidf_lr_v01.joblib` |
+| **CMP** | **Comparison** | Comparaciones BSL vs ENR | `CMP_metric_gld_bsl_vs_enr_v01.json` |
+| **GEN** | **Generic** | Artifacts compartidos entre enfoques | `GEN_config_gld_label_map_v01.json` |
+| **SUM** | **Summary** | Resúmenes ejecutivos del proyecto | `SUM_data_gld_executive_summary_v01.json` |
+| **EXP** | **Experimental** | Pruebas temporales (no producción) | `EXP_model_gld_test_bert_v01.pt` |
+
+### Categorías de Artifacts
+
+| Categoría | Prefijo | Descripción | Ejemplo |
+|-----------|---------|-------------|---------|
+| **Modelos ML/DL** | `model` | Modelos entrenados (sklearn, PyTorch) | `BSL_model_gld_tfidf_lr_v01.joblib` |
+| **Vectorizadores** | `vec` | TF-IDF, Word2Vec, embeddings | `BSL_vec_gld_tfidf_v01.joblib` |
+| **Feature Engineering** | `fe` | Extractores y enriquecedores | `ENR_fe_gld_ontology_extractor_v01.joblib` |
+| **Pipelines** | `pipeline` | Pipelines completos (sklearn) | `ENR_pipeline_gld_tfidf_lr_v01.joblib` |
+| **Métricas** | `metric` | Evaluaciones y comparaciones | `BSL_metric_gld_performance_v01.json` |
+| **Configuraciones** | `config` | Metadatos, label maps, etc. | `GEN_config_gld_label_map_v01.json` |
+| **Splits** | `split` | Índices train/val/test | `BSL_split_gld_train_val_test_v01.joblib` |
+| **Datos** | `data` | Léxicos, vocabularios, datasets | `BSL_data_gld_lexicon_ir_v01.csv` |
+| **Visualizaciones** | `viz` | Gráficos y reportes visuales | `ENR_viz_gld_confusion_matrix_v01.png` |
+
+### Capas de Datos (LAYER)
+
+El componente **LAYER** indica la capa de procesamiento de datos según la arquitectura Medallion:
+
+| Layer | Nombre | Descripción | Estado de Datos | Directorio |
+|-------|--------|-------------|-----------------|------------|
+| **slv** | **Silver** | Datos limpios intermedios | - Limpieza básica aplicada<br>- Sin duplicados ni nulos críticos<br>- Formato estandarizado<br>- ❌ Sin features enriquecidas<br>- ❌ Sin splits definidos | `/data/silver/` |
+| **gld** | **Gold** | Datos listos para producción | - Procesamiento completo<br>- Features enriquecidas (si aplica)<br>- Splits train/val/test definidos<br>- ✅ Listo para modelado | `/data/gold/` |
+
+**Ejemplos:**
+```python
+# Modelo entrenado con datos silver (experimentación)
+BSL_DL_slv_xlm_roberta_01.ipynb → BSL_model_slv_xlm_roberta_v01.pt
+
+# Modelo entrenado con datos gold (producción)
+BSL_ML_gld_tfidf_lr_01.ipynb → BSL_model_gld_tfidf_lr_v01.joblib
+```
+
+**Cuándo usar cada layer:**
+- **SLV:** Experimentación rápida, iteración de preprocesamiento, prototipos
+- **GLD:** Modelos finales, resultados publicables, despliegue a producción
+
+### Estructura de Directorios
+
+Los artifacts se organizan jerárquicamente por enfoque y categoría:
+
+```
+artifacts/
+├── BSL/                                    # Baseline (sin ontología)
+│   ├── models/
+│   │   └── BSL_model_gld_tfidf_lr_v01.joblib
+│   ├── vectorizers/
+│   │   └── BSL_vec_gld_tfidf_v01.joblib
+│   ├── metrics/
+│   │   └── BSL_metric_gld_performance_v01.json
+│   └── configs/
+│       └── BSL_config_gld_label_map_v01.json
+│
+├── ENR/                                    # Enriched (con ontología)
+│   ├── models/
+│   │   └── ENR_model_gld_tfidf_lr_v01.joblib
+│   ├── pipelines/
+│   │   └── ENR_pipeline_gld_tfidf_lr_v01.joblib
+│   ├── feature_engineering/
+│   │   ├── ENR_fe_gld_ontology_extractor_v01.joblib
+│   │   └── ENR_fe_gld_ontology_enricher_v01.joblib
+│   └── metrics/
+│       └── ENR_metric_gld_performance_v01.json
+│
+├── CMP/                                    # Comparaciones BSL vs ENR
+│   ├── metrics/
+│   │   ├── CMP_metric_gld_bsl_vs_enr_v01.json
+│   │   └── CMP_metric_gld_diagnosis_v01.json
+│   └── viz/
+│       └── CMP_viz_gld_performance_comparison_v01.png
+│
+└── SHARED/                                 # Artifacts compartidos
+    ├── configs/
+    │   └── GEN_config_gld_label_map_v01.json
+    └── splits/
+        └── GEN_split_gld_test_idx_v01.npy
+```
+
+### Uso en Código
+
+El proyecto incluye un módulo de utilidades para generar paths automáticamente:
+
+```python
+from src.utils.artifact_paths import get_baseline_manager, get_enriched_manager
+import joblib
+import json
+
+# Para notebooks/scripts baseline
+apm = get_baseline_manager(layer="gld", version="v01")
+
+# Guardar artifacts
+model_path = apm.model("tfidf_lr")           # BSL_model_gld_tfidf_lr_v01.joblib
+vec_path = apm.vectorizer("tfidf")           # BSL_vec_gld_tfidf_v01.joblib
+metric_path = apm.metric("performance")      # BSL_metric_gld_performance_v01.json
+
+joblib.dump(model, model_path)
+joblib.dump(vectorizer, vec_path)
+with open(metric_path, 'w') as f:
+    json.dump(metrics, f, indent=2)
+
+# Para notebooks/scripts enriquecidos
+apm_enr = get_enriched_manager(layer="gld", version="v01")
+
+pipeline_path = apm_enr.pipeline("tfidf_lr")                      # ENR_pipeline_gld_tfidf_lr_v01.joblib
+fe_path = apm_enr.feature_extractor("ontology_extractor")         # ENR_fe_gld_ontology_extractor_v01.joblib
+```
+
+### Ejemplos Completos por Notebook
+
+**BSL_ML_gld_tfidf_lr_01.ipynb (Baseline):**
+```
+BSL_model_gld_tfidf_lr_v01.joblib          # Logistic Regression
+BSL_vec_gld_tfidf_v01.joblib               # TF-IDF vectorizer
+BSL_metric_gld_performance_v01.json        # Métricas (acc: 82.98%, F1: 0.302)
+BSL_config_gld_label_map_v01.json          # {0: 'neg', 1: 'neu', 2: 'pos'}
+BSL_data_gld_lexicon_ir_v01.csv            # Léxico IR (180 términos)
+```
+
+**ENR_ML_gld_tfidf_lr_01.ipynb (Enriched):**
+```
+ENR_model_gld_tfidf_lr_v01.joblib          # Logistic Regression + Ontology
+ENR_pipeline_gld_tfidf_lr_v01.joblib       # Pipeline completo
+ENR_fe_gld_ontology_extractor_v01.joblib   # Extractor de 37 features
+ENR_vec_gld_tfidf_v01.joblib               # TF-IDF vectorizer
+ENR_metric_gld_performance_v01.json        # Métricas (acc: 78.31%, F1: 0.481)
+CMP_metric_gld_bsl_vs_enr_v01.json         # Comparación (+59% F1-macro)
+```
+
+### Versionamiento
+
+**Incrementar versión cuando:**
+- ✅ Cambian hiperparámetros del modelo
+- ✅ Se modifica el dataset de entrenamiento
+- ✅ Se agregan/eliminan features
+- ✅ Cambia la arquitectura del modelo
+
+**Ejemplo de evolución:**
+```
+BSL_model_gld_tfidf_lr_v01.joblib    # Primera versión
+BSL_model_gld_tfidf_lr_v02.joblib    # Optimizados hiperparámetros (C=10)
+BSL_model_gld_tfidf_lr_v03.joblib    # Cambio a regularización L1
+BSL_model_gld_svm_v01.joblib         # Nuevo algoritmo (diferente nombre)
+```
+
+### Referencias de Nomenclatura
+
+- 📘 **Propuesta completa:** [`Documents/References/NOMENCLATURA_ARTIFACTS_PROPUESTA.md`](Documents/References/NOMENCLATURA_ARTIFACTS_PROPUESTA.md)
+- 📊 **Resumen visual:** [`Documents/References/NOMENCLATURA_RESUMEN_VISUAL.md`](Documents/References/NOMENCLATURA_RESUMEN_VISUAL.md)
+- ✅ **Implementación:** [`Documents/References/IMPLEMENTACION_NOMENCLATURA_COMPLETADA.md`](Documents/References/IMPLEMENTACION_NOMENCLATURA_COMPLETADA.md)
+- 💻 **Código:** [`src/utils/artifact_paths.py`](src/utils/artifact_paths.py)
+- 📦 **Guía en artifacts:** [`artifacts/NOMENCLATURA_README.md`](artifacts/NOMENCLATURA_README.md)
 
 ---
