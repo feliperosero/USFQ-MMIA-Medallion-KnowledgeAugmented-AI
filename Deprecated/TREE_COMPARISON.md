@@ -327,5 +327,5 @@ README.md
 
 **FIN DE COMPARACIÓN**
 
-✅ Árbol propuesto listo para revisión.  
+✅ Árbol propuesto listo para revisión.
 🔄 Esperando confirmación para aplicar cambios.
