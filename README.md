@@ -6,7 +6,7 @@
 
 > **Tesis de Ingeniería:** Análisis comparativo de clasificación de sentimientos en posts de Reddit usando TF-IDF baseline vs TF-IDF + features ontológicas (RRO - Reddit Representation Ontology).
 
-**Dataset:** 733,607 posts de 13 subreddits (Agosto-Septiembre 2025)
+**Dataset (SILVER actual):** 35,855 posts únicos (deduplicado) de 13 subreddits (Agosto-Septiembre 2025) – 0% duplicación, 0 nulls críticos, 88 columnas.
 **Arquitectura:** Medallion (Bronze → Silver → Gold)
 **Modelos:** Logistic Regression baseline (98.47% acc) vs Enriquecido (68.50% acc con desafíos de desbalance)
 
@@ -38,7 +38,7 @@
 Este proyecto implementa un **pipeline completo de análisis de sentimiento** en posts de Reddit, comparando dos enfoques:
 
 1. **Modelo Baseline:** TF-IDF vectorization (5,000 features) → 98.47% accuracy en dataset balanceado (50k posts)
-2. **Modelo Enriquecido:** TF-IDF (10,000 features) + 37 features ontológicas (RRO) → 68.50% accuracy en dataset real desbalanceado (733k posts)
+2. **Modelo Enriquecido:** TF-IDF (10,000 features) + 37 features ontológicas (RRO) → 68.50% accuracy en dataset real desbalanceado (versión previa amplia ~733k posts; la versión SILVER depurada actual tiene 35,855 posts)
 
 ### Problema de Investigación
 
@@ -76,7 +76,7 @@ C4Context
 ```mermaid
 graph LR
     A[Reddit API] -->|PRAW| B[Bronze Layer]
-    B -->|Polars<br/>Limpieza| C[Silver Layer<br/>733k posts]
+  B -->|Polars<br/>Limpieza| C[Silver Layer<br/>35,855 posts únicos]
     C -->|RDFLib<br/>TF-IDF| D[Gold Layer<br/>10k features]
     D -->|scikit-learn| E[Modelos<br/>Baseline + Enriched]
     E --> F[Artifacts<br/>Métricas]
@@ -105,9 +105,9 @@ El proyecto incluye notebooks organizados por **enfoque** y **tipo de análisis*
 
 Notebooks que usan features tradicionales (TF-IDF, embeddings estándar):
 
-- **`BSL_EDA_slv_temporal_01.ipynb`** - Análisis temporal del dataset silver
-  - Crecimiento de posts por subreddit
-  - Distribución temporal de 733k posts
+- **`BSL_EDA_slv_temporal_01.ipynb`** - Análisis temporal y de calidad del dataset SILVER
+  - Métricas posteriores a deduplicación (35,855 posts únicos)
+  - Evolución y validaciones de integridad (unicidad, nulos, schema)
 
 - **`BSL_ML_gld_tfidf_lr_01.ipynb`** - Baseline TF-IDF + Logistic Regression ⭐
   - **Accuracy:** 88.09% (train), 82.98% (test)
@@ -177,6 +177,33 @@ tesis-analisis-sentimantal-reddit-v2/
 ```
 
 ## 🚀 Inicio Rápido
+### 🔄 Revisión de Dataset (Nov 2025)
+
+Tras la instrumentación de validaciones de ingesta y la corrección de un bug que generaba duplicados exactos y reintroducía registros al unir tablas auxiliares, el dataset SILVER pasó de ~733k filas (con >95% redundancia por repeticiones de `id`) a **35,855 filas únicas**. Principales métricas actuales:
+
+| Métrica | Valor Actual | Nota |
+|---------|--------------|------|
+| Filas (SILVER) | 35,855 | Antes: 733,607 (inflado por duplicados) |
+| Columnas | 88 | Se removieron campos transitorios no usados en modelado |
+| Duplicación por `id` | 0% | Invariante validada por script y notebook |
+| Nulls críticos | 0 | Columnas clave sin valores perdidos |
+| `puntaje` (mean) | ≈1022.4 | Distribución con heavy tail |
+| `total_comentarios` (mean) | ≈80.8 | Alta varianza |
+| `ratio_upvotes` (mean) | ≈0.81 | Sesgo hacia posts aceptados |
+
+Para reproducir validaciones: ver notebook `BSL_EDA_slv_temporal_01.ipynb` (sección checklist final) y script de pruebas de deduplicación (pendiente de incorporación en CI).
+
+Impacto de la depuración:
+- ✅ Reducción drástica de volumen redundante → menor I/O y memoria
+- ✅ Métricas más representativas del comportamiento real
+- ✅ Base limpia para regenerar GOLD y reentrenar modelos
+
+Siguientes pasos sugeridos:
+1. Regenerar capa GOLD con este SILVER depurado
+2. Reentrenar baseline y modelo enriquecido para métricas comparables
+3. Añadir test automático en CI que valide unicidad por `id` antes de publicar artifacts
+4. Documentar cambio en `Documents/Technical/dataset-silver-eda.md` (actualizar dimensiones y métricas)
+
 
 ### Requisitos
 - **Python:** 3.12+

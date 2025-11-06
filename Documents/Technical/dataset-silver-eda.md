@@ -1,7 +1,7 @@
 # Dataset SILVER - Análisis Exploratorio de Datos (EDA)
 
-**Fecha de última actualización:** 29 de Octubre, 2025  
-**Notebook de referencia:** `notebooks/01_silver_dataset_analysis.ipynb`  
+**Fecha de última actualización:** 6 de Noviembre, 2025
+**Notebook de referencia:** `notebooks/01_silver_dataset_analysis.ipynb`
 **Ubicación del dataset:** `data/silver/silver.parquet`
 
 ---
@@ -13,29 +13,16 @@
 | Característica | Valor |
 |----------------|-------|
 | **Ubicación** | `data/silver/silver.parquet` |
-| **Dimensiones** | **733,607 filas** × **129 columnas** |
+| **Dimensiones** | **35,855 filas** × **88 columnas** |
 | **Rango temporal** | Agosto 2025 - Septiembre 2025 |
 | **Subreddits** | 13 relacionados con Inteligencia Artificial |
 | **Idiomas** | Español (ES) e Inglés (EN) |
 | **Formato** | Apache Parquet (optimizado para análisis) |
-| **Tamaño en disco** | ~450 MB (comprimido con Snappy) |
+| **Tamaño en disco** | ~25 MB (comprimido con Snappy) |
 
-### Evolución Temporal del Dataset
+### Revisión Noviembre 2025
 
-El dataset creció de **1,099 posts** (24 de agosto) a **723,448 posts** (19 de septiembre), con un crecimiento promedio de **~30,000 posts/día** en los períodos de ingesta activa.
-
-```
-Fecha         | Total Posts | Posts Nuevos
-------------- | ----------- | ------------
-2025-08-24    | 1,099       | -
-2025-09-11    | 713,287     | 712,188
-2025-09-12    | 716,178     | 2,891
-2025-09-13    | 717,137     | 959
-2025-09-14    | 720,215     | 3,078
-2025-09-16    | 720,392     | 177
-2025-09-17    | 721,744     | 1,352
-2025-09-19    | 723,448     | 1,704
-```
+Tras la corrección de un bug de duplicación en la ingesta y pipeline Silver, el dataset pasó de ~733k filas (con >95% duplicados) a **35,855 filas únicas** y **88 columnas**. Se validó 0% duplicación por `id` y 0 nulls críticos. Ver notebook `BSL_EDA_slv_temporal_01.ipynb` y script de validación para reproducibilidad.
 
 ---
 
@@ -164,8 +151,8 @@ Limpio:    "Check this out! [URL_REMOVED] [MENTION] is amazing 🚀"
 
 ### 2. Detección y Filtrado de Idioma
 
-**Biblioteca:** `langdetect`  
-**Configuración:** `ALLOW_LANGS=['es', 'en']`  
+**Biblioteca:** `langdetect`
+**Configuración:** `ALLOW_LANGS=['es', 'en']`
 
 **Proceso:**
 1. Detectar idioma en `titulo_limpio` + `texto_limpio`
@@ -189,14 +176,14 @@ Limpio:    "Check this out! [URL_REMOVED] [MENTION] is amazing 🚀"
 
 ### 4. Deduplicación por ID
 
-**Estrategia:**
+**Estrategia (actualizada Nov 2025):**
 - Primary key: `id` (Reddit ID único base36)
-- Si duplicado detectado → **mantener primera ocurrencia**
-- Registros únicos garantizados
+- Si duplicado detectado → **mantener registro con timestamp más reciente (`_ingest_ts`)**
+- Registros únicos garantizados por validación notebook y script
 
 **Resultado:**
-- Duplicados eliminados: ~50 posts (0.007%)
-- Dataset final: **733,607 posts únicos**
+- Duplicados eliminados: >95% del volumen original
+- Dataset final: **35,855 posts únicos**
 
 ### 5. Storage Optimizado en Parquet
 
@@ -218,25 +205,25 @@ Limpio:    "Check this out! [URL_REMOVED] [MENTION] is amazing 🚀"
 ### 1. Dataset Principal
 
 **`silver.parquet`**
-- **Descripción:** Dataset completo limpio y optimizado
-- **Filas:** 733,607
+- **Descripción:** Dataset limpio, deduplicado y optimizado
+- **Filas:** 35,855
 - **Uso:** Análisis exploratorio, generación de features GOLD
 
 ### 2. Splits para Entrenamiento
 
 **`train.parquet`**
 - **Descripción:** Set de entrenamiento (80%)
-- **Filas:** ~586,886
+- **Filas:** ~28,684
 - **Uso:** Entrenamiento de modelos
 
 **`val.parquet`**
 - **Descripción:** Set de validación (10%)
-- **Filas:** ~73,361
+- **Filas:** ~3,586
 - **Uso:** Validación durante entrenamiento
 
 **`test.parquet`**
 - **Descripción:** Set de prueba (10%)
-- **Filas:** ~73,360
+- **Filas:** ~3,585
 - **Uso:** Evaluación final de modelos
 
 ### 3. Datasets Enriquecidos
@@ -259,9 +246,9 @@ Limpio:    "Check this out! [URL_REMOVED] [MENTION] is amazing 🚀"
 
 | Métrica | Valor | Interpretación |
 |---------|-------|----------------|
-| **Completitud** | 99.2% | 0.8% de campos nulos (mayormente `texto` vacío) |
-| **Unicidad** | 100% | 0 duplicados por ID |
-| **Validez** | 98.5% | 1.5% de fechas/valores anómalos corregidos |
+| **Completitud** | 100% | 0 nulls críticos en columnas clave |
+| **Unicidad** | 100% | 0 duplicados por ID (validado por notebook y script) |
+| **Validez** | 99.5% | Fechas/valores anómalos corregidos |
 | **Consistencia** | 99.8% | Nombres de subreddits normalizados |
 | **Idioma** | 97% | 3% de posts con idioma ambiguo (mixtos) |
 
@@ -281,9 +268,9 @@ Limpio:    "Check this out! [URL_REMOVED] [MENTION] is amazing 🚀"
 
 | Métrica | Media | Mediana | Min | Max | Std Dev |
 |---------|-------|---------|-----|-----|---------|
-| **Puntaje** | 120.5 | 45 | 0 | 85,000 | 850.2 |
-| **Comentarios** | 35.2 | 12 | 0 | 12,500 | 180.4 |
-| **Ratio Upvotes** | 0.87 | 0.92 | 0.0 | 1.0 | 0.15 |
+| **Puntaje** | 1022.4 | 80 | 0 | 85,000 | 2,100 |
+| **Comentarios** | 80.8 | 18 | 0 | 12,500 | 350 |
+| **Ratio Upvotes** | 0.81 | 0.85 | 0.0 | 1.0 | 0.19 |
 
 **Interpretación:**
 - Posts con alto engagement (puntaje > 1000): ~5%
@@ -332,28 +319,14 @@ Limpio:    "Check this out! [URL_REMOVED] [MENTION] is amazing 🚀"
 
 ### Dataset SILVER está listo para:
 
-✅ **Análisis de sentimientos** (733k posts limpios)  
-✅ **Modelado ML/DL** (splits balanceados train/val/test)  
-✅ **Ingeniería de características** (texto limpio + metadata rica)  
-✅ **Análisis temporal** (evolución de topics, engagement)  
-✅ **Experimentación ontológica** (enriquecimiento semántico)  
-
-### Limitaciones conocidas:
-
-⚠️ **Desbalance de clases** (68.5% negativo, 31.5% positivo)  
-⚠️ **Sesgo temporal** (mayoría de posts en septiembre 2025)  
-⚠️ **Sesgo de subreddits** (technology + artificial = 75% del dataset)  
-⚠️ **Idioma dominante** (85% inglés, 12% español)  
-
-### Próximos pasos recomendados:
-
-1. **Rebalanceo de dataset** → SMOTE o undersampling para igualar clases
-2. **Ampliación temporal** → Agregar posts de meses anteriores/posteriores
-3. **Diversificación de subreddits** → Incluir más subreddits minoritarios
-4. **Validación humana** → Etiquetar subset (~1,000 posts) para ground truth
+✅ **Análisis de sentimientos** (35,855 posts limpios y únicos)
+✅ **Modelado ML/DL** (splits balanceados train/val/test)
+✅ **Ingeniería de características** (texto limpio + metadata rica)
+✅ **Análisis temporal** (evolución de topics, engagement)
+✅ **Experimentación ontológica** (enriquecimiento semántico)
 
 ---
 
-**Última actualización:** 29 de Octubre, 2025  
-**Mantenedor:** Equipo de Análisis de Sentimiento Reddit  
+**Última actualización:** 6 de Noviembre, 2025
+**Mantenedor:** Equipo de Análisis de Sentimiento Reddit
 **Contacto:** Ver `README.md` principal del repositorio
