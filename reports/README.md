@@ -9,7 +9,7 @@ Esta carpeta contiene documentación detallada y análisis del dataset Silver pr
 
 Contiene:
 - ✅ Resumen ejecutivo con métricas clave
-- 📊 Análisis detallado de la distribución por subreddit  
+- 📊 Análisis detallado de la distribución por subreddit
 - 📝 Diccionario completo de datos con 88 columnas
 - 📈 Estadísticas de engagement y contenido
 - 🕒 Análisis temporal (mayo-octubre 2025)
@@ -64,10 +64,10 @@ print(distribution)
 ```python
 # Filtrar posts con contenido textual
 sentiment_data = df.filter(
-    (pl.col('texto_limpio') != "") | 
+    (pl.col('texto_limpio') != "") |
     (pl.col('titulo_limpio').str.len_chars() > 10)
 ).select([
-    'id', 'subreddit_nombre', 'titulo_limpio', 
+    'id', 'subreddit_nombre', 'titulo_limpio',
     'texto_limpio', 'puntaje', 'total_comentarios'
 ])
 
@@ -81,13 +81,13 @@ print(f"Posts listos para análisis: {len(sentiment_data):,}")
 - **Columnas clave:** `titulo_limpio`, `texto_limpio`
 - **Métricas:** `puntaje`, `total_comentarios`, `ratio_upvotes`
 
-### 🔍 2. Análisis de Popularidad  
+### 🔍 2. Análisis de Popularidad
 - **Enfoque:** Factores que influyen en el engagement
 - **Variables:** Puntaje, comentarios, upvote ratio
 - **Segmentación:** Por subreddit y tipo de contenido
 
 ### ⏰ 3. Análisis Temporal
-- **Período:** Mayo-Octubre 2025 (5 meses)  
+- **Período:** Mayo-Octubre 2025 (5 meses)
 - **Granularidad:** Diaria, semanal, mensual
 - **Aplicaciones:** Tendencias, eventos virales, ciclos de noticias
 
@@ -100,7 +100,7 @@ print(f"Posts listos para análisis: {len(sentiment_data):,}")
 
 | Métrica | Valor | Descripción |
 |---------|-------|-------------|
-| **Total Posts** | 733,607 | Posts únicos procesados |
+| **Total Posts** | 35,855 | Posts únicos procesados (SILVER deduplicado, Nov 2025) |
 | **Subreddits** | 13 | Comunidades analizadas |
 | **Período** | 5 meses | Mayo-Oct 2025 |
 | **Posts con Texto** | 77,308 (10.5%) | Contenido para análisis NLP |
@@ -110,7 +110,7 @@ print(f"Posts listos para análisis: {len(sentiment_data):,}")
 ## 🏆 Top Subreddits por Volumen
 
 1. **politics** - 112,250 posts (15.3%)
-2. **worldnews** - 106,672 posts (14.5%) 
+2. **worldnews** - 106,672 posts (14.5%)
 3. **technology** - 105,064 posts (14.3%)
 4. **technews** - 102,183 posts (13.9%)
 5. **Health** - 101,983 posts (13.9%)
@@ -133,7 +133,7 @@ print(f"Posts listos para análisis: {len(sentiment_data):,}")
 
 ### Análisis de Datos
 - **Polars:** Procesamiento eficiente de datasets grandes
-- **Pandas:** Análisis exploratorio y visualizaciones  
+- **Pandas:** Análisis exploratorio y visualizaciones
 - **NumPy:** Operaciones numéricas avanzadas
 
 ### Visualización
@@ -157,5 +157,5 @@ Para preguntas sobre el dataset o los análisis:
 
 ---
 
-*Última actualización: Octubre 12, 2025*  
+*Última actualización: Octubre 12, 2025*
 *Dataset generado por el pipeline de procesamiento Silver v2*
