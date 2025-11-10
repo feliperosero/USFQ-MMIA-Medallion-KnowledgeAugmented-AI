@@ -26,6 +26,10 @@ data/reports/*.parquet
 data/reports/*.csv
 data/reports/*.png
 
+# Labels (ground truth) - IMPORTANT: Keep these versioned!
+!data/labels/*.parquet
+!data/labels/README.md
+
 # Models
 models/*.pkl
 models/*.joblib
