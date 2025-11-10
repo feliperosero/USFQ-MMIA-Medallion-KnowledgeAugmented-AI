@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Si utiliza este trabajo, por favor cite el siguiente recurso."
+title: "Análisis de Sentimiento en Reddit con Enriquecimiento Ontológico"
+authors:
+  - family-names: Rosero
+    given-names: Felipe
+version: "0.1.0"
+license: MIT
+doi: ""
+url: "https://github.com/feliperosero/analisis_sentimental_reddit"
+abstract: "Este proyecto desarrolla un pipeline avanzado para el análisis de sentimiento en publicaciones de Reddit, comparando un modelo baseline basado en TF-IDF con un modelo enriquecido mediante ontologías específicas del dominio. La arquitectura sigue el patrón Medallion, priorizando la reproducibilidad y la integración de conocimiento semántico para mejorar la precisión y la interpretabilidad."
+keywords:
+  - sentiment analysis
+  - reddit
+  - ontology
+  - machine learning
+  - tf-idf
+  - reproducibility

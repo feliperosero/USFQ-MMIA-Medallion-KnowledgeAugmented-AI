@@ -1,4 +1,4 @@
-# 📓 Índice de Notebooks
+# Índice de Notebooks
 
 **Convención de nomenclatura:** `{ENFOQUE}_{TIPO}_{LAYER}_{MODELO}_{SEQ}.ipynb`
 
@@ -10,9 +10,9 @@
 
 ---
 
-## 🔵 Baseline (BSL) - Sin Enriquecimiento Ontológico
+## Baseline (BSL) - Sin Enriquecimiento Ontológico
 
-### 📊 EDA - Exploratory Data Analysis
+### EDA - Exploratory Data Analysis
 
 #### `BSL_EDA_slv_temporal_01.ipynb`
 **Análisis Temporal del Dataset Silver**
@@ -23,14 +23,14 @@
   - Distribución temporal de datos
   - Insights de recolección de datos
   - Calidad y consistencia del dataset
-- **Dataset:** Silver layer (733,218 posts, 129 columnas)
+- **Dataset:** Silver layer (35,855 posts, 88 columnas)
 - **Tecnologías:** Pandas, Polars, Matplotlib, Seaborn
-- **Estado:** ✅ Validado
+- **Estado:** Validado
 - **Última ejecución:** Septiembre 2025
 
 ---
 
-### 🤖 ML - Machine Learning (Modelos Clásicos)
+### ML - Machine Learning (Modelos Clásicos)
 
 #### `BSL_ML_gld_tfidf_lr_01.ipynb`
 **Baseline: TF-IDF + Logistic Regression**
@@ -44,22 +44,17 @@
   5. Guardado de modelo y artefactos
 - **Features:** TF-IDF con vocabulario de 20,000 términos
 - **Dataset:** Gold layer derivado de silver
-- **Resultados:**
-  - Train Accuracy: 88.09%
-  - Test Accuracy: 82.98%
-  - F1-macro Test: **0.302** ⚠️ (bajo por desbalance de clases)
-  - Overfitting Score: 0.051 (bajo)
+- **Resultados:** ver `artifacts/BSL/metrics/BSL_metric_gld_performance_v01.json`.
 - **Artefactos generados:**
-  - `artifacts/metrics_baseline.json`
-  - `artifacts/tfidf_vectorizer_baseline.joblib`
-  - Modelos archivados en `Deprecated/Artifacts_Legacy/Modelos_Baseline/`
+  - `artifacts/BSL/metrics/BSL_metric_gld_performance_v01.json`
+  - `artifacts/BSL/vectorizers/BSL_vec_gld_tfidf_v01.joblib`
 - **Tecnologías:** Pandas, scikit-learn, Joblib
 - **Estado:** ✅ Validado
 - **Nota:** Baseline de referencia para comparar con ENR_ML_gld_tfidf_lr_01
 
 ---
 
-### 🧠 DL - Deep Learning
+### DL - Deep Learning
 
 #### `BSL_DL_slv_xlm_roberta_01.ipynb`
 **XLM-RoBERTa sobre Silver (Sin Ontología)**
@@ -76,7 +71,7 @@
   - `artifacts/label_map.json`
   - `artifacts/class_weights.json`
 - **Tecnologías:** PyTorch, Transformers, PyTorch Lightning
-- **Estado:** ✅ Validado
+- **Estado:** Validado
 - **Nota:** Checkpoints en `artifacts/checkpoints/` (directorio actualmente vacío)
 
 ---
@@ -92,17 +87,17 @@
   - Opera sobre gold layer (datos más curados)
   - No usa features ontológicas (por eso es BSL, no ENR)
 - **Tecnologías:** PyTorch, Transformers
-- **Estado:** ✅ Validado
+- **Estado:** Validado
 - **Nota:** Importante distinguir: usa gold layer pero SIN ontología (baseline)
 
 ---
 
-## 🟢 Enriched (ENR) - Con Enriquecimiento Ontológico
+## Enriched (ENR) - Con Enriquecimiento Ontológico
 
-### 🤖 ML - Machine Learning (con Features Semánticas)
+### ML - Machine Learning (con Features Semánticas)
 
 #### `ENR_ML_gld_tfidf_lr_01.ipynb`
-**TF-IDF + Logistic Regression + Ontología RRO** ⭐
+**TF-IDF + Logistic Regression + Ontología RRO**
 
 - **Objetivo:** Demostrar mejora con enriquecimiento ontológico
 - **Pipeline Enriquecido:**
@@ -119,15 +114,8 @@
     - Emociones: Miedo, Esperanza, Entusiasmo, Escepticismo
     - Contexto semántico
 - **Dataset:** Gold layer enriquecido (1,102 posts)
-- **Resultados:**
-  - Validation Accuracy: 78.18%
-  - Test Accuracy: 78.31%
-  - F1-macro Test: **0.481** ✅ (**+59% vs baseline**)
-  - F1-weighted Test: 0.746
-- **Comparación con BSL_ML_gld_tfidf_lr_01:**
-  - ✅ Mejora F1-macro: +59% (0.302 → 0.481)
-  - ⚠️ Trade-off: Accuracy ligeramente menor (82.98% → 78.31%)
-  - ✅ Mejor balance entre clases
+- **Resultados:** ver `artifacts/ENR/metrics/ENR_metric_gld_performance_v01.json`.
+- **Comparación con BSL_ML_gld_tfidf_lr_01:** consultar `artifacts/CMP/metrics/` si está disponible.
 - **Artefactos generados:**
   - `artifacts/metrics_enriched.json`
   - `artifacts/enriched_vs_baseline_comparison.json`
@@ -138,12 +126,12 @@
   - `artifacts/pipeline_enriched.joblib`
 - **Ontología:** RRO (Reddit Research Ontology)
 - **Tecnologías:** Pandas, scikit-learn, RDFLib, OWLReady2, pyshacl
-- **Estado:** ✅ Validado
+- **Estado:** Validado
 - **Hipótesis validada:** ✅ Features ontológicas mejoran clasificación de sentimientos
 
 ---
 
-### 📈 VIZ - Visualización y Análisis
+### VIZ - Visualización y Análisis
 
 #### `ENR_VIZ_gld_ontology_01.ipynb`
 **Visualización de la Ontología RRO**
@@ -172,26 +160,26 @@
   - `outputs/ontology_viz/skos_concepts.csv`
   - Gráficos PNG/HTML
 - **Tecnologías:** RDFLib, NetworkX, Plotly, Matplotlib
-- **Estado:** ✅ Validado
+- **Estado:** Validado
 - **Uso:** Documentación visual para tesis (figuras y tablas)
 
 ---
 
-## 📊 Comparación BSL vs ENR
+## Comparación BSL vs ENR
 
 ### Mismo Modelo, Diferente Enfoque
 
 | Notebook | Enfoque | Modelo | Features | F1-macro | Accuracy |
 |----------|---------|--------|----------|----------|----------|
-| `BSL_ML_gld_tfidf_lr_01.ipynb` | Baseline | LR | TF-IDF (20k) | 0.302 | 82.98% |
-| `ENR_ML_gld_tfidf_lr_01.ipynb` | Enriched | LR | TF-IDF + 37 ontológicas | **0.481** ✅ | 78.31% |
-| **Mejora** | - | - | +37 features | **+59%** | -5.6% |
+| `BSL_ML_gld_tfidf_lr_01.ipynb` | Baseline | LR | TF-IDF | ver artifacts | ver artifacts |
+| `ENR_ML_gld_tfidf_lr_01.ipynb` | Enriched | LR | TF-IDF + 37 ontológicas | ver artifacts | ver artifacts |
+| **Mejora** | - | - | +37 features | consultar comparación en artifacts | consultar |
 
-**Conclusión:** El enriquecimiento ontológico mejora significativamente el balance entre clases (F1-macro) con un trade-off aceptable en accuracy.
+**Nota:** Consulte los archivos en `artifacts/` para cifras actualizadas y comparaciones.
 
 ---
 
-## 🚀 Notebooks Futuros Planeados
+## Notebooks Futuros Planeados
 
 ### Baseline (BSL)
 ```

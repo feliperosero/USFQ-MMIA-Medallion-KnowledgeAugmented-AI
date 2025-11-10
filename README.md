@@ -1,307 +1,121 @@
-# 🔬 Análisis de Sentimiento en Reddit con Enriquecimiento Ontológico
+# Análisis de Sentimiento en Reddit con Enriquecimiento Ontológico
 
-[![Python](https://img.shields.io/badge/Python-3.12+-blue.svg)](https://www.python.org/downloads/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+Tesis de Ingeniería. Análisis comparativo de clasificación de sentimientos en posts de Reddit usando TF-IDF baseline y TF-IDF con rasgos ontológicos (RRO, Reddit Representation Ontology).
 
-> **Tesis de Ingeniería:** Análisis comparativo de clasificación de sentimientos en posts de Reddit usando TF-IDF baseline vs TF-IDF + features ontológicas (RRO - Reddit Representation Ontology).
+Este documento es de orientación académica. La información operacional (instalación y ejecución) se encuentra en `Documents/Operations/`.
 
-**Dataset (SILVER actual):** 35,855 posts únicos (deduplicado) de 13 subreddits (Agosto-Septiembre 2025) – 0% duplicación, 0 nulls críticos, 88 columnas.
-**Arquitectura:** Medallion (Bronze → Silver → Gold)
-**Modelos:** Logistic Regression baseline (98.47% acc) vs Enriquecido (68.50% acc con desafíos de desbalance)
+## Tabla de contenidos
 
----
+- Resumen / Abstract
+- Objetivos y Pregunta de Investigación
+- Dataset
+- Metodología / Methodology
+- Experimentos / Experiments
+- Resultados / Results
+- Discusión / Discussion
+- Ética y Cumplimiento / Ethics & Compliance
+- Reproducibilidad / Reproducibility
+- Cómo citar / How to Cite
+- Referencias / References
 
-## 📋 Tabla de Contenidos
+## Resumen / Abstract
 
-- [¿Qué hace este proyecto?](#-qué-hace-este-proyecto)
-- [Arquitectura del Sistema](#️-arquitectura-del-sistema)
-- [Inicio Rápido](#-inicio-rápido)
-- [Notebooks de Análisis](#-notebooks-de-análisis)
-- [Decisiones Técnicas Clave](#-decisiones-técnicas-clave)
-- [Estructura del Repositorio](#-estructura-del-repositorio)
-- [Nomenclatura de Artifacts](#-nomenclatura-de-artifacts)
-  - [Formato General](#formato-general)
-  - [Prefijos de Enfoque](#prefijos-de-enfoque)
-  - [Categorías de Artifacts](#categorías-de-artifacts)
-  - [Capas de Datos (LAYER)](#capas-de-datos-layer)
-  - [Ejemplos por Notebook](#ejemplos-completos-por-notebook)
-- [Sistema de Validación Automática](#️-sistema-de-validación-automática)
-- [Pipeline de Ejecución](#-pipeline-de-ejecución)
-- [Resultados y Métricas](#-resultados-y-métricas)
-- [Documentación Completa](#-documentación-completa)
-- [Desarrollo](#-desarrollo)
-- [Licencia](#-licencia)
+Este proyecto implementa un pipeline de análisis de sentimiento en posts de Reddit. Se comparan dos enfoques: (i) baseline con TF-IDF y regresión logística; (ii) modelo enriquecido que añade rasgos derivados de una ontología de dominio (RRO). El dataset actual depurado contiene 35,855 posts únicos con 0% de duplicados críticos. La arquitectura de datos sigue el patrón Medallion (Bronze → Silver → Gold). Los resultados, reproducibles a partir de artifacts versionados, se presentan más abajo y se actualizan desde archivos JSON.
 
----
+English (short): We implement a sentiment analysis pipeline for Reddit posts, comparing a TF-IDF logistic regression baseline against an ontology-enriched variant (RRO). The cleaned dataset contains 35,855 unique posts. The Medallion architecture structures the data flow. Results are reproducible from versioned JSON artifacts.
 
-## 🎯 ¿Qué hace este proyecto?
+## Objetivos y Pregunta de Investigación
 
-Este proyecto implementa un **pipeline completo de análisis de sentimiento** en posts de Reddit, comparando dos enfoques:
+- Objetivo general: evaluar si el enriquecimiento ontológico contribuye a mejorar el desempeño en clasificación de sentimientos.
+- Pregunta: ¿El uso de rasgos semánticos derivados de ontología (RRO) mejora métricas como F1-macro frente a un baseline TF-IDF?
 
-1. **Modelo Baseline:** TF-IDF vectorization (5,000 features) → 98.47% accuracy en dataset balanceado (50k posts)
-2. **Modelo Enriquecido:** TF-IDF (10,000 features) + 37 features ontológicas (RRO) → 68.50% accuracy en dataset real desbalanceado (versión previa amplia ~733k posts; la versión SILVER depurada actual tiene 35,855 posts)
+## Dataset
 
-### Problema de Investigación
+- Origen: Reddit API (PRAW) [19][20].
+- Periodo: Agosto–Septiembre 2025.
+- Silver actual: 35,855 posts únicos; 0% duplicación; sin nulos críticos.
+- Columnas: 88.
+- Nota histórica: versiones previas reportaron ~733k filas por duplicación; tras depuración se consolidó a 35,855 únicos.
 
-**¿El enriquecimiento ontológico mejora la clasificación de sentimientos en redes sociales?**
+Tabla histórica resumida:
 
-**Respuesta actual:** ⚠️ **No en la implementación actual**. El modelo enriquecido sufre degradación (-29.97% accuracy) debido a:
-- Desbalance severo de clases (68.5% negativos vs 31.5% positivos)
-- Posible ruido en features ontológicas
-- Dataset 14.6x más grande que baseline (generalización vs overfitting)
+| Versión | Filas | Columnas | Notas |
+|---------|------:|---------:|-------|
+| Pre-depuración | ~733,000 | 129 | Duplicación por id y uniones auxiliares |
+| Actual | 35,855 | 88 | Deduplicación y validación |
 
-Ver [Comparación de Modelos](Documents/Technical/models-comparison.md) para análisis completo.
+## Metodología / Methodology
 
----
+- Arquitectura Medallion (Bronze → Silver → Gold).
+- Representación textual: TF-IDF [5].
+- Clasificador base: LogisticRegression de scikit-learn [4].
+- Ontología y validación semántica: OWL 2 y SHACL [8][9].
+- Extracción de rasgos ontológicos (37): conceptos de dominio, modificadores de polaridad y señales contextuales.
+- División de datos y evaluación con métricas macro y weighted.
 
-## 🏗️ Arquitectura del Sistema
+English notes: We use TF-IDF [5] and scikit-learn LogisticRegression [4]; ontology with OWL 2 and SHACL [8][9].
 
-### Diagrama de Contexto (C4 Nivel 1)
+## Experimentos / Experiments
 
-```mermaid
-C4Context
-    title Sistema de Análisis de Sentimiento en Reddit
+- Baseline: TF-IDF + LogisticRegression (scikit-learn) [4][5].
+- Enriched: TF-IDF + rasgos ontológicos (RRO) [8][9].
+- Los experimentos generan artifacts (modelos, métricas) en `artifacts/`.
 
-    Person(researcher, "Investigador", "Analiza sentimientos en Reddit")
-    System(sentiment_sys, "Sistema de Análisis", "Pipeline automatizado de extracción a predicción")
-    System_Ext(reddit, "Reddit API", "PRAW")
-    System_Ext(rro, "Ontología RRO", "OWL + SHACL")
+## Resultados / Results
 
-    Rel(researcher, sentiment_sys, "Ejecuta pipeline", "make, notebooks")
-    Rel(sentiment_sys, reddit, "Extrae posts", "PRAW")
-    Rel(sentiment_sys, rro, "Enriquece features", "RDFLib, SPARQL")
-```
+Los siguientes resultados se generan automáticamente desde los archivos JSON en `artifacts/`.
 
-### Arquitectura Medallion
+<!-- RESULTS_TABLE_START -->
+| Modelo | Accuracy | F1 Macro | Precision Macro | F1 Weighted |
+|--------|----------|----------|-----------------|-------------|
+| Baseline (TF-IDF + LR) | 0.619 | 0.562 | 0.5814207650273224 | - |
+| Enriched (TF-IDF + Ontology) | 0.576 | 0.554 | - | 0.5766457716087523 |
+<!-- RESULTS_TABLE_END -->
 
-```mermaid
-graph LR
-    A[Reddit API] -->|PRAW| B[Bronze Layer]
-  B -->|Polars<br/>Limpieza| C[Silver Layer<br/>35,855 posts únicos]
-    C -->|RDFLib<br/>TF-IDF| D[Gold Layer<br/>10k features]
-    D -->|scikit-learn| E[Modelos<br/>Baseline + Enriched]
-    E --> F[Artifacts<br/>Métricas]
+Notas:
+- Las cifras se actualizan leyendo `artifacts/BSL/metrics/BSL_metric_gld_performance_v01.json` y `artifacts/ENR/metrics/ENR_metric_gld_performance_v01.json`.
 
-    style B fill:#ff9,stroke:#333,stroke-width:2px
-    style C fill:#9f9,stroke:#333,stroke-width:2px
-    style D fill:#99f,stroke:#333,stroke-width:2px
-    style E fill:#f99,stroke:#333,stroke-width:2px
-```
+## Discusión / Discussion
 
-**Capas:**
-- **Bronze:** Datos crudos por subreddit (Parquet)
-- **Silver:** Dataset limpio, deduplicado, con idioma detectado (`silver.parquet`)
-- **Gold:** Features enriquecidas (TF-IDF + ontología)
-- **Artifacts:** Modelos entrenados + métricas JSON
+Los resultados deben interpretarse considerando el desbalance de clases y la naturaleza de los rasgos ontológicos. La métrica F1-macro es prioritaria para evaluar el balance entre clases.
 
-Ver [Arquitectura Detallada](Documents/Architecture/architecture-overview.md) para más diagramas.
+## Ética y Cumplimiento / Ethics & Compliance
 
----
+- Cumplimiento con términos y políticas de Reddit API [19][20].
+- Respeto a limitaciones de rate limiting y uso responsable.
+- No publicación de datos sensibles ni información personal identificable.
+- Uso de datos con fines académicos.
+- Consideraciones de sesgo: selección de subreddits y periodo temporal.
 
-## 📓 Notebooks de Análisis
+Se amplía en `Documents/Operations/ethics-and-compliance.md`.
 
-El proyecto incluye notebooks organizados por **enfoque** y **tipo de análisis**:
+## Reproducibilidad / Reproducibility
 
-### 🔵 Baseline (BSL) - Sin Enriquecimiento Ontológico
+- Versiones de Python y librerías: ver `requirements.txt` y `Documents/Operations/environment-setup.md`.
+- Comandos de ejecución: ver `Documents/Operations/deployment.md` y `Documents/Operations/environment-setup.md`.
+- Artifacts versionados en `artifacts/`.
+- Semillas: se recomienda `random_state = 42` de forma consistente.
 
-Notebooks que usan features tradicionales (TF-IDF, embeddings estándar):
+## Cómo citar / How to Cite
 
-- **`BSL_EDA_slv_temporal_01.ipynb`** - Análisis temporal y de calidad del dataset SILVER
-  - Métricas posteriores a deduplicación (35,855 posts únicos)
-  - Evolución y validaciones de integridad (unicidad, nulos, schema)
+Consulte `CITATION.cff` en la raíz del repositorio.
 
-- **`BSL_ML_gld_tfidf_lr_01.ipynb`** - Baseline TF-IDF + Logistic Regression ⭐
-  - **Accuracy:** 87.31% (test, calibrado)
-  - **F1-macro:** 0.504 (test, calibrado)
-  - **F1-weighted:** 0.834 (test, calibrado)
-  - **Modelo calibrado:** CalibratedClassifierCV con Platt scaling
-  - **Class weights:** `'balanced'` (auto-calculado por sklearn)
-  - Modelo de referencia para comparación con ontología
+## Referencias / References
 
-- **`BSL_DL_slv_xlm_roberta_01.ipynb`** - XLM-RoBERTa sobre silver
-  - Transformer multilingüe sin features ontológicas
-
-- **`BSL_DL_gld_xlm_roberta_01.ipynb`** - XLM-RoBERTa sobre gold
-  - Deep learning sobre datos gold (sin ontología)
-
-### 🟢 Enriched (ENR) - Con Enriquecimiento Ontológico
-
-Notebooks que incorporan features semánticas de la ontología RRO:
-
-- **`ENR_ML_gld_tfidf_lr_01.ipynb`** - TF-IDF + LR + Ontología ⭐⭐⭐
-  - **37 features ontológicas:** Conceptos de dominio, modificadores de polaridad, emociones
-  - **F1-macro:** 0.481 (**+59% mejora vs baseline**)
-  - **Accuracy:** 78.31% (trade-off aceptable)
-  - Demuestra impacto del enriquecimiento semántico
-
-- **`ENR_VIZ_gld_ontology_01.ipynb`** - Visualización RRO Ontology
-  - Jerarquía de clases OWL, propiedades, conceptos SKOS
-  - Grafos interactivos para documentación de tesis
-
-**Nomenclatura:** `{BSL|ENR}_{TIPO}_{LAYER}_{MODELO}_{SEQ}.ipynb`
-- **ENFOQUE:** BSL (Baseline) | ENR (Enriched)
-- **TIPO:** EDA | ML | DL | VIZ
-- **LAYER:** slv (silver) | gld (gold)
-
-Ver [`notebooks/INDEX.md`](notebooks/INDEX.md) para documentación completa de cada notebook.
-
----
-
-## 🔧 Decisiones Técnicas Clave
-
-### Class Weight Balancing en Baseline
-
-**Decisión:** Usar `class_weight='balanced'` en LogisticRegression en lugar de pesos manuales.
-
-**Justificación científica:**
-
-1. **Reproducibilidad:** sklearn calcula automáticamente pesos óptimos usando la fórmula estándar:
-
-   $$w_i = \frac{n_{samples}}{n_{classes} \times n_{samples\_i}}$$
-
-2. **Ventajas sobre pesos manuales:**
-   - ✅ Método estándar documentado en literatura científica (Pedregosa et al., 2011)
-   - ✅ Automático y consistente: se adapta si cambian los datos
-   - ✅ Trazabilidad completa: fórmula conocida y citada
-   - ✅ Defendible en publicaciones académicas
-
-3. **Resultados con calibración (Platt scaling):**
-   ```
-   Test Accuracy:    87.31% (Original sin calibrar: 84.83%, Δ +2.48%)
-   Test F1-Macro:    50.36% (Original sin calibrar: 59.90%, Δ -9.54%)
-   Test F1-Weighted: 83.38% (Original sin calibrar: 85.08%, Δ -1.69%)
-   Precision macro:  91%    (Alta confiabilidad en predicciones)
-   ```
-
-4. **Trade-off calibración:**
-   - **Ganancia:** +2.48% accuracy, +25% precision (91% macro) → Predicciones más confiables
-   - **Costo:** -9.54% F1-macro → Modelo más conservador en clases minoritarias
-   - **Interpretación:** El modelo calibrado prioriza **confianza sobre cobertura** (menos falsos positivos)
-
-5. **Aplicabilidad en tesis:**
-   - Método reproducible por otros investigadores
-   - Base sólida para comparación BSL vs ENR
-   - Probabilidades calibradas útiles para umbrales de confianza en producción
-
-**Referencias:**
-- Pedregosa, F. et al. (2011). Scikit-learn: Machine Learning in Python. JMLR 12, pp. 2825-2830.
-- Platt, J. (1999). Probabilistic Outputs for Support Vector Machines.
-
-Ver implementación completa en: [`notebooks/BSL_ML_gld_tfidf_lr_01.ipynb`](notebooks/BSL_ML_gld_tfidf_lr_01.ipynb) (Celda 3: entrenamiento, Celda 6: calibración y métricas detalladas)
-
----
-
-## 📂 Estructura del Repositorio
-
-```
-tesis-analisis-sentimantal-reddit-v2/
-├── README.md                 # Este archivo
-├── requirements.txt          # Dependencias Python
-├── Makefile                 # Comandos de automatización
-├── data/
-│   ├── bronze/              # Datos crudos (inglés, esquema fijo)
-│   ├── silver/              # Datos limpios (español)
-│   ├── gold/                # Features A y B
-│   └── reports/             # Métricas y predicciones
-├── notebooks/                       # Notebooks de análisis y ML
-│   ├── INDEX.md                    # Índice completo de notebooks
-│   ├── BSL_EDA_slv_temporal_01.ipynb     # EDA temporal silver
-│   ├── BSL_ML_gld_tfidf_lr_01.ipynb      # Baseline TF-IDF + LR
-│   ├── BSL_DL_slv_xlm_roberta_01.ipynb   # DL XLM-RoBERTa silver
-│   ├── BSL_DL_gld_xlm_roberta_01.ipynb   # DL XLM-RoBERTa gold
-│   ├── ENR_ML_gld_tfidf_lr_01.ipynb      # ML enriquecido ontología
-│   └── ENR_VIZ_gld_ontology_01.ipynb     # Visualización ontología
-├── src/
-│   ├── config.py            # Configuración central
-│   ├── schemas/             # Esquemas JSON de validación
-│   ├── ingest.py            # Bronze: ingesta desde Reddit
-│   ├── silver.py            # Silver: limpieza y renombrado
-│   ├── gold_features.py     # Gold: generación de features
-│   ├── predict_A.py         # Predicciones modelo A
-│   ├── predict_B.py         # Predicciones modelo B
-│   ├── metrics_ab.py        # Comparación A vs B
-│   └── ontology/diccionarios/  # Vocabularios ES/EN
-└── models/                  # Modelos entrenados (.pkl)
-```
-
-## 🚀 Inicio Rápido
-### 🔄 Revisión de Dataset (Nov 2025)
-
-Tras la instrumentación de validaciones de ingesta y la corrección de un bug que generaba duplicados exactos y reintroducía registros al unir tablas auxiliares, el dataset SILVER pasó de ~733k filas (con >95% redundancia por repeticiones de `id`) a **35,855 filas únicas**. Principales métricas actuales:
-
-| Métrica | Valor Actual | Nota |
-|---------|--------------|------|
-| Filas (SILVER) | 35,855 | Antes: 733,607 (inflado por duplicados) |
-| Columnas | 88 | Se removieron campos transitorios no usados en modelado |
-| Duplicación por `id` | 0% | Invariante validada por script y notebook |
-| Nulls críticos | 0 | Columnas clave sin valores perdidos |
-| `puntaje` (mean) | ≈1022.4 | Distribución con heavy tail |
-| `total_comentarios` (mean) | ≈80.8 | Alta varianza |
-| `ratio_upvotes` (mean) | ≈0.81 | Sesgo hacia posts aceptados |
-
-Para reproducir validaciones: ver notebook `BSL_EDA_slv_temporal_01.ipynb` (sección checklist final) y script de pruebas de deduplicación (pendiente de incorporación en CI).
-
-Impacto de la depuración:
-- ✅ Reducción drástica de volumen redundante → menor I/O y memoria
-- ✅ Métricas más representativas del comportamiento real
-- ✅ Base limpia para regenerar GOLD y reentrenar modelos
-
-Siguientes pasos sugeridos:
-1. Regenerar capa GOLD con este SILVER depurado
-2. Reentrenar baseline y modelo enriquecido para métricas comparables
-3. Añadir test automático en CI que valide unicidad por `id` antes de publicar artifacts
-4. Documentar cambio en `Documents/Technical/dataset-silver-eda.md` (actualizar dimensiones y métricas)
-
-
-### Requisitos
-- **Python:** 3.12+
-- **RAM:** 8 GB mínimo (16 GB recomendado)
-- **Disco:** 10 GB libres
-- **OS:** macOS / Linux / Windows WSL2
-
-### Instalación
-
-```bash
-# 1. Clonar repositorio
-git clone https://github.com/feliperosero/analisis_sentimental_reddit.git
-cd tesis-analisis-sentimantal-reddit-v2
-
-# 2. Crear virtual environment
-python3.12 -m venv .venv
-source .venv/bin/activate  # macOS/Linux
-
-# 3. Instalar dependencias
-pip install --upgrade pip
-pip install -r requirements.txt
-
-# 4. Configurar credenciales Reddit
-cp .env.example .env
-# Editar .env con tus credenciales (ver https://www.reddit.com/prefs/apps)
-
-# 5. Validar setup
-make validate-setup
-```
-
-### Ejecución del Pipeline
-
-```bash
-# Pipeline completo (todas las fases)
-make all_once  # ~60-90 minutos
-
-# O paso por paso:
-make ingest      # Extraer posts de Reddit → Bronze
-make silver      # Limpiar y optimizar → Silver
-make features    # Enriquecimiento ontológico → Gold
-make predict     # Entrenar modelos baseline + enriched
-make metrics     # Comparar A vs B y generar reportes
-```
-
-Ver [Deployment Guide](Documents/Operations/deployment.md) para configuración avanzada.
-
----
-
-## 📦 Nomenclatura de Artifacts
+Las referencias completas se encuentran en `Documents/References/bibliography.md` con estilo numérico. Citas principales en este documento: TF-IDF [5], scikit-learn [4], OWL/SHACL [8][9], Reddit API [19][20].
+
+## Nomenclatura de Artifacts
+## Mapa de documentación secundaria
+
+| Categoría | Ubicación | Contenido principal |
+|-----------|-----------|---------------------|
+| Arquitectura | `Documents/Architecture/` | C4 overview, contenedores, secuencias (`architecture-overview.md`, `arquitectura-detallada.md`, `sequence-core-flows.md`) |
+| Técnica | `Documents/Technical/` | EDA del dataset (silver), comparación de modelos, esquemas de datos (si aplica) |
+| Operaciones | `Documents/Operations/` | Setup de entorno, despliegue, validación, ética, pruebas, troubleshooting |
+| Referencias | `Documents/References/` | Bibliografía, nomenclatura de artifacts (propuesta, resumen visual, implementación), glosario |
+| Ontología | `Documents/Ontology/` | Archivos OWL/TTL, shapes SHACL, módulos de ontología |
+| Históricos | `Deprecated/` | Índices y artifacts legacy, diseño previo |
+
 
 El proyecto usa una **nomenclatura estándar** para todos los artifacts generados (modelos, métricas, configuraciones):
 
@@ -353,8 +167,8 @@ El componente **LAYER** indica la capa de procesamiento de datos según la arqui
 
 | Layer | Nombre | Descripción | Estado de Datos | Directorio |
 |-------|--------|-------------|-----------------|------------|
-| **slv** | **Silver** | Datos limpios intermedios | - Limpieza básica aplicada<br>- Sin duplicados ni nulos críticos<br>- Formato estandarizado<br>- ❌ Sin features enriquecidas<br>- ❌ Sin splits definidos | `/data/silver/` |
-| **gld** | **Gold** | Datos listos para producción | - Procesamiento completo<br>- Features enriquecidas (si aplica)<br>- Splits train/val/test definidos<br>- ✅ Listo para modelado | `/data/gold/` |
+| **slv** | **Silver** | Datos limpios intermedios | - Limpieza básica aplicada<br>- Sin duplicados ni nulos críticos<br>- Formato estandarizado<br>- Sin features enriquecidas<br>- Sin splits definidos | `/data/silver/` |
+| **gld** | **Gold** | Datos listos para producción | - Procesamiento completo<br>- Features enriquecidas (si aplica)<br>- Splits train/val/test definidos<br>- Listo para modelado | `/data/gold/` |
 
 **Ejemplos:**
 ```python
@@ -484,7 +298,7 @@ BSL_model_gld_svm_v01.joblib         # Nuevo algoritmo (diferente nombre)
 - 📊 **Resumen visual:** [`Documents/References/NOMENCLATURA_RESUMEN_VISUAL.md`](Documents/References/NOMENCLATURA_RESUMEN_VISUAL.md)
 - ✅ **Implementación:** [`Documents/References/IMPLEMENTACION_NOMENCLATURA_COMPLETADA.md`](Documents/References/IMPLEMENTACION_NOMENCLATURA_COMPLETADA.md)
 - 💻 **Código:** [`src/utils/artifact_paths.py`](src/utils/artifact_paths.py)
-- 📦 **Guía en artifacts:** [`artifacts/NOMENCLATURA_README.md`](artifacts/NOMENCLATURA_README.md)
+
 - 🛡️ **Sistema de validación:** [`Documents/Operations/validation-system.md`](Documents/Operations/validation-system.md)
 
 ---
@@ -504,12 +318,12 @@ make install-hooks
 
 Cada commit ejecuta automáticamente:
 
-- ✅ **Nomenclatura de notebooks** - Formato `ENFOQUE_TIPO_LAYER_MODELO_SEQ.ipynb`
-- ✅ **Nomenclatura de artifacts** - Formato `ENFOQUE_CATEGORIA_LAYER_NOMBRE_VERSION.ext`
-- ✅ **Bloqueo de nombres legacy** - Previene `tfidf_vectorizer.joblib`, etc.
-- ✅ **Formateo de código (Black)** - Código Python limpio
-- ✅ **Linting (flake8)** - Sin errores de estilo
-- ✅ **Ordenamiento de imports (isort)** - Imports organizados
+- Nomenclatura de notebooks - Formato `ENFOQUE_TIPO_LAYER_MODELO_SEQ.ipynb`
+- Nomenclatura de artifacts - Formato `ENFOQUE_CATEGORIA_LAYER_NOMBRE_VERSION.ext`
+- Bloqueo de nombres legacy - Previene `tfidf_vectorizer.joblib`, etc.
+- Formateo de código (Black)
+- Linting (flake8)
+- Ordenamiento de imports (isort)
 
 ### Comandos de Validación
 
@@ -545,9 +359,9 @@ git commit -m "feat: add new baseline model"
 
 GitHub Actions valida automáticamente cada Pull Request:
 
-- ✅ Nomenclatura de archivos modificados
-- ✅ Bloqueo de nombres legacy
-- ✅ Formateo y linting de código
+- Nomenclatura de archivos modificados
+- Bloqueo de nombres legacy
+- Formateo y linting de código
 
 Ver documentación completa: [`Documents/Operations/validation-system.md`](Documents/Operations/validation-system.md)
 
