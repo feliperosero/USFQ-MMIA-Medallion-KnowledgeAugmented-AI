@@ -17,6 +17,8 @@
 - [¿Qué hace este proyecto?](#-qué-hace-este-proyecto)
 - [Arquitectura del Sistema](#️-arquitectura-del-sistema)
 - [Inicio Rápido](#-inicio-rápido)
+- [Notebooks de Análisis](#-notebooks-de-análisis)
+- [Decisiones Técnicas Clave](#-decisiones-técnicas-clave)
 - [Estructura del Repositorio](#-estructura-del-repositorio)
 - [Nomenclatura de Artifacts](#-nomenclatura-de-artifacts)
   - [Formato General](#formato-general)
@@ -110,9 +112,12 @@ Notebooks que usan features tradicionales (TF-IDF, embeddings estándar):
   - Evolución y validaciones de integridad (unicidad, nulos, schema)
 
 - **`BSL_ML_gld_tfidf_lr_01.ipynb`** - Baseline TF-IDF + Logistic Regression ⭐
-  - **Accuracy:** 88.09% (train), 82.98% (test)
-  - **F1-macro:** 0.302 (bajo por desbalance de clases)
-  - Modelo de referencia para comparación
+  - **Accuracy:** 87.31% (test, calibrado)
+  - **F1-macro:** 0.504 (test, calibrado)
+  - **F1-weighted:** 0.834 (test, calibrado)
+  - **Modelo calibrado:** CalibratedClassifierCV con Platt scaling
+  - **Class weights:** `'balanced'` (auto-calculado por sklearn)
+  - Modelo de referencia para comparación con ontología
 
 - **`BSL_DL_slv_xlm_roberta_01.ipynb`** - XLM-RoBERTa sobre silver
   - Transformer multilingüe sin features ontológicas
@@ -140,6 +145,50 @@ Notebooks que incorporan features semánticas de la ontología RRO:
 - **LAYER:** slv (silver) | gld (gold)
 
 Ver [`notebooks/INDEX.md`](notebooks/INDEX.md) para documentación completa de cada notebook.
+
+---
+
+## 🔧 Decisiones Técnicas Clave
+
+### Class Weight Balancing en Baseline
+
+**Decisión:** Usar `class_weight='balanced'` en LogisticRegression en lugar de pesos manuales.
+
+**Justificación científica:**
+
+1. **Reproducibilidad:** sklearn calcula automáticamente pesos óptimos usando la fórmula estándar:
+
+   $$w_i = \frac{n_{samples}}{n_{classes} \times n_{samples\_i}}$$
+
+2. **Ventajas sobre pesos manuales:**
+   - ✅ Método estándar documentado en literatura científica (Pedregosa et al., 2011)
+   - ✅ Automático y consistente: se adapta si cambian los datos
+   - ✅ Trazabilidad completa: fórmula conocida y citada
+   - ✅ Defendible en publicaciones académicas
+
+3. **Resultados con calibración (Platt scaling):**
+   ```
+   Test Accuracy:    87.31% (Original sin calibrar: 84.83%, Δ +2.48%)
+   Test F1-Macro:    50.36% (Original sin calibrar: 59.90%, Δ -9.54%)
+   Test F1-Weighted: 83.38% (Original sin calibrar: 85.08%, Δ -1.69%)
+   Precision macro:  91%    (Alta confiabilidad en predicciones)
+   ```
+
+4. **Trade-off calibración:**
+   - **Ganancia:** +2.48% accuracy, +25% precision (91% macro) → Predicciones más confiables
+   - **Costo:** -9.54% F1-macro → Modelo más conservador en clases minoritarias
+   - **Interpretación:** El modelo calibrado prioriza **confianza sobre cobertura** (menos falsos positivos)
+
+5. **Aplicabilidad en tesis:**
+   - Método reproducible por otros investigadores
+   - Base sólida para comparación BSL vs ENR
+   - Probabilidades calibradas útiles para umbrales de confianza en producción
+
+**Referencias:**
+- Pedregosa, F. et al. (2011). Scikit-learn: Machine Learning in Python. JMLR 12, pp. 2825-2830.
+- Platt, J. (1999). Probabilistic Outputs for Support Vector Machines.
+
+Ver implementación completa en: [`notebooks/BSL_ML_gld_tfidf_lr_01.ipynb`](notebooks/BSL_ML_gld_tfidf_lr_01.ipynb) (Celda 3: entrenamiento, Celda 6: calibración y métricas detalladas)
 
 ---
 
@@ -394,11 +443,13 @@ fe_path = apm_enr.feature_extractor("ontology_extractor")         # ENR_fe_gld_o
 
 **BSL_ML_gld_tfidf_lr_01.ipynb (Baseline):**
 ```
-BSL_model_gld_tfidf_lr_v01.joblib          # Logistic Regression
+BSL_model_gld_tfidf_lr_v01.joblib          # Logistic Regression (calibrado)
 BSL_vec_gld_tfidf_v01.joblib               # TF-IDF vectorizer
-BSL_metric_gld_performance_v01.json        # Métricas (acc: 82.98%, F1: 0.302)
-BSL_config_gld_label_map_v01.json          # {0: 'neg', 1: 'neu', 2: 'pos'}
-BSL_data_gld_lexicon_ir_v01.csv            # Léxico IR (180 términos)
+BSL_metric_gld_tfidf_lr_v01.json           # Métricas completas (acc: 87.31%, F1: 0.504)
+BSL_confusion_matrix_gld_v01.csv           # Matriz de confusión (CSV)
+BSL_confusion_matrix_gld_v01.png           # Matriz de confusión (heatmap)
+BSL_classification_report_gld_v01.csv      # Reporte por clase
+BSL_pr_curves_gld_v01.png                  # Curvas Precision-Recall
 ```
 
 **ENR_ML_gld_tfidf_lr_01.ipynb (Enriched):**
