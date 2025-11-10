@@ -1,35 +1,35 @@
 {
   "validation": {
-    "accuracy": 0.8544891640866873,
-    "f1_macro": 0.6451656446449922,
-    "f1_weighted": 0.8617791953186762,
+    "accuracy": 0.8792569659442725,
+    "f1_macro": 0.6253663735678124,
+    "f1_weighted": 0.8745597948885474,
     "confusion_matrix": [
       [
-        26,
+        22,
         0,
-        11
+        15
       ],
       [
         1,
-        5,
-        5
+        3,
+        7
       ],
       [
-        22,
-        8,
-        245
+        12,
+        4,
+        259
       ]
     ]
   },
   "test": {
-    "accuracy": 0.8730650154798761,
-    "f1_macro": 0.5036033575931708,
-    "f1_weighted": 0.8338480181873245,
+    "accuracy": 0.8823529411764706,
+    "f1_macro": 0.5419415382381035,
+    "f1_weighted": 0.8505327047846856,
     "confusion_matrix": [
       [
-        6,
+        9,
         0,
-        31
+        28
       ],
       [
         0,
@@ -43,15 +43,15 @@
       ]
     ],
     "average_precision": {
-      "negativo": 0.6152711482578339,
-      "neutral": 0.4303242275596624,
-      "positivo": 0.9790542746614662,
-      "micro": 0.952101725469615,
-      "macro": 0.6748832168263208
+      "negativo": 0.6519325036160731,
+      "neutral": 0.4271221262397733,
+      "positivo": 0.9805837620691618,
+      "micro": 0.955045097527266,
+      "macro": 0.6865461306416694
     }
   },
-  "training_time_seconds": 3.6211488246917725,
-  "calibration_time_seconds": 0.05232405662536621,
+  "training_time_seconds": 1.648268699645996,
+  "calibration_time_seconds": 0.0046617984771728516,
   "calibration_method": "sigmoid",
   "calibrated": true
 }
