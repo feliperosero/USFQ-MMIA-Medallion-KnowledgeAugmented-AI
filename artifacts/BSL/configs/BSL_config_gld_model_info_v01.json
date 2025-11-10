@@ -1,0 +1,17 @@
+{
+  "model_type": "LogisticRegression",
+  "vectorizer": "TfidfVectorizer",
+  "max_features": 5000,
+  "ngram_range": [
+    1,
+    2
+  ],
+  "solver": "saga",
+  "C": 1.0,
+  "class_weight": "balanced",
+  "random_state": 42,
+  "train_size": 968,
+  "val_size": 323,
+  "test_size": 323,
+  "vocabulary_size": 5000
+}

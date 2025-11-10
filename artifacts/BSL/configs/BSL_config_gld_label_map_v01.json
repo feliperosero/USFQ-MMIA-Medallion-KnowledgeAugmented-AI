@@ -1,5 +1,5 @@
 {
-  "neg": 0,
-  "neu": 1,
-  "pos": 2
+  "0": "negativo",
+  "1": "neutral",
+  "2": "positivo"
 }
