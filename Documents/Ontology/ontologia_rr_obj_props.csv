@@ -1,0 +1,19 @@
+name,label,domain,range,inverseOf,iri
+rr:aludeAEtica,alude a dimensión ética/gobernanza,rr:Post,skos:Concept,,http://wfrp.ia/ontologia/ia-sentimiento#aludeAEtica
+rr:autorDe,autor de,rr:Author,rr:Post,rr:publicadoPor,http://wfrp.ia/ontologia/ia-sentimiento#autorDe
+rr:citaEvidencia,cita evidencia,rr:Post,skos:Concept,,http://wfrp.ia/ontologia/ia-sentimiento#citaEvidencia
+rr:comparaCon,compara con,rr:Post,rr:ObjetivoSentimiento,,http://wfrp.ia/ontologia/ia-sentimiento#comparaCon
+rr:derivaDe,deriva de (proveniencia),rr:Post,prov:Entity,,http://wfrp.ia/ontologia/ia-sentimiento#derivaDe
+rr:enSubreddit,pertenece al subreddit,rr:Post,rr:Subreddit,,http://wfrp.ia/ontologia/ia-sentimiento#enSubreddit
+rr:etiquetaSentimiento,etiqueta de sentimiento,rr:Post,rrsent:Sentiment,,http://wfrp.ia/ontologia/ia-sentimiento#etiquetaSentimiento
+rr:evocaEmocion,evoca emoción,rr:Post,rrsent:Emocion,,http://wfrp.ia/ontologia/ia-sentimiento#evocaEmocion
+rr:expresaBeneficio,expresa beneficio,rr:Post,rr:Beneficio,,http://wfrp.ia/ontologia/ia-sentimiento#expresaBeneficio
+rr:expresaRiesgo,expresa riesgo,rr:Post,rr:Riesgo,,http://wfrp.ia/ontologia/ia-sentimiento#expresaRiesgo
+rr:perteneceDominio,pertenece al dominio,rr:Post,skos:Concept,,http://wfrp.ia/ontologia/ia-sentimiento#perteneceDominio
+rr:publicadoPor,publicado por,rr:Post,rr:Author,,http://wfrp.ia/ontologia/ia-sentimiento#publicadoPor
+rr:refiereTecnica,refiere artefacto/técnica IA,rr:Post,skos:Concept,,http://wfrp.ia/ontologia/ia-sentimiento#refiereTecnica
+rr:requiereRegulacion,requiere regulación,rr:Post,skos:Concept,,http://wfrp.ia/ontologia/ia-sentimiento#requiereRegulacion
+rr:tieneModalidad,tiene modalidad,rr:Post,rrsent:Modalidad,,http://wfrp.ia/ontologia/ia-sentimiento#tieneModalidad
+rr:tieneObjetivo,tiene objetivo/target del sentimiento,rr:Post,rrsent:ObjetivoSentimiento,,http://wfrp.ia/ontologia/ia-sentimiento#tieneObjetivo
+rr:tieneTerminoSentimiento,tiene término de sentimiento (léxico),rr:Post,skos:Concept,,http://wfrp.ia/ontologia/ia-sentimiento#tieneTerminoSentimiento
+rr:trataSobre,trata sobre,rr:Post,skos:Concept,,http://wfrp.ia/ontologia/ia-sentimiento#trataSobre

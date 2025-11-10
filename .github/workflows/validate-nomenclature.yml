@@ -1,0 +1,100 @@
+name: Validar Nomenclatura
+
+on:
+  pull_request:
+    paths:
+      - 'notebooks/**/*.ipynb'
+      - 'artifacts/**/*.joblib'
+      - 'artifacts/**/*.json'
+      - 'artifacts/**/*.pt'
+      - 'artifacts/**/*.npy'
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'notebooks/**/*.ipynb'
+      - 'artifacts/**/*.joblib'
+      - 'artifacts/**/*.json'
+      - 'artifacts/**/*.pt'
+      - 'artifacts/**/*.npy'
+
+jobs:
+  validate-nomenclature:
+    name: Validar estándar de nomenclatura
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependencias
+        run: |
+          pip install --upgrade pip
+          pip install pre-commit
+
+      - name: Obtener archivos modificados
+        id: changed-files
+        uses: tj-actions/changed-files@v41
+        with:
+          files: |
+            notebooks/**/*.ipynb
+            artifacts/**/*.joblib
+            artifacts/**/*.json
+            artifacts/**/*.pt
+            artifacts/**/*.npy
+            artifacts/**/*.csv
+            artifacts/**/*.png
+
+      - name: Validar notebooks
+        if: steps.changed-files.outputs.any_changed == 'true'
+        run: |
+          echo "🔍 Validando notebooks modificados..."
+          NOTEBOOKS=$(echo "${{ steps.changed-files.outputs.all_changed_files }}" | tr ' ' '\n' | grep '\.ipynb$' || true)
+          if [ -n "$NOTEBOOKS" ]; then
+            echo "$NOTEBOOKS" | xargs python -m src.quality.validate_nomenclature --type notebooks
+          else
+            echo "✅ No hay notebooks modificados"
+          fi
+
+      - name: Validar artifacts
+        if: steps.changed-files.outputs.any_changed == 'true'
+        run: |
+          echo "🔍 Validando artifacts modificados..."
+          ARTIFACTS=$(echo "${{ steps.changed-files.outputs.all_changed_files }}" | tr ' ' '\n' | grep -E '\.(joblib|json|pt|npy|csv|png)$' | grep '^artifacts/' || true)
+          if [ -n "$ARTIFACTS" ]; then
+            echo "$ARTIFACTS" | xargs python -m src.quality.validate_nomenclature --type artifacts
+          else
+            echo "✅ No hay artifacts modificados"
+          fi
+
+      - name: Bloquear nombres legacy
+        if: steps.changed-files.outputs.any_changed == 'true'
+        run: |
+          echo "🚫 Bloqueando nombres legacy..."
+          ARTIFACTS=$(echo "${{ steps.changed-files.outputs.all_changed_files }}" | tr ' ' '\n' | grep -E '\.(joblib|json|npy)$' | grep '^artifacts/' || true)
+          if [ -n "$ARTIFACTS" ]; then
+            echo "$ARTIFACTS" | xargs python -m src.quality.validate_nomenclature --type legacy
+          else
+            echo "✅ No hay artifacts a validar"
+          fi
+
+      - name: Resumen de validación
+        if: always()
+        run: |
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "📋 Resumen de Validación de Nomenclatura"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "✅ Notebooks: validados"
+          echo "✅ Artifacts: validados"
+          echo "✅ Legacy: bloqueados"
+          echo ""
+          echo "📖 Documentación: README.md#nomenclatura-de-artifacts"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"

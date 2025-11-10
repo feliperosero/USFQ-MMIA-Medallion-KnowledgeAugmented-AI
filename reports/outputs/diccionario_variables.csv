@@ -1,0 +1,21 @@
+columna,dtype,pct_nulos,ejemplo
+id,object,0.0,1n0ul2y
+subreddit_nombre,object,0.0,technology
+fecha_creacion_utc,"datetime64[ns, UTC]",0.0,1970-01-01 00:00:01.756234770+00:00
+idioma_detectado,object,0.0,en
+longitud_texto,int64,0.0,58
+titulo,object,0.0,China Temporarily Cuts Itself Off from the Glob...
+texto,object,0.0,
+titulo_limpio,object,0.0,china temporarily cuts itself off from the glob...
+texto_limpio,object,0.0,
+texto_model,object,0.0,china temporarily cuts itself off from the glob...
+puntaje,int64,0.0,0
+total_comentarios,int64,0.0,0
+ratio_upvotes,float64,0.0,0.37
+autor,object,0.0,BurstYourBubbles
+autor_premium,bool,0.0,False
+autor_patreon,bool,0.0,False
+es_adulto,bool,0.0,False
+es_spoiler,bool,0.0,False
+solo_media,bool,0.0,False
+año_mes,period[M],0.0,1970-01

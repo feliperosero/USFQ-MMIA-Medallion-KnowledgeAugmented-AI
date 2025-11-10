@@ -1,0 +1,57 @@
+{
+  "validation": {
+    "accuracy": 0.8792569659442725,
+    "f1_macro": 0.6253663735678124,
+    "f1_weighted": 0.8745597948885474,
+    "confusion_matrix": [
+      [
+        22,
+        0,
+        15
+      ],
+      [
+        1,
+        3,
+        7
+      ],
+      [
+        12,
+        4,
+        259
+      ]
+    ]
+  },
+  "test": {
+    "accuracy": 0.8823529411764706,
+    "f1_macro": 0.5419415382381035,
+    "f1_weighted": 0.8505327047846856,
+    "confusion_matrix": [
+      [
+        9,
+        0,
+        28
+      ],
+      [
+        0,
+        2,
+        9
+      ],
+      [
+        1,
+        0,
+        274
+      ]
+    ],
+    "average_precision": {
+      "negativo": 0.6519325036160731,
+      "neutral": 0.4271221262397733,
+      "positivo": 0.9805837620691618,
+      "micro": 0.955045097527266,
+      "macro": 0.6865461306416694
+    }
+  },
+  "training_time_seconds": 1.648268699645996,
+  "calibration_time_seconds": 0.0046617984771728516,
+  "calibration_method": "sigmoid",
+  "calibrated": true
+}

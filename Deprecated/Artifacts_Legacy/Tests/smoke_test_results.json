@@ -1,0 +1,53 @@
+{
+  "timestamp": "2025-09-07 20:39:41",
+  "muestras_procesadas": 5,
+  "muestras_solicitadas": 5,
+  "modelo_features": 10037,
+  "test_shape": [
+    5,
+    10037
+  ],
+  "resultados": [
+    {
+      "muestra": 1,
+      "prediccion": 0,
+      "sentiment": "Negativo/Neutral",
+      "confianza": 0.5261621822414937,
+      "prob_neg": 0.5261621822414937,
+      "prob_pos": 0.47383781775850636
+    },
+    {
+      "muestra": 2,
+      "prediccion": 0,
+      "sentiment": "Negativo/Neutral",
+      "confianza": 0.503829106972898,
+      "prob_neg": 0.503829106972898,
+      "prob_pos": 0.4961708930271021
+    },
+    {
+      "muestra": 3,
+      "prediccion": 0,
+      "sentiment": "Negativo/Neutral",
+      "confianza": 0.5072265931549889,
+      "prob_neg": 0.5072265931549889,
+      "prob_pos": 0.49277340684501114
+    },
+    {
+      "muestra": 4,
+      "prediccion": 0,
+      "sentiment": "Negativo/Neutral",
+      "confianza": 0.5573645977349564,
+      "prob_neg": 0.5573645977349564,
+      "prob_pos": 0.44263540226504366
+    },
+    {
+      "muestra": 5,
+      "prediccion": 0,
+      "sentiment": "Negativo/Neutral",
+      "confianza": 0.5163801504036563,
+      "prob_neg": 0.5163801504036563,
+      "prob_pos": 0.4836198495963437
+    }
+  ],
+  "modelo_usado": "LogisticRegression"
+}

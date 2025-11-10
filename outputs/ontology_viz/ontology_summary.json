@@ -1,0 +1,44 @@
+{
+  "fecha_analisis": "2025-10-28 21:48:36",
+  "version_rro": "0.5",
+  "archivos_cargados": [
+    "core",
+    "domain",
+    "sentiment",
+    "shapes"
+  ],
+  "estadisticas": {
+    "clases_owl": 45,
+    "object_properties": 18,
+    "data_properties": 10,
+    "annotation_properties": 24,
+    "skos_concepts": 16,
+    "skos_schemes": 2,
+    "named_individuals": 20,
+    "node_shapes": 2,
+    "property_shapes": 0
+  },
+  "metricas_grafo": {
+    "jerarquia_clases": {
+      "nodos": 40,
+      "aristas": 34
+    },
+    "grafo_completo": {
+      "nodos": 72,
+      "aristas": 76
+    }
+  },
+  "propiedades": {
+    "total": 28,
+    "object_properties": 18,
+    "data_properties": 10
+  },
+  "conceptos_skos": {
+    "total": 16,
+    "esquemas": 2,
+    "por_esquema": {
+      "ContextoCienciaTecnologia": 13,
+      "SentimentScheme": 3
+    }
+  }
+}

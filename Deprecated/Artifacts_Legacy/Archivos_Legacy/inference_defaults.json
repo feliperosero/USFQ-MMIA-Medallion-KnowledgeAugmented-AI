@@ -1,0 +1,38 @@
+{
+  "numeric_medians": {
+    "puntaje": 62.0,
+    "votos_positivos": 62.0,
+    "votos_negativos": 0.0,
+    "ratio_upvotes": 0.9,
+    "total_comentarios": 14.0,
+    "total_republicaciones": 0.0,
+    "subreddit_suscriptores": 8884983.0,
+    "autor_freq_global": 11.0,
+    "autor_avg_puntaje": 359.7142857142857,
+    "subreddit_freq_global": 1782.0,
+    "subreddit_avg_puntaje": 821.7810115851936,
+    "subreddit_ratio_adulto": 0.00028256569652444194,
+    "puntaje_norm_por_subreddit": -757.7810115851936,
+    "com_ratio": 14.0
+  },
+  "boolean_defaults": {
+    "es_texto": 0,
+    "es_video": 0,
+    "es_galeria": 0,
+    "es_adulto": 0,
+    "es_spoiler": 0,
+    "es_original": 0,
+    "es_meta": 0,
+    "conflicto_ontologico": 0,
+    "falta_autor": 0,
+    "falta_subreddit": 0,
+    "is_publicacion_texto": 0,
+    "is_publicacion_video": 0,
+    "is_publicacion_galeria": 0
+  },
+  "categorical_defaults": {
+    "subreddit_nombre": "politics",
+    "dominio": "reuters.com",
+    "clase_inferida": "Publicacion"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "tfidf_feature_count": 2520,
+  "ontology_feature_count": 20,
+  "train_activity": {
+    "n_samples": 771,
+    "avg_active_features": 22.60181582360571,
+    "pct_nonempty": 1.0
+  },
+  "val_activity": {
+    "n_samples": 165,
+    "avg_active_features": 15.6,
+    "pct_nonempty": 1.0
+  },
+  "test_activity": {
+    "n_samples": 166,
+    "avg_active_features": 16.602409638554217,
+    "pct_nonempty": 1.0
+  },
+  "ontology_coverage_pct": 0.0
+}

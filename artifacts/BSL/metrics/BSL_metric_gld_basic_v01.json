@@ -1,0 +1,78 @@
+{
+  "validation": {
+    "accuracy": 0.6191950464396285,
+    "balanced_accuracy": 0.5311556626740676,
+    "precision_weighted": 0.6081920023885092,
+    "recall_weighted": 0.6191950464396285,
+    "f1_weighted": 0.5984301931298835,
+    "precision_macro": 0.5994476057369139,
+    "recall_macro": 0.5311556626740676,
+    "f1_macro": 0.5456417233560091,
+    "precision_micro": 0.6191950464396285,
+    "recall_micro": 0.6191950464396285,
+    "f1_micro": 0.6191950464396285,
+    "matthews_corrcoef": 0.3394414492785302,
+    "cohen_kappa": 0.32741370261897096,
+    "log_loss": 0.8651010288768106,
+    "roc_auc_ovr_macro": 0.7283712603709042,
+    "roc_auc_ovr_weighted": 0.7338770303581647
+  },
+  "validation_per_class": {
+    "negativo": {
+      "precision": 0.5925925925925926,
+      "recall": 0.3333333333333333,
+      "f1": 0.4266666666666667,
+      "support": 48
+    },
+    "neutral": {
+      "precision": 0.5595238095238095,
+      "recall": 0.41964285714285715,
+      "f1": 0.47959183673469385,
+      "support": 112
+    },
+    "positivo": {
+      "precision": 0.6462264150943396,
+      "recall": 0.8404907975460123,
+      "f1": 0.7306666666666667,
+      "support": 163
+    }
+  },
+  "test": {
+    "accuracy": 0.6377708978328174,
+    "balanced_accuracy": 0.5645471151423532,
+    "precision_weighted": 0.6312965318998345,
+    "recall_weighted": 0.6377708978328174,
+    "f1_weighted": 0.6248012485188386,
+    "precision_macro": 0.6235764375876579,
+    "recall_macro": 0.5645471151423532,
+    "f1_macro": 0.5811658180767703,
+    "precision_micro": 0.6377708978328174,
+    "recall_micro": 0.6377708978328174,
+    "f1_micro": 0.6377708978328174,
+    "matthews_corrcoef": 0.3790029666768828,
+    "cohen_kappa": 0.37126077263501156,
+    "log_loss": 0.8177929480128162,
+    "roc_auc_ovr_macro": 0.7590381628209797,
+    "roc_auc_ovr_weighted": 0.7565164344265098
+  },
+  "test_per_class": {
+    "negativo": {
+      "precision": 0.6129032258064516,
+      "recall": 0.3877551020408163,
+      "f1": 0.475,
+      "support": 49
+    },
+    "neutral": {
+      "precision": 0.5978260869565217,
+      "recall": 0.49107142857142855,
+      "f1": 0.5392156862745098,
+      "support": 112
+    },
+    "positivo": {
+      "precision": 0.66,
+      "recall": 0.8148148148148148,
+      "f1": 0.7292817679558011,
+      "support": 162
+    }
+  }
+}

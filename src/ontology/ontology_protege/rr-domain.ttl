@@ -1,0 +1,205 @@
+@prefix : <http://wfrp.ia/dominio/ciencia-tecnologia#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix rrdom: <http://wfrp.ia/dominio/ciencia-tecnologia#> .
+@base <http://wfrp.ia/dominio/ciencia-tecnologia#> .
+
+<http://wfrp.ia/dominio/ciencia-tecnologia> rdf:type owl:Ontology ;
+                                             dct:title "Ontología de dominio: contexto y ciencia/tecnología"@es ;
+                                             rdfs:isDefinedBy "Felipe Rosero (Autor)" ;
+                                             owl:versionInfo "0.4" .
+
+#################################################################
+#    Annotation properties
+#################################################################
+
+###  http://purl.org/dc/terms/title
+dct:title rdf:type owl:AnnotationProperty .
+
+
+###  http://www.w3.org/2004/02/skos/core#altLabel
+skos:altLabel rdf:type owl:AnnotationProperty .
+
+
+###  http://www.w3.org/2004/02/skos/core#broader
+skos:broader rdf:type owl:AnnotationProperty .
+
+
+###  http://www.w3.org/2004/02/skos/core#inScheme
+skos:inScheme rdf:type owl:AnnotationProperty .
+
+
+###  http://www.w3.org/2004/02/skos/core#prefLabel
+skos:prefLabel rdf:type owl:AnnotationProperty .
+
+
+###  http://www.w3.org/2004/02/skos/core#topConceptOf
+skos:topConceptOf rdf:type owl:AnnotationProperty .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  http://www.w3.org/2004/02/skos/core#Concept
+skos:Concept rdf:type owl:Class .
+
+
+###  http://www.w3.org/2004/02/skos/core#ConceptScheme
+skos:ConceptScheme rdf:type owl:Class .
+
+
+#################################################################
+#    Individuals
+#################################################################
+
+###  http://wfrp.ia/dominio/ciencia-tecnologia#Ciencia
+rrdom:Ciencia rdf:type owl:NamedIndividual ,
+                       skos:Concept ;
+              skos:altLabel "science"@en ;
+              skos:broader rrdom:TecnologiaIA ;
+              skos:inScheme rrdom:ContextoCienciaTecnologia ;
+              skos:prefLabel "Ciencia"@es ,
+                             "Science"@en .
+
+
+###  http://wfrp.ia/dominio/ciencia-tecnologia#Contexto
+rrdom:Contexto rdf:type owl:NamedIndividual ,
+                        skos:Concept ;
+               skos:inScheme rrdom:ContextoCienciaTecnologia ;
+               skos:prefLabel "Context"@en ,
+                              "Contexto"@es ;
+               skos:topConceptOf rrdom:ContextoCienciaTecnologia .
+
+
+###  http://wfrp.ia/dominio/ciencia-tecnologia#ContextoCienciaTecnologia
+rrdom:ContextoCienciaTecnologia rdf:type owl:NamedIndividual ,
+                                         skos:ConceptScheme ;
+                                skos:prefLabel "Context & Science/Technology"@en ,
+                                               "Contexto y Ciencia/Tecnología"@es .
+
+
+###  http://wfrp.ia/dominio/ciencia-tecnologia#Economia
+rrdom:Economia rdf:type owl:NamedIndividual ,
+                        skos:Concept ;
+               skos:altLabel "economics"@en ;
+               skos:broader rrdom:Contexto ;
+               skos:inScheme rrdom:ContextoCienciaTecnologia ;
+               skos:prefLabel "Economics"@en ,
+                              "Economía"@es .
+
+
+###  http://wfrp.ia/dominio/ciencia-tecnologia#Ecuador
+rrdom:Ecuador rdf:type owl:NamedIndividual ,
+                       skos:Concept ;
+              skos:altLabel "ecuador"@en ;
+              skos:broader rrdom:Contexto ;
+              skos:inScheme rrdom:ContextoCienciaTecnologia ;
+              skos:prefLabel "Ecuador"@en ,
+                             "Ecuador"@es .
+
+
+###  http://wfrp.ia/dominio/ciencia-tecnologia#Futurologia
+rrdom:Futurologia rdf:type owl:NamedIndividual ,
+                           skos:Concept ;
+                  skos:altLabel "futurology"@en ;
+                  skos:broader rrdom:TecnologiaIA ;
+                  skos:inScheme rrdom:ContextoCienciaTecnologia ;
+                  skos:prefLabel "Futurology & Tech"@en ,
+                                 "Futurología y tecnología"@es .
+
+
+###  http://wfrp.ia/dominio/ciencia-tecnologia#InteligenciaArtificial
+rrdom:InteligenciaArtificial rdf:type owl:NamedIndividual ,
+                                      skos:Concept ;
+                             skos:altLabel "artificial"@en ;
+                             skos:broader rrdom:TecnologiaIA ;
+                             skos:inScheme rrdom:ContextoCienciaTecnologia ;
+                             skos:prefLabel "Artificial Intelligence"@en ,
+                                            "Inteligencia Artificial"@es .
+
+
+###  http://wfrp.ia/dominio/ciencia-tecnologia#Negocios
+rrdom:Negocios rdf:type owl:NamedIndividual ,
+                        skos:Concept ;
+               skos:altLabel "business"@en ;
+               skos:broader rrdom:Contexto ;
+               skos:inScheme rrdom:ContextoCienciaTecnologia ;
+               skos:prefLabel "Business"@en ,
+                              "Negocios"@es .
+
+
+###  http://wfrp.ia/dominio/ciencia-tecnologia#NoticiasMundo
+rrdom:NoticiasMundo rdf:type owl:NamedIndividual ,
+                             skos:Concept ;
+                    skos:altLabel "worldnews"@en ;
+                    skos:broader rrdom:Contexto ;
+                    skos:inScheme rrdom:ContextoCienciaTecnologia ;
+                    skos:prefLabel "Noticias mundiales"@es ,
+                                   "World News"@en .
+
+
+###  http://wfrp.ia/dominio/ciencia-tecnologia#NoticiasTecnologia
+rrdom:NoticiasTecnologia rdf:type owl:NamedIndividual ,
+                                  skos:Concept ;
+                         skos:altLabel "technews"@en ;
+                         skos:broader rrdom:TecnologiaIA ;
+                         skos:inScheme rrdom:ContextoCienciaTecnologia ;
+                         skos:prefLabel "Noticias de tecnología"@es ,
+                                        "Tech News"@en .
+
+
+###  http://wfrp.ia/dominio/ciencia-tecnologia#Politica
+rrdom:Politica rdf:type owl:NamedIndividual ,
+                        skos:Concept ;
+               skos:altLabel "politics"@en ;
+               skos:broader rrdom:Contexto ;
+               skos:inScheme rrdom:ContextoCienciaTecnologia ;
+               skos:prefLabel "Politics"@en ,
+                              "Política"@es .
+
+
+###  http://wfrp.ia/dominio/ciencia-tecnologia#Salud
+rrdom:Salud rdf:type owl:NamedIndividual ,
+                     skos:Concept ;
+            skos:altLabel "Health"@en ;
+            skos:broader rrdom:Contexto ;
+            skos:inScheme rrdom:ContextoCienciaTecnologia ;
+            skos:prefLabel "Health"@en ,
+                           "Salud"@es .
+
+
+###  http://wfrp.ia/dominio/ciencia-tecnologia#Tecnologia
+rrdom:Tecnologia rdf:type owl:NamedIndividual ,
+                          skos:Concept ;
+                 skos:altLabel "Tecnologia"@es ,
+                               "technology"@en ;
+                 skos:broader rrdom:TecnologiaIA ;
+                 skos:inScheme rrdom:ContextoCienciaTecnologia ;
+                 skos:prefLabel "Technology"@en ,
+                                "Tecnología general"@es .
+
+
+###  http://wfrp.ia/dominio/ciencia-tecnologia#TecnologiaIA
+rrdom:TecnologiaIA rdf:type owl:NamedIndividual ,
+                            skos:Concept ;
+                   skos:inScheme rrdom:ContextoCienciaTecnologia ;
+                   skos:prefLabel "Technology & AI"@en ,
+                                  "Tecnología e IA"@es ;
+                   skos:topConceptOf rrdom:ContextoCienciaTecnologia .
+
+
+###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi
+
+# === CHANGE LOG (auto-fix Claude 4.5 Copilot) ===
+# [2025-10-28] Correcciones según informe de validación ontológica:
+# 1. Agregado skos:inScheme rrdom:ContextoCienciaTecnologia a rrdom:Contexto
+# 2. Agregado skos:inScheme rrdom:ContextoCienciaTecnologia a rrdom:TecnologiaIA
+
+
+
