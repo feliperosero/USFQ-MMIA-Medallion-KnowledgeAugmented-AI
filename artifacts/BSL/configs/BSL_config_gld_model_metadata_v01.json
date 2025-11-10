@@ -1,0 +1,52 @@
+{
+  "model_type": "LogisticRegression",
+  "algorithm": "tfidf_lr",
+  "phase": "BSL",
+  "data_source": "gold",
+  "version": "v01",
+  "tfidf_params": {
+    "max_features": 12000,
+    "min_df": 3,
+    "max_df": 0.95,
+    "ngram_range": [
+      1,
+      2
+    ],
+    "sublinear_tf": true,
+    "dtype": "<class 'numpy.float32'>",
+    "lowercase": true,
+    "strip_accents": "unicode"
+  },
+  "lr_params": {
+    "class_weight": {
+      "0": 0.6517070280678369,
+      "1": 2.260608753610309,
+      "2": 0.08768421832185441
+    },
+    "max_iter": 1000,
+    "solver": "lbfgs",
+    "random_state": 42,
+    "n_jobs": -1
+  },
+  "vocabulary_size": 4458,
+  "train_samples": 968,
+  "val_samples": 323,
+  "test_samples": 323,
+  "class_distribution": {
+    "train": {
+      "2": 825,
+      "0": 111,
+      "1": 32
+    },
+    "val": {
+      "2": 275,
+      "0": 37,
+      "1": 11
+    },
+    "test": {
+      "2": 275,
+      "0": 37,
+      "1": 11
+    }
+  }
+}
