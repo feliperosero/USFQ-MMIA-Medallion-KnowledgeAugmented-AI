@@ -1,0 +1,30 @@
+{
+  "comparison_type": "ontology_features_expansion",
+  "baseline": {
+    "ontology_features": 2,
+    "total_features": 4460,
+    "metrics": {
+      "test_acc": 0.8638,
+      "test_f1_macro": 0.6033,
+      "test_f1_weighted": 0.859,
+      "training_time": 1.6
+    }
+  },
+  "enriched": {
+    "ontology_features": 37,
+    "total_features": 4495,
+    "metrics": {
+      "test_acc": 0.8607,
+      "test_f1_macro": 0.5901,
+      "test_f1_weighted": 0.8582,
+      "training_time": 1.7
+    }
+  },
+  "delta": {
+    "test_acc": -0.0030999999999999917,
+    "test_f1_macro": -0.01319999999999999,
+    "test_f1_weighted": -0.0008000000000000229,
+    "training_time": 0.09999999999999987
+  },
+  "conclusion": "Rendimiento equivalente con representación ontológica más rica (37 features)"
+}

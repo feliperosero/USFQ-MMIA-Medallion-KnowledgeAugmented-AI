@@ -30,10 +30,16 @@
   },
   "ontology_features": {
     "enabled": true,
-    "features": [
-      "domain_score",
-      "sentiment_polarity_modifier"
-    ],
+    "features_count": 37,
+    "feature_types": {
+      "domain_one_hot": 10,
+      "modifier_one_hot": 3,
+      "emotion_one_hot": 4,
+      "count_features": 3,
+      "numeric_scores": 2,
+      "emotion_weights": 4,
+      "derived_features": 11
+    },
     "ontology_modules": [
       "rr-core",
       "rr-sentiment",
@@ -42,9 +48,9 @@
     ]
   },
   "vocabulary_size": 4458,
-  "total_features": 4460,
+  "total_features": 4495,
   "tfidf_features": 4458,
-  "ontology_features_count": 2,
+  "ontology_features_count": 37,
   "train_samples": 968,
   "val_samples": 323,
   "test_samples": 323,
