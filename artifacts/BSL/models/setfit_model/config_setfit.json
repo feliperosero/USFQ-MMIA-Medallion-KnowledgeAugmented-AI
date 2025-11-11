@@ -1,0 +1,8 @@
+{
+  "labels": [
+    "negativo",
+    "neutral",
+    "positivo"
+  ],
+  "normalize_embeddings": false
+}

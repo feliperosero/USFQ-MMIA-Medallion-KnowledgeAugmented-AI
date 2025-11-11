@@ -86,3 +86,14 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+
+# Examples folder - Exclude from version control
+ejemplos/
+
+# Large checkpoint files - Exclude from version control
+*.pt
+*.pth
+*.bin
+*.safetensors
+checkpoints/
+outputs/checkpoints*/

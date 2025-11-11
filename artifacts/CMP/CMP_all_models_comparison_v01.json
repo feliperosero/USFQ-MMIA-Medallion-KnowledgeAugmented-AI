@@ -1,0 +1,32 @@
+{
+  "BSL_ML": {
+    "metrics": {
+      "test_accuracy": 0.8823529411764706,
+      "test_f1_macro": 0.5419415382381035,
+      "test_f1_weighted": 0.8505327047846856,
+      "model_type": "TF-IDF + LogReg",
+      "features": "TF-IDF (texto)"
+    },
+    "timestamp": "2025-11-10T15:08:29.888199"
+  },
+  "ENR_ML": {
+    "metrics": {
+      "test_accuracy": 0.5758513931888545,
+      "test_f1_macro": 0.5536325317259491,
+      "test_f1_weighted": 0.5766457716087523,
+      "model_type": "TF-IDF + Ontology + LogReg",
+      "features": "TF-IDF + 37 ontol\u00f3gicas"
+    },
+    "timestamp": "2025-11-10T15:08:29.888205"
+  },
+  "BSL_DL": {
+    "metrics": {
+      "test_accuracy": 0.43034055727554177,
+      "test_f1_macro": 0.3357643357643358,
+      "test_f1_weighted": 0.40416887475711005,
+      "model_type": "XLM-RoBERTa (fine-tuned progresivo)",
+      "features": "Embeddings 768-dim"
+    },
+    "timestamp": "2025-11-10T15:08:29.888206"
+  }
+}
