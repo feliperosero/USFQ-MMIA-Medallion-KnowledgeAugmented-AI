@@ -56,39 +56,41 @@
 
 ### DL - Deep Learning
 
-#### `BSL_DL_slv_xlm_roberta_01.ipynb`
-**XLM-RoBERTa sobre Silver (Sin Ontología)**
+#### `BSL_DL_gld_xlmroberta_01.ipynb`
+**XLM-RoBERTa Baseline (Sin Ontología)**
 
-- **Objetivo:** Análisis de sentimientos con transformer multilingüe
-- **Modelo:** XLM-RoBERTa-base
-- **Features:** Embeddings del transformer (sin features ontológicas)
-- **Dataset:** Silver layer (texto crudo)
-- **Configuración:**
-  - Detección de idioma (ES/EN)
-  - Preparación de labels (neg=0, neu=1, pos=2)
-  - Class weights para balanceo
-- **Artefactos:**
-  - `artifacts/label_map.json`
-  - `artifacts/class_weights.json`
-- **Tecnologías:** PyTorch, Transformers, PyTorch Lightning
-- **Estado:** Validado
-- **Nota:** Checkpoints en `artifacts/checkpoints/` (directorio actualmente vacío)
-
----
-
-#### `BSL_DL_gld_xlm_roberta_01.ipynb`
-**XLM-RoBERTa sobre Gold (Sin Ontología)**
-
-- **Objetivo:** Análisis de sentimientos con transformer sobre datos gold
-- **Modelo:** XLM-RoBERTa-base
-- **Features:** Embeddings del transformer (sin enriquecimiento ontológico)
-- **Dataset:** Gold layer (1,102 posts con features procesadas)
-- **Diferencia con BSL_DL_slv_xlm_roberta_01:**
-  - Opera sobre gold layer (datos más curados)
-  - No usa features ontológicas (por eso es BSL, no ENR)
-- **Tecnologías:** PyTorch, Transformers
-- **Estado:** Validado
-- **Nota:** Importante distinguir: usa gold layer pero SIN ontología (baseline)
+- **Objetivo:** Establecer baseline de transformers multilingües para análisis de sentimientos
+- **Modelo:** `xlm-roberta-base` (270M parámetros)
+- **Features:** Embeddings del transformer (768 dims CLS token, sin enriquecimiento ontológico)
+- **Dataset:** Gold labels v02 (1,102 posts etiquetados manualmente)
+- **Split:** Compartido con notebooks ML (GEN_split_gld_reddit_indices_v01.joblib)
+- **Arquitectura:**
+  - Tokenización: XLMRobertaTokenizer (max_length=512)
+  - Modelo: XLMRobertaClassifier wrapper (src/models/xlmroberta_base.py)
+  - Entrenamiento: Hugging Face Trainer con barras de progreso
+  - Class weights: Balanced para imbalance de clases
+- **Configuración de entrenamiento:**
+  - Epochs: 5
+  - Batch size: 16
+  - Learning rate: 2e-5
+  - Warmup ratio: 0.1
+  - Mixed precision: fp16 (GPU H200)
+  - Early stopping: patience=3
+  - Reproducibilidad: Seed 42, deterministic mode
+- **Módulos utilizados:**
+  - `src/models/xlmroberta_base.py`: Wrapper del modelo
+  - `src/training/dl_trainer.py`: Trainer con progress callbacks
+  - `src/evaluation/dl_metrics.py`: Métricas comprehensivas
+- **Artefactos generados:**
+  - `BSL_DL_gld_xlmroberta_01_model/`: Checkpoint del modelo entrenado
+  - `BSL_DL_gld_xlmroberta_01_metrics.json`: Métricas de test (accuracy, F1-macro, F1-weighted, per-class F1)
+  - `BSL_DL_gld_xlmroberta_01_metadata.json`: Metadata del experimento
+  - `BSL_DL_gld_xlmroberta_01_confusion_matrix.png`: Matriz de confusión normalizada
+  - `BSL_DL_gld_xlmroberta_01_training_history.png`: Histórico de loss y F1
+- **Tecnologías:** PyTorch, Transformers, Hugging Face Datasets, Accelerate
+- **Hardware:** GPU H200 (CUDA, 80GB VRAM)
+- **Estado:** ✅ Validado
+- **Nota:** Baseline de referencia para comparar con ENR_DL_gld_xlmroberta_ontology_01
 
 ---
 
@@ -125,9 +127,69 @@
   - `artifacts/ontology_enricher.joblib`
   - `artifacts/pipeline_enriched.joblib`
 - **Ontología:** RRO (Reddit Research Ontology)
+- **Módulo de enriquecimiento:** `src/ontology/enricher.py` (OntologyEnricher reusable)
 - **Tecnologías:** Pandas, scikit-learn, RDFLib, OWLReady2, pyshacl
-- **Estado:** Validado
+- **Estado:** ✅ Validado
+- **Actualización:** Refactorizado para usar OntologyEnricher desde src/ (modular)
 - **Hipótesis validada:** ✅ Features ontológicas mejoran clasificación de sentimientos
+
+---
+
+### DL - Deep Learning (con Fusión Semántica)
+
+#### `ENR_DL_gld_xlmroberta_ontology_01.ipynb`
+**XLM-RoBERTa + Fusión Ontológica (37 Features)**
+
+- **Objetivo:** Combinar poder de transformers con knowledge semántico ontológico
+- **Modelo:** XLM-RoBERTa-Enriched (transformer + ontología en fusión híbrida)
+- **Features:** 
+  - **Transformer:** Embeddings XLM-RoBERTa CLS token (768 dims)
+  - **Ontológicas:** 37 features semánticas de RRO
+- **Arquitectura de Fusión:**
+  ```
+  Input Text → XLM-RoBERTa Encoder → CLS Token (768 dims)
+                                           ↓
+                              Concat with Ontology Features (37 dims)
+                                           ↓
+                                     Fused (805 dims)
+                                           ↓
+                      Fusion Layer: Linear(805→512) + ReLU + Dropout + LayerNorm
+                                           ↓
+                         Classifier: Linear(512→256) + ReLU + Linear(256→3)
+                                           ↓
+                                Softmax → [neg, neu, pos]
+  ```
+- **Dataset:** Gold labels v02 enriquecido (1,102 posts + 37 features ontológicas c/u)
+- **Split:** Compartido con BSL (GEN_split_gld_reddit_indices_v01.joblib)
+- **Enriquecimiento:**
+  - Ontología: 4 TTL files (rr-core, rr-domain, rr-sentiment, rr-shapes)
+  - Procesamiento: OntologyEnricher (src/ontology/enricher.py)
+  - Features: 37 dimensiones numéricas (dominios, modificadores, emociones, counters, scores, derivadas)
+- **Configuración de entrenamiento:**
+  - Epochs: 5
+  - Batch size: 16
+  - Learning rate: 2e-5
+  - Warmup ratio: 0.1
+  - Mixed precision: fp16 (GPU H200)
+  - Early stopping: patience=3
+  - Class weights: Balanced
+  - Reproducibilidad: Seed 42, deterministic mode
+- **Módulos utilizados:**
+  - `src/ontology/enricher.py`: Extracción de features ontológicas
+  - `src/models/xlmroberta_enriched.py`: Arquitectura de fusión
+  - `src/training/dl_trainer.py`: Trainer con progress callbacks
+  - `src/evaluation/dl_metrics.py`: Métricas comprehensivas
+- **Artefactos generados:**
+  - `ENR_DL_gld_xlmroberta_ontology_01_model/`: Checkpoint del modelo fusionado
+  - `ENR_DL_gld_xlmroberta_ontology_01_metrics.json`: Métricas de test
+  - `ENR_DL_gld_xlmroberta_ontology_01_metadata.json`: Metadata completa
+  - `ENR_DL_gld_xlmroberta_ontology_01_confusion_matrix.png`: Matriz de confusión
+  - `ENR_DL_gld_xlmroberta_ontology_01_training_history.png`: Histórico de entrenamiento
+- **Tecnologías:** PyTorch, Transformers, RDFLib, Hugging Face Datasets
+- **Hardware:** GPU H200 (CUDA, 80GB VRAM)
+- **Estado:** ✅ Validado
+- **Comparación:** Evaluar mejora sobre BSL_DL_gld_xlmroberta_01 baseline
+- **Hipótesis:** Fusión semántica mejora capacidad discriminativa del transformer
 
 ---
 
@@ -167,15 +229,26 @@
 
 ## Comparación BSL vs ENR
 
-### Mismo Modelo, Diferente Enfoque
+### Machine Learning: Mismo Algoritmo, Diferentes Features
 
 | Notebook | Enfoque | Modelo | Features | F1-macro | Accuracy |
 |----------|---------|--------|----------|----------|----------|
-| `BSL_ML_gld_tfidf_lr_01.ipynb` | Baseline | LR | TF-IDF | ver artifacts | ver artifacts |
+| `BSL_ML_gld_tfidf_lr_01.ipynb` | Baseline | LR | TF-IDF (20K vocab) | ver artifacts | ver artifacts |
 | `ENR_ML_gld_tfidf_lr_01.ipynb` | Enriched | LR | TF-IDF + 37 ontológicas | ver artifacts | ver artifacts |
-| **Mejora** | - | - | +37 features | consultar comparación en artifacts | consultar |
+| **Mejora** | - | - | +37 features | consultar comparación | consultar |
 
-**Nota:** Consulte los archivos en `artifacts/` para cifras actualizadas y comparaciones.
+### Deep Learning: Transformers vs Transformers + Ontología
+
+| Notebook | Enfoque | Arquitectura | Parámetros | Features | F1-macro |
+|----------|---------|--------------|------------|----------|----------|
+| `BSL_DL_gld_xlmroberta_01.ipynb` | Baseline | XLM-RoBERTa | 270M | CLS token (768) | ver artifacts |
+| `ENR_DL_gld_xlmroberta_ontology_01.ipynb` | Enriched | XLM-RoBERTa + Fusión | 270M + fusion layer | CLS (768) + Ontology (37) | ver artifacts |
+| **Mejora** | - | +Fusion Layer | +512 fusion params | +37 semantic features | consultar |
+
+**Notas:** 
+- Todos los modelos usan el mismo split compartido (GEN_split_gld_reddit_indices_v01.joblib)
+- Seed 42 fijo para reproducibilidad
+- Consulte `artifacts/` para cifras actualizadas y comparaciones estadísticas
 
 ---
 
@@ -185,16 +258,23 @@
 ```
 BSL_ML_gld_svm_01.ipynb              # SVM baseline
 BSL_ML_gld_random_forest_01.ipynb    # Random Forest
-BSL_DL_slv_bert_base_01.ipynb        # BERT base
-BSL_EDA_slv_sentiment_dist_01.ipynb  # Distribución sentimientos
+BSL_DL_gld_bert_base_01.ipynb        # BERT base
+BSL_EDA_gld_label_analysis_01.ipynb  # Análisis de distribución de labels
 ```
 
 ### Enriched (ENR)
 ```
-ENR_ML_gld_svm_01.ipynb              # SVM + features ontológicas
-ENR_DL_gld_bert_ontology_01.ipynb    # BERT + ontología
-ENR_FE_gld_semantic_features_01.ipynb # Feature engineering semántico
-ENR_VIZ_gld_coverage_analysis_01.ipynb # Análisis cobertura ontológica
+ENR_ML_gld_svm_ontology_01.ipynb             # SVM + features ontológicas
+ENR_DL_gld_bert_ontology_01.ipynb            # BERT + ontología fusionada
+ENR_FE_gld_semantic_features_01.ipynb        # Feature engineering semántico avanzado
+ENR_VIZ_gld_coverage_analysis_01.ipynb       # Análisis cobertura ontológica
+ENR_CMP_gld_bsl_vs_enr_analysis_01.ipynb     # Comparación estadística BSL vs ENR
+```
+
+### General (GEN)
+```
+GEN_UTIL_gld_split_generator_02.ipynb        # Generador de splits v02 con validación
+GEN_PREP_silver_to_gold_pipeline_01.ipynb    # Pipeline automatizado silver → gold
 ```
 
 ---
@@ -203,15 +283,35 @@ ENR_VIZ_gld_coverage_analysis_01.ipynb # Análisis cobertura ontológica
 
 ```
 notebooks/
-├── INDEX.md                          # Este archivo
-├── EJECUCION_COMPLETADA.md          # Log de ejecuciones
-├── ONTOLOGY_VIZ_README.md           # Guía de visualización ontológica
-├── BSL_EDA_slv_temporal_01.ipynb    # ┐
-├── BSL_ML_gld_tfidf_lr_01.ipynb     # │ Baseline
-├── BSL_DL_slv_xlm_roberta_01.ipynb  # │ (sin ontología)
-├── BSL_DL_gld_xlm_roberta_01.ipynb  # ┘
-├── ENR_ML_gld_tfidf_lr_01.ipynb     # ┐ Enriched
-└── ENR_VIZ_gld_ontology_01.ipynb    # ┘ (con ontología)
+├── INDEX.md                                      # Este archivo (índice completo)
+├── EJECUCION_COMPLETADA.md                      # Log de ejecuciones
+├── ONTOLOGY_VIZ_README.md                       # Guía de visualización ontológica
+│
+├── BSL_EDA_slv_temporal_01.ipynb                # ┐
+├── BSL_ML_gld_tfidf_lr_01.ipynb                 # │ Baseline
+├── BSL_DL_gld_xlmroberta_01.ipynb               # ┘ (sin ontología)
+│
+├── ENR_ML_gld_tfidf_lr_01.ipynb                 # ┐
+├── ENR_DL_gld_xlmroberta_ontology_01.ipynb      # │ Enriched
+└── ENR_VIZ_gld_ontology_01.ipynb                # ┘ (con ontología)
+```
+
+**Módulos de soporte (reutilizables):**
+```
+src/
+├── ontology/
+│   ├── __init__.py
+│   └── enricher.py                              # OntologyEnricher (37 features)
+├── models/
+│   ├── __init__.py
+│   ├── xlmroberta_base.py                       # XLMRobertaClassifier wrapper
+│   └── xlmroberta_enriched.py                   # XLMRobertaEnrichedClassifier (fusion)
+├── training/
+│   ├── __init__.py
+│   └── dl_trainer.py                            # DLTrainer con progress callbacks
+└── evaluation/
+    ├── __init__.py
+    └── dl_metrics.py                            # Métricas comprehensivas + plots
 ```
 
 ---
@@ -278,6 +378,9 @@ notebooks/
 
 ---
 
-**Última actualización:** 3 de Noviembre, 2025
-**Mantenido por:** Felipe Rosero - Tesis USFQ
-**Nomenclatura:** `{BSL|ENR}_{TIPO}_{LAYER}_{MODELO}_{SEQ}.ipynb`
+**Última actualización:** 10 de Noviembre, 2025  
+**Mantenido por:** Felipe Rosero - Tesis USFQ  
+**Nomenclatura:** `{BSL|ENR|GEN}_{TIPO}_{LAYER}_{MODELO}_{SEQ}.ipynb`  
+**Arquitectura modular:** Notebooks usan módulos reutilizables en `src/` (ontology, models, training, evaluation)
+
+````

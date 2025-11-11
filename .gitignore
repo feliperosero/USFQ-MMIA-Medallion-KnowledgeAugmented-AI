@@ -34,6 +34,28 @@ data/reports/*.png
 models/*.pkl
 models/*.joblib
 
+# Large model files (>100MB) - Use Git LFS or exclude from repo
+*.safetensors
+*.bin
+*.h5
+*.pb
+*.onnx
+*.pkl.zst
+*.joblib.zst
+
+# ML/DL model artifacts (large files)
+artifacts/*/models/*/*.safetensors
+artifacts/*/models/*/*.bin
+artifacts/*/models/*/*.h5
+artifacts/*/models/*/*.pb
+artifacts/*/models/*/*.onnx
+
+# Keep model config files (small)
+!artifacts/*/models/*/config.json
+!artifacts/*/models/*/config_*.json
+!artifacts/*/models/*/*.txt
+!artifacts/*/models/*/*.md
+
 # IDE
 .vscode/
 .idea/
