@@ -1,0 +1,39 @@
+{
+  "validation": {
+    "loss": 1.0939799547195435,
+    "accuracy": 0.38390092879256965,
+    "f1_macro": 0.33621835588695576,
+    "f1_weighted": 0.3728511956825638,
+    "f1_class_0": 0.3137254901960784,
+    "f1_class_1": 0.15492957746478872,
+    "f1_class_2": 0.54,
+    "runtime": 0.9353,
+    "samples_per_second": 345.351,
+    "steps_per_second": 2.138
+  },
+  "test": {
+    "loss": 1.088363766670227,
+    "accuracy": 0.3653250773993808,
+    "f1_macro": 0.32550211159092635,
+    "f1_weighted": 0.3608679347847452,
+    "f1_class_0": 0.3056768558951965,
+    "f1_class_1": 0.14184397163120568,
+    "f1_class_2": 0.5289855072463768,
+    "runtime": 0.8665,
+    "samples_per_second": 372.749,
+    "steps_per_second": 2.308
+  },
+  "training": {
+    "loss": 1.1007043719291687,
+    "runtime": 25.1367
+  },
+  "metadata": {
+    "model": "bert-base-multilingual-cased",
+    "model_type": "BERT Multilingual",
+    "params": "177M",
+    "languages": "104",
+    "num_labels": 3,
+    "seed": 42,
+    "created_at": "2025-11-10T16:43:50.676535"
+  }
+}
