@@ -16,8 +16,18 @@ pyarrow>=10.0.0
 rdflib>=7.0.0
 owlready2>=0.46
 pyshacl>=0.25.0
+
+# Deep Learning y Transformers
 transformers>=4.21.0
 torch>=2.0.0
+datasets>=2.14.0
+evaluate>=0.4.0
+accelerate>=0.20.0
+sentencepiece>=0.1.99
+protobuf>=3.20.0
+setfit>=1.0.0  # Few-shot learning (Tunstall et al. 2022)
+sentence-transformers>=2.2.0  # Requerido por SetFit
+optuna>=3.0.0  # Hyperparameter optimization para SetFit
 
 # Herramientas de validación y calidad de código
 pre-commit>=3.6.0
