@@ -1,0 +1,88 @@
+{
+  "total_features": 37,
+  "feature_groups": {
+    "domain_onehot": [],
+    "modifiers": [
+      "ont_mod_intensificador",
+      "ont_mod_negacion",
+      "ont_mod_atenuador"
+    ],
+    "emotions": [
+      "ont_emo_miedo",
+      "ont_emo_esperanza",
+      "ont_emo_entusiasmo",
+      "ont_emo_escepticismo"
+    ],
+    "counts": [
+      "ont_count_domain_concepts",
+      "ont_count_modifiers",
+      "ont_count_emotions"
+    ],
+    "scores": [
+      "ont_domain_score",
+      "ont_composite_score"
+    ],
+    "weights": [
+      "ont_weight_miedo",
+      "ont_weight_esperanza",
+      "ont_weight_entusiasmo",
+      "ont_weight_escepticismo"
+    ],
+    "densities": [
+      "ont_domain_density",
+      "ont_modifier_density",
+      "ont_emotion_density"
+    ],
+    "interactions": [
+      "ont_domain_x_polarity",
+      "ont_emotion_x_polarity"
+    ],
+    "others": [
+      "ont_sentiment_polarity_modifier",
+      "ont_semantic_richness",
+      "ont_polarity_abs",
+      "ont_emotion_valence",
+      "ont_emotion_concept_ratio",
+      "ont_has_ontology_elements"
+    ]
+  },
+  "all_columns": [
+    "ont_domain_1_InteligenciaArtificial",
+    "ont_domain_2_AprendizajeAutomatico",
+    "ont_domain_3_Tecnologia",
+    "ont_domain_4_Futuro",
+    "ont_domain_5_Datos",
+    "ont_domain_6_Algoritmo",
+    "ont_domain_7_Robot",
+    "ont_domain_8_Automatizacion",
+    "ont_domain_9_Etica",
+    "ont_domain_10_Innovacion",
+    "ont_mod_intensificador",
+    "ont_mod_negacion",
+    "ont_mod_atenuador",
+    "ont_emo_miedo",
+    "ont_emo_esperanza",
+    "ont_emo_entusiasmo",
+    "ont_emo_escepticismo",
+    "ont_count_domain_concepts",
+    "ont_count_modifiers",
+    "ont_count_emotions",
+    "ont_domain_score",
+    "ont_sentiment_polarity_modifier",
+    "ont_weight_miedo",
+    "ont_weight_esperanza",
+    "ont_weight_entusiasmo",
+    "ont_weight_escepticismo",
+    "ont_domain_density",
+    "ont_modifier_density",
+    "ont_emotion_density",
+    "ont_domain_x_polarity",
+    "ont_emotion_x_polarity",
+    "ont_semantic_richness",
+    "ont_polarity_abs",
+    "ont_emotion_valence",
+    "ont_emotion_concept_ratio",
+    "ont_has_ontology_elements",
+    "ont_composite_score"
+  ]
+}

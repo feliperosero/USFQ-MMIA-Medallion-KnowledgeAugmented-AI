@@ -1,0 +1,602 @@
+{
+  "InteligenciaArtificial": [
+    {
+      "term": "daily ai",
+      "canal": "B",
+      "evidencia": {
+        "df": 11,
+        "pmi": 1.9421793299518593,
+        "pct_posts": 0.6815365551425031
+      },
+      "accion": "add"
+    },
+    {
+      "term": "ai news",
+      "canal": "B",
+      "evidencia": {
+        "df": 9,
+        "pmi": 1.942179326471904,
+        "pct_posts": 0.5576208178438662
+      },
+      "accion": "add"
+    },
+    {
+      "term": "ai i",
+      "canal": "B",
+      "evidencia": {
+        "df": 8,
+        "pmi": 1.9421793240794347,
+        "pct_posts": 0.49566294919454773
+      },
+      "accion": "add"
+    },
+    {
+      "term": "ai news 9",
+      "canal": "B",
+      "evidencia": {
+        "df": 8,
+        "pmi": 1.9421793240794347,
+        "pct_posts": 0.49566294919454773
+      },
+      "accion": "add"
+    },
+    {
+      "term": "la inteligencia",
+      "canal": "B",
+      "evidencia": {
+        "df": 8,
+        "pmi": 1.9421793240794347,
+        "pct_posts": 0.49566294919454773
+      },
+      "accion": "add"
+    },
+    {
+      "term": "la inteligencia artificial",
+      "canal": "B",
+      "evidencia": {
+        "df": 8,
+        "pmi": 1.9421793240794347,
+        "pct_posts": 0.49566294919454773
+      },
+      "accion": "add"
+    },
+    {
+      "term": "one-minute daily ai",
+      "canal": "B",
+      "evidencia": {
+        "df": 8,
+        "pmi": 1.9421793240794347,
+        "pct_posts": 0.49566294919454773
+      },
+      "accion": "add"
+    },
+    {
+      "term": "daily ai news",
+      "canal": "B",
+      "evidencia": {
+        "df": 8,
+        "pmi": 1.9421793240794347,
+        "pct_posts": 0.49566294919454773
+      },
+      "accion": "add"
+    },
+    {
+      "term": "de ia",
+      "canal": "B",
+      "evidencia": {
+        "df": 13,
+        "pmi": 1.8267021153295409,
+        "pct_posts": 0.8054522924411399
+      },
+      "accion": "add"
+    },
+    {
+      "term": "ai that",
+      "canal": "B",
+      "evidencia": {
+        "df": 11,
+        "pmi": 1.8046758067527713,
+        "pct_posts": 0.6815365551425031
+      },
+      "accion": "add"
+    },
+    {
+      "term": "training data",
+      "canal": "B",
+      "evidencia": {
+        "df": 9,
+        "pmi": 1.7722543258711638,
+        "pct_posts": 0.5576208178438662
+      },
+      "accion": "add"
+    },
+    {
+      "term": "if ai",
+      "canal": "B",
+      "evidencia": {
+        "df": 9,
+        "pmi": 1.7722543258711638,
+        "pct_posts": 0.5576208178438662
+      },
+      "accion": "add"
+    },
+    {
+      "term": "gpt",
+      "canal": "D",
+      "evidencia": {
+        "df": 9,
+        "pmi": 1.7722543258711638,
+        "pct_posts": 0.5576208178438662
+      },
+      "accion": "add"
+    },
+    {
+      "term": "inteligencia",
+      "canal": "C",
+      "evidencia": {
+        "df": 14,
+        "pmi": 1.7197869126924297,
+        "pct_posts": 0.8674101610904585
+      },
+      "accion": "add"
+    },
+    {
+      "term": "inteligencia artificial",
+      "canal": "B",
+      "evidencia": {
+        "df": 14,
+        "pmi": 1.7197869126924297,
+        "pct_posts": 0.8674101610904585
+      },
+      "accion": "add"
+    },
+    {
+      "term": "la ia",
+      "canal": "B",
+      "evidencia": {
+        "df": 18,
+        "pmi": 1.6791449308812445,
+        "pct_posts": 1.1152416356877324
+      },
+      "accion": "add"
+    },
+    {
+      "term": "ia",
+      "canal": "A",
+      "evidencia": {
+        "df": 27,
+        "pmi": 1.6467234562156121,
+        "pct_posts": 1.6728624535315983
+      },
+      "accion": "add"
+    },
+    {
+      "term": "llm",
+      "canal": "A",
+      "evidencia": {
+        "df": 25,
+        "pmi": 1.6202512444399157,
+        "pct_posts": 1.5489467162329618
+      },
+      "accion": "add"
+    },
+    {
+      "term": "ai could",
+      "canal": "B",
+      "evidencia": {
+        "df": 15,
+        "pmi": 1.6202512402503295,
+        "pct_posts": 0.929368029739777
+      },
+      "accion": "add"
+    },
+    {
+      "term": "is ai",
+      "canal": "B",
+      "evidencia": {
+        "df": 12,
+        "pmi": 1.5271418336611429,
+        "pct_posts": 0.7434944237918215
+      },
+      "accion": "add"
+    },
+    {
+      "term": "ai systems",
+      "canal": "B",
+      "evidencia": {
+        "df": 8,
+        "pmi": 1.527141827325307,
+        "pct_posts": 0.49566294919454773
+      },
+      "accion": "add"
+    },
+    {
+      "term": "ai but",
+      "canal": "B",
+      "evidencia": {
+        "df": 10,
+        "pmi": 1.427606158152972,
+        "pct_posts": 0.6195786864931847
+      },
+      "accion": "add"
+    },
+    {
+      "term": "ai agent",
+      "canal": "B",
+      "evidencia": {
+        "df": 13,
+        "pmi": 1.4116646177338412,
+        "pct_posts": 0.8054522924411399
+      },
+      "accion": "add"
+    },
+    {
+      "term": "training",
+      "canal": "C",
+      "evidencia": {
+        "df": 31,
+        "pmi": 1.380300453377611,
+        "pct_posts": 1.9206939281288724
+      },
+      "accion": "add"
+    },
+    {
+      "term": "in ai",
+      "canal": "B",
+      "evidencia": {
+        "df": 24,
+        "pmi": 1.357216838975452,
+        "pct_posts": 1.486988847583643
+      },
+      "accion": "add"
+    },
+    {
+      "term": "ai a",
+      "canal": "B",
+      "evidencia": {
+        "df": 9,
+        "pmi": 1.3572168291170361,
+        "pct_posts": 0.5576208178438662
+      },
+      "accion": "add"
+    },
+    {
+      "term": "ai and",
+      "canal": "B",
+      "evidencia": {
+        "df": 35,
+        "pmi": 1.3364582807053056,
+        "pct_posts": 2.168525402726146
+      },
+      "accion": "add"
+    },
+    {
+      "term": "ai in",
+      "canal": "B",
+      "evidencia": {
+        "df": 14,
+        "pmi": 1.30474941509673,
+        "pct_posts": 0.8674101610904585
+      },
+      "accion": "add"
+    },
+    {
+      "term": "an ai",
+      "canal": "B",
+      "evidencia": {
+        "df": 39,
+        "pmi": 1.3006333129773235,
+        "pct_posts": 2.41635687732342
+      },
+      "accion": "add"
+    },
+    {
+      "term": "of ai",
+      "canal": "B",
+      "evidencia": {
+        "df": 61,
+        "pmi": 1.2208953714981459,
+        "pct_posts": 3.7794299876084265
+      },
+      "accion": "add"
+    },
+    {
+      "term": "ai tools",
+      "canal": "B",
+      "evidencia": {
+        "df": 15,
+        "pmi": 1.20521374265463,
+        "pct_posts": 0.929368029739777
+      },
+      "accion": "add"
+    },
+    {
+      "term": "ai models",
+      "canal": "B",
+      "evidencia": {
+        "df": 10,
+        "pmi": 1.205213738259219,
+        "pct_posts": 0.6195786864931847
+      },
+      "accion": "add"
+    },
+    {
+      "term": "on ai",
+      "canal": "B",
+      "evidencia": {
+        "df": 17,
+        "pmi": 1.1766445916108834,
+        "pct_posts": 1.0532837670384139
+      },
+      "accion": "add"
+    },
+    {
+      "term": "with ai",
+      "canal": "B",
+      "evidencia": {
+        "df": 41,
+        "pmi": 1.1695898385601542,
+        "pct_posts": 2.540272614622057
+      },
+      "accion": "add"
+    },
+    {
+      "term": "neural",
+      "canal": "C",
+      "evidencia": {
+        "df": 12,
+        "pmi": 1.164571756200028,
+        "pct_posts": 0.7434944237918215
+      },
+      "accion": "add"
+    },
+    {
+      "term": "generative",
+      "canal": "C",
+      "evidencia": {
+        "df": 12,
+        "pmi": 1.164571756200028,
+        "pct_posts": 0.7434944237918215
+      },
+      "accion": "add"
+    },
+    {
+      "term": "artificial",
+      "canal": "C",
+      "evidencia": {
+        "df": 50,
+        "pmi": 1.1563041483969057,
+        "pct_posts": 3.0978934324659235
+      },
+      "accion": "add"
+    },
+    {
+      "term": "ai can",
+      "canal": "B",
+      "evidencia": {
+        "df": 21,
+        "pmi": 1.1348244175153446,
+        "pct_posts": 1.3011152416356877
+      },
+      "accion": "add"
+    },
+    {
+      "term": "that ai",
+      "canal": "B",
+      "evidencia": {
+        "df": 14,
+        "pmi": 1.13482441449599,
+        "pct_posts": 0.8674101610904585
+      },
+      "accion": "add"
+    },
+    {
+      "term": "and ai",
+      "canal": "B",
+      "evidencia": {
+        "df": 11,
+        "pmi": 1.0677102166261112,
+        "pct_posts": 0.6815365551425031
+      },
+      "accion": "add"
+    },
+    {
+      "term": "by ai",
+      "canal": "B",
+      "evidencia": {
+        "df": 11,
+        "pmi": 1.0677102166261112,
+        "pct_posts": 0.6815365551425031
+      },
+      "accion": "add"
+    },
+    {
+      "term": "how ai",
+      "canal": "B",
+      "evidencia": {
+        "df": 24,
+        "pmi": 1.0576565579904846,
+        "pct_posts": 1.486988847583643
+      },
+      "accion": "add"
+    },
+    {
+      "term": "to ai",
+      "canal": "B",
+      "evidencia": {
+        "df": 24,
+        "pmi": 1.0576565579904846,
+        "pct_posts": 1.486988847583643
+      },
+      "accion": "add"
+    },
+    {
+      "term": "ai for",
+      "canal": "B",
+      "evidencia": {
+        "df": 17,
+        "pmi": 1.024641498839091,
+        "pct_posts": 1.0532837670384139
+      },
+      "accion": "add"
+    }
+  ],
+  "AprendizajeAutomatico": [
+    {
+      "term": "the model",
+      "canal": "B",
+      "evidencia": {
+        "df": 13,
+        "pmi": 1.8267021153295409,
+        "pct_posts": 0.8054522924411399
+      },
+      "accion": "add"
+    },
+    {
+      "term": "model",
+      "canal": "C",
+      "evidencia": {
+        "df": 54,
+        "pmi": 1.71085379651039,
+        "pct_posts": 3.3457249070631967
+      },
+      "accion": "add"
+    },
+    {
+      "term": "learning",
+      "canal": "C",
+      "evidencia": {
+        "df": 28,
+        "pmi": 1.6583863739294464,
+        "pct_posts": 1.734820322180917
+      },
+      "accion": "add"
+    },
+    {
+      "term": "machine learning",
+      "canal": "B",
+      "evidencia": {
+        "df": 8,
+        "pmi": 1.527141827325307,
+        "pct_posts": 0.49566294919454773
+      },
+      "accion": "add"
+    },
+    {
+      "term": "algorithm",
+      "canal": "C",
+      "evidencia": {
+        "df": 14,
+        "pmi": 1.4567525078685224,
+        "pct_posts": 0.8674101610904585
+      },
+      "accion": "add"
+    },
+    {
+      "term": "machine",
+      "canal": "C",
+      "evidencia": {
+        "df": 24,
+        "pmi": 1.4446796800030224,
+        "pct_posts": 1.486988847583643
+      },
+      "accion": "add"
+    }
+  ],
+  "Datos": [
+    {
+      "term": "analytics",
+      "canal": "C",
+      "evidencia": {
+        "df": 8,
+        "pmi": 1.74953424721906,
+        "pct_posts": 0.49566294919454773
+      },
+      "accion": "add"
+    },
+    {
+      "term": "datos",
+      "canal": "C",
+      "evidencia": {
+        "df": 15,
+        "pmi": 1.49472035862551,
+        "pct_posts": 0.929368029739777
+      },
+      "accion": "add"
+    },
+    {
+      "term": "the data",
+      "canal": "B",
+      "evidencia": {
+        "df": 11,
+        "pmi": 1.0677102166261112,
+        "pct_posts": 0.6815365551425031
+      },
+      "accion": "add"
+    }
+  ],
+  "Robot": [
+    {
+      "term": "automation",
+      "canal": "C",
+      "evidencia": {
+        "df": 33,
+        "pmi": 1.6526727236047745,
+        "pct_posts": 2.0446096654275094
+      },
+      "accion": "add"
+    },
+    {
+      "term": "robotics",
+      "canal": "C",
+      "evidencia": {
+        "df": 9,
+        "pmi": 1.5796092490107891,
+        "pct_posts": 0.5576208178438662
+      },
+      "accion": "add"
+    }
+  ],
+  "Tecnologia": [
+    {
+      "term": "technology",
+      "canal": "C",
+      "evidencia": {
+        "df": 48,
+        "pmi": 1.527141843164896,
+        "pct_posts": 2.973977695167286
+      },
+      "accion": "add"
+    },
+    {
+      "term": "the tech",
+      "canal": "B",
+      "evidencia": {
+        "df": 12,
+        "pmi": 1.5271418336611429,
+        "pct_posts": 0.7434944237918215
+      },
+      "accion": "add"
+    },
+    {
+      "term": "software",
+      "canal": "C",
+      "evidencia": {
+        "df": 54,
+        "pmi": 1.1414881514776283,
+        "pct_posts": 3.3457249070631967
+      },
+      "accion": "add"
+    },
+    {
+      "term": "the technology",
+      "canal": "B",
+      "evidencia": {
+        "df": 11,
+        "pmi": 1.0677102166261112,
+        "pct_posts": 0.6815365551425031
+      },
+      "accion": "add"
+    }
+  ]
+}

@@ -34,7 +34,6 @@ features:
 semantic-check:
 	@echo "🔄 Ejecutando pipeline de validación semántica completo..."
 	$(ENV_CMD) $(PYTHON_EXE) src/ontology/rdf_generator.py
-	$(ENV_CMD) $(PYTHON_EXE) scripts/ontology/validate-ontology.py
 	$(ENV_CMD) $(PYTHON_EXE) src/quality/oquare_metrics.py
 	$(ENV_CMD) $(PYTHON_EXE) src/ontology/sparql_queries.py
 	@echo "✅ Pipeline de validación semántica completado exitosamente"

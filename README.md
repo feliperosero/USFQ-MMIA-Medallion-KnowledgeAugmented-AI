@@ -31,27 +31,60 @@ English (short): We implement a sentiment analysis pipeline for Reddit posts, co
 
 ## Dataset
 
-- Origen: Reddit API (PRAW) [19][20].
-- Periodo: Agosto–Septiembre 2025.
-- Silver actual: 35,855 posts únicos; 0% duplicación; sin nulos críticos.
-- Columnas: 88.
-- Nota histórica: versiones previas reportaron ~733k filas por duplicación; tras depuración se consolidó a 35,855 únicos.
+### Capas de Datos (Medallion Architecture)
+
+#### **Silver Layer** (Datos Limpios)
+- Origen: Reddit API (PRAW) [19][20]
+- Periodo: Agosto–Septiembre 2025
+- Posts: 35,855 únicos (0% duplicación)
+- Columnas: 88
+- Nota histórica: versiones previas ~733k filas por duplicación; tras depuración se consolidó a 35,855 únicos
+
+#### **Gold Layer v05** (Datos Enriquecidos) ⭐ **NUEVO**
+- **Archivo**: `data/gold/gold_enriched_ontology_v05.parquet`
+- **Posts**: 1,614 anotados manualmente (100% preservados)
+- **Columnas**: 127 (texto + metadata + baseline + **37 features ontológicas**)
+- **Cobertura ontológica**: **91.76%** (1,481 posts enriquecidos)
+- **Fallback**: 8.24% (133 posts con `ont_*=0.0`, no eliminados)
+- **Splits**: Train=968 (60%), Val=323 (20%), Test=323 (20%)
+- **Labels**: Negativo=242, Neutro=561, Positivo=811
+- **SHA-256**: `2d016aa3d3db404ad82f04d7a1477b655792731e63651a013df5fb182b369b87`
+
+**📖 Guía completa**: [`Documents/Operations/USO_DATASET_ENRIQUECIDO.md`](Documents/Operations/USO_DATASET_ENRIQUECIDO.md)
+
+**✅ Quick Start**: `python src/ontology/quick_start_gold_enrichment.py`
 
 Tabla histórica resumida:
 
-| Versión | Filas | Columnas | Notas |
-|---------|------:|---------:|-------|
-| Pre-depuración | ~733,000 | 129 | Duplicación por id y uniones auxiliares |
-| Actual | 35,855 | 88 | Deduplicación y validación |
+| Capa | Versión | Filas | Columnas | Notas |
+|------|---------|------:|---------:|-------|
+| Silver | Pre-depuración | ~733,000 | 129 | Duplicación por id y uniones auxiliares |
+| Silver | Actual | 35,855 | 88 | Deduplicación y validación |
+| **Gold** | **v05** | **1,614** | **127** | **Enriquecimiento ontológico + fallback completo** ⭐ |
 
 ## Metodología / Methodology
 
-- Arquitectura Medallion (Bronze → Silver → Gold).
-- Representación textual: TF-IDF [5].
-- Clasificador base: LogisticRegression de scikit-learn [4].
-- Ontología y validación semántica: OWL 2 y SHACL [8][9].
-- Extracción de rasgos ontológicos (37): conceptos de dominio, modificadores de polaridad y señales contextuales.
-- División de datos y evaluación con métricas macro y weighted.
+### Pipeline de Datos
+- **Arquitectura Medallion** (Bronze → Silver → Gold)
+- **Ontología v04**: OWL 2 / SKOS modular (750 triples RDF, 119 mappings)
+- **Enriquecimiento**: 37 features ontológicas derivadas automáticamente
+- **Validación**: SHACL para consistencia semántica
+
+### Modelado
+- **Representación textual**: TF-IDF [5]
+- **Clasificador base**: LogisticRegression de scikit-learn [4]
+- **Features ontológicas (37)**:
+  - 10 conceptos de dominio (IA, ML, Tecnología, Datos, Algoritmo, Robot, Automatización, Ética, Innovación, Futuro)
+  - 4 emociones VAD (miedo, ira, alegría, tristeza)
+  - 3 modificadores de polaridad (intensificador, negación, atenuador)
+  - 20 métricas compuestas (densidades, ratios, diversidad, complejidad)
+- **División de datos**: 60/20/20 (train/val/test) sin overlap
+- **Evaluación**: F1-macro, precision, recall (macro y weighted)
+
+**📖 Documentación**:
+- **Dataset**: [`Documents/Technical/GUIA_USO_DATASET_GOLD_v05.md`](Documents/Technical/GUIA_USO_DATASET_GOLD_v05.md)
+- **Ontología**: [`Documents/Technical/DOCUMENTACION_ONTOLOGIA_v04.md`](Documents/Technical/DOCUMENTACION_ONTOLOGIA_v04.md)
+- **Índice completo**: [`Documents/Technical/README.md`](Documents/Technical/README.md)
 
 English notes: We use TF-IDF [5] and scikit-learn LogisticRegression [4]; ontology with OWL 2 and SHACL [8][9].
 

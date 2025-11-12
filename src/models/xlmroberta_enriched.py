@@ -123,15 +123,28 @@ class XLMRobertaEnrichedClassifier(nn.Module):
             attention_mask: Máscara de atención [batch_size, seq_length]
             ontology_features: Features ontológicas [batch_size, 37]
             labels: Etiquetas verdaderas [batch_size]
+            **kwargs: Argumentos adicionales que serán filtrados
             
         Returns:
             Dict con 'loss', 'logits', 'roberta_embeddings', 'fused_embeddings'
         """
+        # CRÍTICO: Filtrar kwargs antes de pasarlos a RoBERTa
+        # El Trainer puede pasar argumentos extra como 'num_items_in_batch'
+        # que RoBERTa no acepta
+        roberta_valid_kwargs = {}
+        valid_keys = {
+            'token_type_ids', 'position_ids', 'head_mask', 'inputs_embeds',
+            'output_attentions', 'output_hidden_states', 'return_dict'
+        }
+        for k in list(kwargs.keys()):
+            if k in valid_keys:
+                roberta_valid_kwargs[k] = kwargs.pop(k)
+        
         # 1. Obtener embeddings de RoBERTa
         outputs = self.roberta(
             input_ids=input_ids,
             attention_mask=attention_mask,
-            **kwargs
+            **roberta_valid_kwargs
         )
         
         # Usar [CLS] token (primer token)

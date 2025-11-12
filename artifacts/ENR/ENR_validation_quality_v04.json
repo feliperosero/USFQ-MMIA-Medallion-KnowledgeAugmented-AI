@@ -1,0 +1,46 @@
+{
+  "metadata": {
+    "timestamp": "2025-11-11T22:08:02.590490",
+    "script": "validate_enrichment_quality_v04.py",
+    "dataset_path": "data/gold/gold_enriched_ontology_v04.parquet",
+    "dataset_sha256": "305952a6cb360af802009e5c29e8df850611a0a1b78b1003b92dfa96f660ec22"
+  },
+  "dataset_stats": {
+    "total_rows": 1614,
+    "total_columns": 53,
+    "ontology_columns": 37
+  },
+  "coverage": {
+    "coverage_domain1_only": 14.374225526641885,
+    "coverage_domain1_only_note": "Compatibilidad histórica v01-v03 (solo InteligenciaArtificial)",
+    "coverage_any_concept": 26.022304832713754,
+    "coverage_any_concept_note": "Métrica correcta (cualquier concepto ontológico)",
+    "discrepancy_explanation": "La diferencia entre domain1_only (~26%) y any_concept (~92%) se debe a que v01-v03 medían solo InteligenciaArtificial, ignorando otros 9 conceptos de dominio. La cobertura real es coverage_any_concept.",
+    "coverage_status": "adopted"
+  },
+  "false_positives": {
+    "fp_test_cases": 0,
+    "total_test_cases": 4,
+    "fp_rate_pct": 0.0,
+    "fp_details": [],
+    "status": "PASS"
+  },
+  "cooccurrence": {
+    "ia_x_polarity_pct": 0.0,
+    "threshold_pct": 10.0,
+    "status": "PASS"
+  },
+  "outliers": {
+    "p99": 24.934999999999945,
+    "max": 57.5,
+    "max_over_p99_ratio": 2.3059955885301835,
+    "outliers_over_p99": 17,
+    "recommend_winsorization": true,
+    "winsorization_threshold": 2.0
+  },
+  "validation_summary": {
+    "total_checks": 4,
+    "checks_passed": 2,
+    "overall_status": "WARNING"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "creation_date": "2025-11-11T18:07:39.311581",
+  "dataset_info": {
+    "total_rows": 1614,
+    "total_columns": 127,
+    "ontology_features": 37,
+    "silver_hash_md5": "7afd9b5c97a35d28439db3a6d025600b"
+  },
+  "coverage": {
+    "domain_concepts": "87.86%",
+    "modifiers": "20.14%",
+    "emotions": "17.04%",
+    "total": "94.92%",
+    "rows_with_ontology": 1532
+  },
+  "quality_checks": {
+    "all_numeric": true,
+    "no_nulls": true,
+    "consistent_dimensions": true,
+    "coverage_above_30pct": true
+  },
+  "statistics": {
+    "domain_score": {
+      "mean": 2.523543990086741,
+      "std": 2.6273639110572957,
+      "max": 29.0
+    },
+    "composite_score": {
+      "mean": 1.3733211648079306,
+      "std": 1.1566410081743528,
+      "max": 12.074720000000001
+    }
+  },
+  "ontology_info": {
+    "files_loaded": [
+      "rr-core.ttl",
+      "rr-sentiment.ttl",
+      "rr-domain.ttl",
+      "rr-shapes.ttl"
+    ],
+    "total_triples": 748,
+    "domain_mappings": 117,
+    "modifiers": 3,
+    "emotions": 4
+  }
+}

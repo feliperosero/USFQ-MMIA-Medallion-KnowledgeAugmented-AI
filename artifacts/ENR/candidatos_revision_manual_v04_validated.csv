@@ -1,0 +1,56 @@
+term,R,P,C,decision,notaterm,R,P,C,decision,nota
+
+llm,✅,✅,✅,ACEPTAR,Término técnico específico LLM (Large Language Models)llm,✅,✅,✅,ACEPTAR,Término técnico específico LLM
+
+gpt,✅,✅,⚠️,ACEPTAR,Modelo GPT específico de OpenAIgpt,✅,✅,⚠️,ACEPTAR,Modelo GPT específico
+
+inteligencia artificial,✅,✅,✅,ACEPTAR,Concepto central del dominiointeligencia artificial,✅,✅,✅,ACEPTAR,Concepto central dominio
+
+la inteligencia artificial,✅,✅,⚠️,ACEPTAR,Variante con artículo en españolla inteligencia artificial,✅,✅,⚠️,ACEPTAR,Variante con artículo ES
+
+robotics,✅,✅,⚠️,ACEPTAR,Dominio de robótica especializadorobotics,✅,✅,⚠️,ACEPTAR,Dominio robótica
+
+automation,✅,✅,⚠️,ACEPTAR,Automatización en contexto técnicoautomation,✅,✅,⚠️,ACEPTAR,Automatización técnica
+
+training data,✅,✅,⚠️,ACEPTAR,Concepto clave de Machine Learningtraining data,✅,✅,⚠️,ACEPTAR,Concepto ML
+
+analytics,✅,✅,⚠️,ACEPTAR,Analítica de datosanalytics,✅,✅,⚠️,ACEPTAR,Analítica datos
+
+chatbot,✅,✅,⚠️,ACEPTAR,Aplicación concreta de IAchatbot,✅,✅,⚠️,ACEPTAR,Aplicación IA
+
+de ia,✅,✅,⚠️,ACEPTAR,IA con preposición en españolde ia,✅,✅,⚠️,ACEPTAR,IA preposición ES
+
+la ia,✅,✅,⚠️,ACEPTAR,IA con artículo en españolla ia,✅,✅,⚠️,ACEPTAR,IA artículo ES
+
+daily ai,❌,❌,⚠️,RECHAZAR,Bot repetitivo sin contenido técnicodaily ai,❌,❌,⚠️,RECHAZAR,Bot repetitivo
+
+ai news,❌,❌,⚠️,RECHAZAR,Título bot genérico spamai news,❌,❌,⚠️,RECHAZAR,Bot spam
+
+ai i,❌,❌,⚠️,RECHAZAR,Fragmento/typo sin valor semánticoai i,❌,❌,⚠️,RECHAZAR,Fragmento typo
+
+ai news 9,❌,❌,⚠️,RECHAZAR,Bot con numeración spamai news 9,❌,❌,⚠️,RECHAZAR,Bot número
+
+one-minute daily ai,❌,❌,⚠️,RECHAZAR,Título bot sin contenido técnicoone-minute daily ai,❌,❌,⚠️,RECHAZAR,Bot título
+
+daily ai news,❌,❌,⚠️,RECHAZAR,Bot duplicado spamdaily ai news,❌,❌,⚠️,RECHAZAR,Bot duplicado
+
+the model,⚠️,❌,⚠️,RECHAZAR,Polisemia alta <40% precisión técnicathe model,⚠️,❌,⚠️,RECHAZAR,Polisemia <40%
+
+model,⚠️,❌,✅,RECHAZAR,Polisémico (fashion/business/ML)model,⚠️,❌,✅,RECHAZAR,Polisémico alto
+
+technology,❌,❌,✅,RECHAZAR,Genérico baja especificidad IAtechnology,❌,❌,✅,RECHAZAR,Genérico
+
+ai that,❌,❌,⚠️,RECHAZAR,Fragmento gramatical sin valorai that,❌,❌,⚠️,RECHAZAR,Fragmento
+
+ai could,❌,❌,⚠️,RECHAZAR,Fragmento especulativoai could,❌,❌,⚠️,RECHAZAR,Fragmento
+
+the ai,❌,❌,⚠️,RECHAZAR,Fragmento con artículothe ai,❌,❌,⚠️,RECHAZAR,Fragmento artículo
+
+is ai,❌,❌,⚠️,RECHAZAR,Fragmento con verbois ai,❌,❌,⚠️,RECHAZAR,Fragmento verbo
+
+deep,✅,⚠️,⚠️,REVISAR,Posible deep learning pero incompletodeep,✅,⚠️,⚠️,REVISAR,Posible DL incompleto
+
+learning,✅,⚠️,⚠️,REVISAR,Polisemia ML vs educationlearning,✅,⚠️,⚠️,REVISAR,ML vs education polisemia
+
+neural,✅,⚠️,⚠️,REVISAR,Posible neural networks contextoneural,✅,⚠️,⚠️,REVISAR,Neural networks posible
+
