@@ -56,6 +56,67 @@
 
 ### DL - Deep Learning
 
+#### `BSL_DL_gld_bilstm_01.ipynb`
+**Bidirectional LSTM Baseline (Sin Ontología)**
+
+- **Objetivo:** Establecer baseline de redes recurrentes para análisis de sentimientos
+- **Modelo:** BiLSTM (Bidirectional LSTM)
+- **Features:** Embeddings entrenados desde cero (300-dim)
+- **Dataset:** Silver layer filtrado a posts etiquetados (1,614 posts)
+- **Split:** Compartido con notebooks ML (GEN_split_gld_reddit_indices_v01.joblib)
+- **Arquitectura:**
+  - Embedding layer: 300-dim (vocab ~20K tokens)
+  - BiLSTM: hidden_dim=128, bidirectional (output 256-dim)
+  - Dense: 256 → 128 → 3 classes
+  - Dropout: 0.3
+- **Configuración:**
+  - Epochs: 20 (early stopping patience=5)
+  - Batch size: 32
+  - Learning rate: 0.001
+  - Optimizer: Adam
+  - Class weights: Balanced
+  - Reproducibilidad: Seed 42
+- **Artefactos generados:**
+  - `artifacts/BSL/models/BSL_model_gld_bilstm_01.pt`
+  - `artifacts/BSL/models/BSL_vocab_gld_bilstm_01.pkl`
+  - `artifacts/BSL/metrics/BSL_metric_gld_bilstm_01.json`
+  - `outputs/metrics_bsl_bilstm/` (figuras)
+- **Tecnologías:** PyTorch, NLTK
+- **Estado:** ✅ Validado
+- **Nota:** Baseline recurrente para comparar con ENR_DL_gld_bilstm_01
+
+#### `BSL_DL_gld_cnn1d_02.ipynb`
+**CNN 1D Baseline (Sin Ontología)**
+
+- **Objetivo:** Establecer baseline de redes convolucionales para análisis de sentimientos
+- **Modelo:** CNN 1D multi-kernel (Kim 2014)
+- **Features:** Embeddings entrenados desde cero (300-dim)
+- **Dataset:** Silver layer filtrado a posts etiquetados (1,614 posts)
+- **Split:** Compartido con notebooks ML
+- **Arquitectura:**
+  - Embedding layer: 300-dim (vocab ~20K tokens)
+  - Parallel Conv1D: kernel_sizes=[3, 4, 5], 128 filters each
+  - Max pooling 1D
+  - Concatenate → 384-dim
+  - Dense: 384 → 128 → 3 classes
+  - Dropout: 0.5
+- **Configuración:**
+  - Epochs: 20 (early stopping patience=5)
+  - Batch size: 32
+  - Learning rate: 0.001
+  - Optimizer: Adam
+  - Class weights: Balanced
+  - Max sequence length: Percentil 95
+- **Referencia:** Kim (2014) - "Convolutional Neural Networks for Sentence Classification"
+- **Artefactos generados:**
+  - `artifacts/BSL/models/BSL_model_gld_cnn1d_02.pt`
+  - `artifacts/BSL/models/BSL_vocab_gld_cnn1d_02.pkl`
+  - `artifacts/BSL/metrics/BSL_metric_gld_cnn1d_02.json`
+  - `outputs/metrics_bsl_cnn1d/` (figuras)
+- **Tecnologías:** PyTorch, NLTK
+- **Estado:** 🔄 Pendiente de ejecución
+- **Nota:** CNN más rápido que BiLSTM, baseline para comparar con ENR_DL_gld_cnn1d_02
+
 #### `BSL_DL_gld_xlmroberta_01.ipynb`
 **XLM-RoBERTa Baseline (Sin Ontología)**
 
@@ -136,6 +197,93 @@
 ---
 
 ### DL - Deep Learning (con Fusión Semántica)
+
+#### `ENR_DL_gld_bilstm_01.ipynb`
+**Bidirectional LSTM + Ontología (37 Features)**
+
+- **Objetivo:** Combinar capacidad secuencial de BiLSTM con knowledge semántico ontológico
+- **Modelo:** BiLSTM + Features Ontológicas (fusión híbrida)
+- **Features:**
+  - **BiLSTM:** Embeddings 300-dim → BiLSTM (256-dim output)
+  - **Ontológicas:** 37 features semánticas de RRO (Top 9 seleccionadas)
+- **Arquitectura de Fusión:**
+  ```
+  Text → Embedding (300) → BiLSTM (256) ┐
+                                         ├→ Concat (256 + 9 = 265)
+  Ontology Features (9) ────────────────┘
+                        ↓
+           Dense (265 → 128) → ReLU → Dropout (0.3)
+                        ↓
+              Dense (128 → 3) → Softmax
+  ```
+- **Dataset:** Gold enriched (1,614 posts + 9 features ontológicas)
+- **Split:** Compartido (gold dataset integrado)
+- **Configuración:**
+  - Epochs: 20 (early stopping patience=5)
+  - Batch size: 32
+  - Learning rate: 0.001
+  - Optimizer: Adam
+  - Dropout: 0.3
+  - Class weights: Balanced
+- **Top 9 Features Ontológicas:**
+  1. ont_total_negativo_mentions (F=51.99)
+  2. ont_InteligenciaArtificial_Negativo (F=42.02)
+  3. ont_domain_density (F=38.66)
+  4. ont_Robot_Negativo (F=8.55)
+  5. ont_total_positivo_mentions (F=6.78)
+  6. ont_InteligenciaArtificial_Neutro (F=6.52)
+  7. ont_Datos_Negativo (F=5.84)
+  8. ont_Innovacion_Neutro (F=4.52)
+  9. ont_Automatizacion_Negativo (F=3.31)
+- **Artefactos generados:**
+  - `artifacts/ENR/models/ENR_model_gld_bilstm_01.pt`
+  - `artifacts/ENR/models/ENR_vocab_gld_bilstm_01.pkl`
+  - `artifacts/ENR/metrics/ENR_metric_gld_bilstm_01.json`
+  - `outputs/metrics_enr_bilstm/` (figuras)
+- **Tecnologías:** PyTorch, NLTK, RDFLib
+- **Estado:** ✅ Validado
+- **Comparación:** Evaluar mejora sobre BSL_DL_gld_bilstm_01
+- **Hipótesis:** Fusión semántica mejora detección de sentimientos
+
+#### `ENR_DL_gld_cnn1d_02.ipynb`
+**CNN 1D + Ontología (9 Features)**
+
+- **Objetivo:** Combinar n-gramas locales de CNN con knowledge semántico ontológico
+- **Modelo:** CNN 1D multi-kernel + Features Ontológicas
+- **Features:**
+  - **CNN:** 3 kernels (3,4,5) × 128 filters = 384-dim
+  - **Ontológicas:** Top 9 features (ANOVA p<0.05)
+- **Arquitectura de Fusión:**
+  ```
+  Text → Embedding (300) → Conv1D kernels [3,4,5] → MaxPool → Concat (384) ┐
+                                                                             ├→ Concat (384 + 9 = 393)
+  Ontology Features (9) ──────────────────────────────────────────────────┘
+                               ↓
+              Dense (393 → 128) → ReLU → Dropout (0.5)
+                               ↓
+                 Dense (128 → 3) → Softmax
+  ```
+- **Dataset:** Gold enriched (1,614 posts + 9 features ontológicas)
+- **Split:** Compartido (gold dataset integrado)
+- **Configuración:**
+  - Epochs: 20 (early stopping patience=5)
+  - Batch size: 32
+  - Learning rate: 0.001
+  - Optimizer: Adam
+  - Kernel sizes: [3, 4, 5]
+  - Num filters: 128 per kernel
+  - Dropout: 0.5
+  - Class weights: Balanced
+- **Referencia:** Kim (2014) + Zhang & Wallace (2017)
+- **Artefactos generados:**
+  - `artifacts/ENR/models/ENR_model_gld_cnn1d_02.pt`
+  - `artifacts/ENR/models/ENR_vocab_gld_cnn1d_02.pkl`
+  - `artifacts/ENR/metrics/ENR_metric_gld_cnn1d_02.json`
+  - `outputs/metrics_enr_cnn1d/` (figuras)
+- **Tecnologías:** PyTorch, NLTK
+- **Estado:** 🔄 Pendiente de ejecución
+- **Comparación:** Evaluar mejora sobre BSL_DL_gld_cnn1d_02
+- **Ventaja:** Más rápido que BiLSTM con fusión semántica
 
 #### `ENR_DL_gld_xlmroberta_ontology_01.ipynb`
 **XLM-RoBERTa + Fusión Ontológica (37 Features)**

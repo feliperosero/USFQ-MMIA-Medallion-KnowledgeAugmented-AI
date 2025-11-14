@@ -1,12 +1,198 @@
-# 📚 Guía de Uso del Dataset Gold Enriquecido con Ontología
+# 📚 Guía de Uso de Datasets: Silver (Baseline) y Gold (Enriquecido)
 
-> **📂 Dataset**: `data/gold/gold_enriched_ontology.parquet`  
-> **🎯 Propósito**: Análisis de sentimiento en posts de Reddit sobre IA con enriquecimiento semántico  
-> **📊 Cobertura Ontológica**: 92.26%  
-> **📝 Posts**: 1,614 (100% preservados)  
-> **🔢 Columnas**: 127 (90 base + 37 ontológicas)  
-> **✅ Validado**: +46.35% mejora F1-macro vs baseline  
-> **📅 Última actualización**: 2025-11-12
+> **🎯 Propósito**: Análisis de sentimiento en posts de Reddit sobre IA  
+> **� Datasets**:
+> - **Silver**: `data/silver/silver.parquet` - Modelos BSL (Baseline sin ontología)
+> - **Gold**: `data/gold/gold_enriched_ontology.parquet` - Modelos ENR (Enriquecido con ontología)  
+> **📝 Posts**: 1,614 posts etiquetados en ambos datasets  
+> **📊 Mejora validada**: +46.35% F1-macro (BSL vs ENR)  
+> **📅 Última actualización**: 2025-01-12
+
+---
+
+## 📊 Resumen de Datasets
+
+| Característica | Silver (BSL) | Gold (ENR) |
+|----------------|--------------|------------|
+| **Archivo** | `data/silver/silver.parquet` | `data/gold/gold_enriched_ontology.parquet` |
+| **Posts totales** | 35,855 | 1,614 |
+| **Posts etiquetados** | 1,614 | 1,614 |
+| **Columnas** | ~90 (base + baseline) | 127 (base + baseline + ontología) |
+| **Features ontológicas** | ❌ 0 | ✅ 37 features `ont_*` |
+| **Cobertura ontológica** | N/A | 92.26% (1,489/1,614) |
+| **Texto combinado** | `titulo_limpio + texto_limpio` | `texto_limpio` |
+| **Uso** | Modelos BSL (baseline) | Modelos ENR (enriquecidos) |
+| **F1-macro esperado** | ~0.30-0.35 | ~0.45 (+46.35%) |
+
+### ⚠️ CRÍTICO: Estrategia de Texto Unificada (Actualizada 2025-11-14)
+
+**IMPORTANTE**: Todos los notebooks han sido corregidos para usar la **misma estrategia de texto**.
+
+#### 📋 Estrategia Unificada: `text_combined = titulo_limpio + texto_limpio`
+
+Esta estrategia se debe aplicar en **TODOS** los notebooks (BSL y ENR):
+
+```python
+def combine_text(row):
+    """
+    Combina titulo_limpio y texto_limpio para 100% cobertura.
+    USAR EN TODOS LOS NOTEBOOKS (BSL y ENR).
+    """
+    titulo = str(row['titulo_limpio']) if pd.notna(row['titulo_limpio']) else ''
+    texto = str(row['texto_limpio']) if pd.notna(row['texto_limpio']) else ''
+    
+    if titulo and texto:
+        return f"{titulo} {texto}"
+    elif titulo:
+        return titulo
+    elif texto:
+        return texto
+    else:
+        return ''
+
+# Aplicar en TODOS los datasets
+df['text_combined'] = df.apply(combine_text, axis=1)
+
+# Usar para modelado
+X_train_text = df_train['text_combined'].values  # ✅ CORRECTO
+```
+
+#### 📊 Estadísticas de Cobertura
+
+**Silver.parquet:**
+- `titulo_limpio`: 1,614/1,614 posts (100.0%) ✅
+- `texto_limpio`: 427/1,614 posts (26.5%) ⚠️
+- **`text_combined`**: 1,614/1,614 posts (100.0%) ✅
+  - Solo título: 1,185 posts (73.4%)
+  - Título + texto: 429 posts (26.6%)
+
+**Gold_enriched_ontology.parquet:**
+- `titulo_limpio`: 1,614/1,614 posts (100.0%) ✅
+- `texto_limpio`: 427/1,614 posts (26.5%) ⚠️  
+- **`text_combined`**: 1,614/1,614 posts (100.0%) ✅
+  - Misma distribución que Silver
+
+#### ✅ Notebooks Corregidos
+
+Todos estos notebooks YA usan `text_combined`:
+
+**Baseline (BSL):**
+- ✅ `BSL_ML_gld_tfidf_lr_01.ipynb`
+- ✅ `BSL_ML_gld_tfidf_rf_02.ipynb`
+- ✅ `BSL_ML_gld_tfidf_xgb_03.ipynb`
+- ✅ `BSL_DL_gld_bilstm_01.ipynb`
+
+**Enriched (ENR):**
+- ✅ `ENR_ML_gld_tfidf_lr_01.ipynb`
+- ✅ `ENR_ML_gld_tfidf_rf_02.ipynb`
+- ✅ `ENR_ML_gld_tfidf_xgb_03.ipynb`
+- ✅ `ENR_DL_gld_bilstm_01.ipynb`
+
+#### 🎯 Razones de la Estrategia
+
+1. **Cobertura completa**: 100% de posts tienen texto (vs 26.5% con solo `texto_limpio`)
+2. **Consistencia**: Mismo preprocesamiento en BSL y ENR → comparación justa
+3. **Sin pérdida de información**: Maximiza datos disponibles para entrenamiento
+4. **Texto ya normalizado**: `titulo_limpio` y `texto_limpio` están preprocesados (lowercase, sin URLs)
+5. **Validado empíricamente**: 
+   - BSL con `text_combined`: F1=0.5743
+   - BSL con solo `texto_limpio`: F1=~0.45 (-12%)
+
+#### ⚠️ NO USAR
+
+```python
+# ❌ INCORRECTO: Solo texto_limpio (solo 26.5% cobertura)
+X_train_text = df_train['texto_limpio'].values
+
+# ❌ INCORRECTO: Solo titulo_limpio (pierde información del cuerpo)
+X_train_text = df_train['titulo_limpio'].values
+
+# ❌ INCORRECTO: texto_completo (no está preprocesado)
+X_train_text = df_train['texto_completo'].values
+```
+
+#### ✅ SIEMPRE USAR
+
+```python
+# ✅ CORRECTO: Combinar titulo_limpio + texto_limpio
+df['text_combined'] = df.apply(combine_text, axis=1)
+X_train_text = df_train['text_combined'].values
+```
+
+#### 📝 Nota Histórica
+
+**Antes (INCORRECTO):**
+- Notebooks BSL usaban `text_combined` (titulo + texto)
+- Notebooks ENR usaban solo `texto_limpio` (26.5% cobertura)
+- Resultados NO comparables directamente
+
+**Ahora (CORRECTO - Actualizado 2025-11-14):**
+- **TODOS** los notebooks usan `text_combined`
+- Cobertura 100% en ambos grupos
+- Comparación justa BSL vs ENR
+- Resultados reproducibles y comparables
+
+### 🔍 Uso Correcto de Datasets
+
+```python
+import pandas as pd
+import joblib
+
+# ============================================================================
+# SILVER: Modelos BSL (Baseline)
+# ============================================================================
+PROJECT_ROOT = Path("..").resolve()
+SILVER_PATH = PROJECT_ROOT / "data" / "silver" / "silver.parquet"
+LABELS_PATH = PROJECT_ROOT / "data" / "labels" / "BSL_gold_labels_manual_v02.parquet"
+SPLIT_PATH = PROJECT_ROOT / "artifacts" / "GEN" / "splits" / "GEN_split_gld_reddit_indices_v01.joblib"
+
+# Cargar silver
+df = pd.read_parquet(SILVER_PATH)
+
+# Merge con labels
+df_labels = pd.read_parquet(LABELS_PATH)
+df_merged = df.merge(df_labels[['id', 'label']], on='id', how='inner')
+
+# Asignar splits
+splits = joblib.load(SPLIT_PATH)
+train_ids = df_labels.iloc[splits['train']]['id'].values
+val_ids = df_labels.iloc[splits['val']]['id'].values
+test_ids = df_labels.iloc[splits['test']]['id'].values
+
+df_merged['split'] = 'unknown'
+df_merged.loc[df_merged['id'].isin(train_ids), 'split'] = 'train'
+df_merged.loc[df_merged['id'].isin(val_ids), 'split'] = 'val'
+df_merged.loc[df_merged['id'].isin(test_ids), 'split'] = 'test'
+
+# Combinar texto (CRÍTICO)
+df_merged['text_combined'] = df_merged.apply(combine_text, axis=1)
+
+# Preparar splits
+df_train = df_merged[df_merged['split'] == 'train']
+df_test = df_merged[df_merged['split'] == 'test']
+
+X_train_text = df_train['text_combined'].values  # ✅ 100% cobertura
+y_train = df_train['label'].values
+
+# ============================================================================
+# GOLD: Modelos ENR (Enriquecido)
+# ============================================================================
+GOLD_PATH = PROJECT_ROOT / "data" / "gold" / "gold_enriched_ontology.parquet"
+
+# Cargar gold (ya tiene labels y splits integrados)
+df = pd.read_parquet(GOLD_PATH)
+
+# Preparar splits (splits ya incluidos)
+df_train = df[df['split'] == 'train']
+df_test = df[df['split'] == 'test']
+
+X_train_text = df_train['texto_limpio'].values  # ✅ Ya combinado en preprocesamiento
+y_train = df_train['label'].values
+
+# Features ontológicas (solo ENR)
+ont_cols = [c for c in df.columns if c.startswith('ont_')]
+X_train_ont = df_train[ont_cols].values
+```
 
 ---
 

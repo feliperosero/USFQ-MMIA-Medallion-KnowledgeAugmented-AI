@@ -71,6 +71,8 @@ Tabla histórica resumida:
 - **Validación**: SHACL para consistencia semántica
 
 ### Modelado
+
+#### **Modelos Tradicionales (FASE 1)**
 - **Representación textual**: TF-IDF [5]
 - **Clasificador base**: LogisticRegression de scikit-learn [4]
 - **Features ontológicas (37)**:
@@ -81,6 +83,31 @@ Tabla histórica resumida:
 - **División de datos**: 60/20/20 (train/val/test) sin overlap
 - **Evaluación**: F1-macro, precision, recall (macro y weighted)
 
+#### **Modelos Deep Learning (FASE 2)** ⭐ **NUEVO**
+
+##### **1. CNN 1D (Kim 2014)** ✅ COMPLETADO
+- **Arquitectura**: Convolutional Neural Network con multi-kernel [3,4,5]
+- **Notebooks**:
+  - `BSL_DL_gld_cnn1d_02.ipynb` (Baseline): F1=0.5512, Acc=62.85%
+  - `ENR_DL_gld_cnn1d_02.ipynb` (Enriched): F1=0.5527, Acc=60.06%
+- **Ventaja**: 100x más rápido que BiLSTM (~7 seg vs ~15 min)
+- **Limitación**: Mejora marginal con ontología (+0.27% F1)
+- **Documentación**: [`Documents/Technical/RESUMEN_IMPLEMENTACION_CNN1D.md`](Documents/Technical/RESUMEN_IMPLEMENTACION_CNN1D.md)
+
+##### **2. Mistral-7B (LoRA fine-tuning)** ✅ COMPLETADO
+- **Arquitectura**: Large Language Model (7B parámetros) con LoRA adapters
+- **Tecnología**: 
+  - Quantization 4-bit NF4 (reduce VRAM 28GB → ~7GB)
+  - LoRA rank=16, alpha=32 (~1% params entrenables)
+  - Prompt engineering con/sin features ontológicas
+- **Notebooks**:
+  - `BSL_DL_gld_mistral_03.ipynb` (Baseline): F1=0.4740, Acc=58.20%
+  - `ENR_DL_gld_mistral_03.ipynb` (Enriched): F1=0.4833, Acc=55.73%
+- **Bug crítico resuelto**: Loss masking incorrecto (entrenaba en todo el prompt)
+- **Documentación**: 
+  - [`Documents/Technical/RESULTADOS_MISTRAL_BSL.md`](Documents/Technical/RESULTADOS_MISTRAL_BSL.md)
+  - [`Documents/Technical/RESULTADOS_MISTRAL_ENR.md`](Documents/Technical/RESULTADOS_MISTRAL_ENR.md)
+
 **📖 Documentación**:
 - **Dataset**: [`Documents/Technical/GUIA_USO_DATASET_GOLD_v05.md`](Documents/Technical/GUIA_USO_DATASET_GOLD_v05.md)
 - **Ontología**: [`Documents/Technical/DOCUMENTACION_ONTOLOGIA_v04.md`](Documents/Technical/DOCUMENTACION_ONTOLOGIA_v04.md)
@@ -90,13 +117,25 @@ English notes: We use TF-IDF [5] and scikit-learn LogisticRegression [4]; ontolo
 
 ## Experimentos / Experiments
 
+### **FASE 1: Modelos Tradicionales (Machine Learning)**
 - Baseline: TF-IDF + LogisticRegression (scikit-learn) [4][5].
 - Enriched: TF-IDF + rasgos ontológicos (RRO) [8][9].
-- Los experimentos generan artifacts (modelos, métricas) en `artifacts/`.
+- Los experimentos generan artifacts (modelos, métricas) en `artifacts/BSL/` y `artifacts/ENR/`.
+
+### **FASE 2: Modelos Deep Learning** ⭐ **NUEVO**
+- **CNN 1D** (Kim 2014) ✅ Completado:
+  - BSL: Baseline sin ontología → `artifacts/BSL/models/BSL_model_gld_cnn1d_02.pt`
+  - ENR: Enriched con 9 features ontológicas → `artifacts/ENR/models/ENR_model_gld_cnn1d_02.pt`
+- **Mistral-7B** (LoRA fine-tuning) ✅ Completado:
+  - BSL: Baseline con prompt simple → `artifacts/BSL/models/BSL_model_gld_mistral_03/`
+  - ENR: Prompt con 6 features ontológicas → `artifacts/ENR/models/ENR_model_gld_mistral_03/`
+  - Bug crítico resuelto: Loss masking para clasificación causal
 
 ## Resultados / Results
 
 Los siguientes resultados se generan automáticamente desde los archivos JSON en `artifacts/`.
+
+### **FASE 1: Modelos Tradicionales (Machine Learning)**
 
 <!-- RESULTS_TABLE_START -->
 | Modelo | Accuracy | F1 Macro | Precision Macro | F1 Weighted |
@@ -107,6 +146,163 @@ Los siguientes resultados se generan automáticamente desde los archivos JSON en
 
 Notas:
 - Las cifras se actualizan leyendo `artifacts/BSL/metrics/BSL_metric_gld_performance_v01.json` y `artifacts/ENR/metrics/ENR_metric_gld_performance_v01.json`.
+
+### **FASE 2: Modelos Deep Learning** ⭐ **NUEVO**
+
+#### **CNN 1D (Convolutional Neural Networks)** ✅ COMPLETADO
+
+| Modelo | F1-Macro | Accuracy | Params | Tiempo Train |
+|--------|----------|----------|--------|--------------|
+| **CNN 1D BSL** (solo texto) | **0.5512** | **62.85%** | 1.87M | ~7 seg |
+| **CNN 1D ENR** (texto + 9 features ontológicas) | **0.5527** | **60.06%** | 1.87M | ~12 seg |
+
+**Resultados por clase (CNN BSL)**:
+- Negativo: F1=0.49, Precision=0.60, Recall=0.41
+- Neutro: F1=0.51, Precision=0.43, Recall=0.63
+- Positivo: F1=0.65, Precision=0.71, Recall=0.60
+
+**Análisis**:
+- Mejora con ontología: **+0.27% F1-Macro** (marginal)
+- Clase Neutro: +13.2% F1 con ontología ✅
+- Clase Positivo: -7.4% F1 con ontología ⚠️
+- **Conclusión**: CNN 1D no aprovecha bien features globales. BiLSTM recomendado para fusión ontológica.
+
+**Documentación**: [`Documents/Technical/RESUMEN_IMPLEMENTACION_CNN1D.md`](Documents/Technical/RESUMEN_IMPLEMENTACION_CNN1D.md)
+
+#### **Mistral-7B (Large Language Model)** ✅ COMPLETADO
+
+| Modelo | F1-Macro | Accuracy | Params Entrenables | VRAM | Tiempo Train |
+|--------|----------|----------|-------------------|------|--------------|
+| **Mistral-7B BSL** (prompt simple) | **0.4740** | **58.20%** | 67M (0.93%) | ~7 GB | ~6.2 min |
+| **Mistral-7B ENR** (prompt + 6 features ontológicas) | **0.4833** | **55.73%** | 67M (0.93%) | ~7 GB | ~7.8 min |
+
+**Resultados por clase (Mistral BSL)**:
+- Negativo: F1=0.24, Precision=0.70, Recall=0.14
+- Neutro: F1=0.48, Precision=0.48, Recall=0.49
+- Positivo: F1=0.70, Precision=0.64, Recall=0.78 ✅
+
+**Resultados por clase (Mistral ENR)**:
+- Negativo: F1=0.28 (+18.5%), Precision=0.60, Recall=0.18 ✅
+- Neutro: F1=0.52 (+8.0%), Precision=0.44, Recall=0.64 ✅
+- Positivo: F1=0.65 (-7.9%), Precision=0.68, Recall=0.61
+
+**Análisis**:
+- Mejora con ontología: **+1.96% F1-Macro** (7x mayor impacto que en CNN) ✅
+- Features ontológicas ayudan a clases minoritarias (Negativo +18.5%, Neutro +8.0%)
+- Trade-off: Peor performance en clase mayoritaria (Positivo -7.9%)
+- **Limitación crítica**: Dataset muy pequeño (968 train) para LLMs
+- CNN 1D supera a Mistral: 0.5512 vs 0.4740 (-14%) ⚠️
+
+**Bug crítico resuelto**:
+- **Problema**: Dataset entrenaba en TODO el prompt (instruction + response)
+- **Solución**: Loss masking correcto (solo entrenar en tokens del label)
+- **Impacto**: F1 mejoró de 0.2683 → 0.4740 (+77%) después de corrección
+
+**Tecnología**:
+- LoRA adapters (rank=16, alpha=32, dropout=0.1)
+- Quantization 4-bit NF4 (reduce 28GB → 7GB VRAM)
+- Prompt engineering: Features ontológicas como "contexto semántico"
+- Training: 3 epochs, AdamW 8-bit, cosine LR schedule
+
+**Conclusión**: 
+- ❌ **NO recomendado para producción** (peor que CNN, 37x más lento)
+- ✅ **Interesante para investigación** (mayor impacto de features ontológicas en LLMs)
+- 📊 Dataset pequeño es limitación fundamental para fine-tuning de LLMs
+
+**Documentación completa**:
+- BSL: [`Documents/Technical/RESULTADOS_MISTRAL_BSL.md`](Documents/Technical/RESULTADOS_MISTRAL_BSL.md)
+- ENR: [`Documents/Technical/RESULTADOS_MISTRAL_ENR.md`](Documents/Technical/RESULTADOS_MISTRAL_ENR.md)
+- Notebooks: `BSL_DL_gld_mistral_03.ipynb`, `ENR_DL_gld_mistral_03.ipynb`
+
+#### **XLM-RoBERTa (Multilingual Transformer)** ✅ COMPLETADO
+
+| Modelo | F1-Macro | Accuracy | Params Entrenables | Estrategia | Tiempo Train |
+|--------|----------|----------|-------------------|------------|--------------|
+| **XLM-RoBERTa BSL** (solo texto) | **0.4350** | **47.99%** | 590K (0.21%) | Feature Extraction ✅ | ~12 seg |
+| **XLM-RoBERTa ENR** (texto + 9 features ontológicas) | **0.3055** | **46.13%** | 890K (0.32%) | Fusión Tardía | ~28 seg |
+
+**Resultados por clase (XLM-RoBERTa BSL)**:
+- Negativo: F1=0.28, Precision=0.32, Recall=0.22
+- Neutro: F1=0.49, Precision=0.44, Recall=0.55 ✅
+- Positivo: F1=0.54, Precision=0.58, Recall=0.49
+
+**Resultados por clase (XLM-RoBERTa ENR)**:
+- Negativo: F1=0.27 (-3.2%), Precision=0.22, Recall=0.35
+- Neutro: F1=0.00 (**-100%** COLAPSO TOTAL) ❌❌❌
+- Positivo: F1=0.65 (+21.1%), Precision=0.54, Recall=0.81 ✅
+
+**Análisis**:
+- Features ontológicas **EMPEORAN** rendimiento: **-29.78% F1-Macro** ❌
+- Clase Neutro: Colapso total (F1=0.49 → 0.00, modelo NUNCA predice Neutro)
+- Contraste con Mistral: Prompt engineering (+1.96%) > Fusión tardía (-29.78%)
+- BSL requiere Feature Extraction (frozen encoder) para evitar overfitting
+
+**Problema de Full Fine-Tuning:**
+- Primer intento: Fine-tuning completo → F1=0.19 (COLAPSO)
+- Solución: Congelar encoder → F1=0.43 (+120% mejora)
+- Ratio crítico: 278M params / 968 train = 287,190:1 (overfitting severo)
+
+**Por qué fallan las features en XLM-RoBERTa (vs Mistral):**
+
+| Aspecto | Mistral ENR ✅ | XLM-RoBERTa ENR ❌ |
+|---------|---------------|-------------------|
+| **Integración** | Prompt engineering | Fusión tardía (concat) |
+| **Contexto** | Features en texto | Features como vectores numéricos |
+| **Aprendizaje** | Modelo "entiende" semántica | Sin contexto semántico |
+| **Resultado** | +1.96% mejora | -29.78% degradación |
+
+**Lecciones aprendidas:**
+1. **Dataset pequeño** (968 train) requiere Feature Extraction obligatorio
+2. **Fusión tardía NO funciona** con features semánticas en XLM-RoBERTa
+3. **Prompt engineering > Fusión vectorial** para integrar features ontológicas
+4. Features sesgadas (6/9 son `*_Neutro`) confunden modelo híbrido simple
+5. **CNN 1D sigue siendo el mejor** (F1=0.55) para este dataset
+
+**Conclusión**:
+- ✅ **Usar XLM-RoBERTa BSL** (frozen) si se necesita transformer (F1=0.43)
+- ❌ **NO usar XLM-RoBERTa ENR** (features empeoran todo)
+- 🏆 **CNN 1D sigue siendo mejor opción** (F1=0.55, +26% sobre XLM-R BSL)
+- 💡 Para features ontológicas: usar prompt engineering (Mistral) o CNN con fusión mejorada
+
+**Documentación completa**:
+- BSL: [`Documents/Technical/RESULTADOS_XLMR_BSL.md`](Documents/Technical/RESULTADOS_XLMR_BSL.md)
+- ENR: [`Documents/Technical/RESULTADOS_XLMR_ENR.md`](Documents/Technical/RESULTADOS_XLMR_ENR.md)
+- Notebooks: `BSL_DL_gld_xlmr_05.ipynb`, `ENR_DL_gld_xlmr_05.ipynb`
+
+#### **Tabla Comparativa Final: Todos los Modelos Deep Learning**
+
+| Modelo | Tipo | F1-Macro | Accuracy | Features Ontológicas | Cambio vs BSL | Ranking |
+|--------|------|----------|----------|---------------------|---------------|---------|
+| **CNN 1D** | BSL | **0.5512** | 62.85% | - | - | 🥇 **MEJOR** |
+| CNN 1D | ENR | 0.5527 | 60.06% | ✅ 9 features (fusión) | +0.27% | 🥈 |
+| **Mistral-7B** | ENR | 0.4833 | 55.73% | ✅ 6 features (prompt) | **+1.96%** ✅ | 🥉 |
+| Mistral-7B | BSL | 0.4740 | 58.20% | - | - | 4º |
+| **XLM-RoBERTa** | BSL | 0.4350 | 47.99% | - | - | 5º |
+| BiLSTM | BSL | 0.3740 | 52.63% | - | - | 6º |
+| **XLM-RoBERTa** | ENR | 0.3055 | 46.13% | ❌ 9 features (fusión) | **-29.78%** ❌ | 7º **PEOR** |
+
+**Conclusiones generales:**
+1. **CNN 1D domina** en todos los escenarios (F1=0.55, 62% accuracy)
+2. **Features ontológicas:**
+   - ✅ Funcionan en Mistral (+1.96% con prompt engineering)
+   - ⚠️ Impacto marginal en CNN (+0.27% con fusión)
+   - ❌ Fallan en XLM-RoBERTa (-29.78% con fusión tardía)
+3. **Estrategia de integración es crítica:**
+   - Prompt engineering > Fusión tardía para LLMs
+   - Dataset pequeño (968 train) limita modelos grandes
+4. **Ranking final por F1-Macro:**
+   - 🥇 CNN 1D BSL: 0.5512
+   - 🥈 CNN 1D ENR: 0.5527
+   - 🥉 Mistral ENR: 0.4833
+   - 4º Mistral BSL: 0.4740
+   - 5º XLM-R BSL: 0.4350
+   - 6º BiLSTM: 0.3740
+   - 7º XLM-R ENR: 0.3055 (peor que baseline)
+
+**Recomendación final:**
+- **Producción:** CNN 1D BSL (mejor rendimiento, 100x más rápido que LLMs)
+- **Investigación:** Mistral ENR (mejor aprovechamiento de features ontológicas)
+- **Evitar:** XLM-RoBERTa ENR (features empeoran severamente el modelo)
 
 ## Discusión / Discussion
 

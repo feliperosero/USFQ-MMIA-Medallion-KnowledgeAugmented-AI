@@ -47,9 +47,9 @@
       "rr-shapes"
     ]
   },
-  "vocabulary_size": 4647,
-  "total_features": 4684,
-  "tfidf_features": 4647,
+  "vocabulary_size": 4593,
+  "total_features": 4630,
+  "tfidf_features": 4593,
   "ontology_features_count": 37,
   "train_samples": 968,
   "val_samples": 323,

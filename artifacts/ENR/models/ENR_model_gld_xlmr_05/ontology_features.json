@@ -1,0 +1,14 @@
+{
+  "ontology_features": [
+    "ont_domain_score",
+    "ont_total_neutro_mentions",
+    "ont_InteligenciaArtificial_Neutro",
+    "ont_count_domain_concepts",
+    "ont_AprendizajeAutomatico_Neutro",
+    "ont_Tecnologia_Neutro",
+    "ont_Datos_Neutro",
+    "ont_Futuro_Neutro",
+    "ont_Robot_Neutro"
+  ],
+  "num_features": 9
+}

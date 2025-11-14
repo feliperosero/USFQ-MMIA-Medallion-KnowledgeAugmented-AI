@@ -1,0 +1,27 @@
+{
+  "model_name": "ENR_model_gld_mistral_03",
+  "dataset": "gold_enriched_ontology",
+  "test_accuracy": 0.5572755417956656,
+  "test_f1_macro": 0.48327916790050346,
+  "test_f1_weighted": 0.5477108588787197,
+  "test_precision_macro": 0.5748254707002327,
+  "test_recall_macro": 0.47921390778533635,
+  "confusion_matrix": [
+    [
+      9,
+      31,
+      9
+    ],
+    [
+      3,
+      72,
+      37
+    ],
+    [
+      3,
+      60,
+      99
+    ]
+  ],
+  "classification_report": "              precision    recall  f1-score   support\n\n    Negativo     0.6000    0.1837    0.2812        49\n      Neutro     0.4417    0.6429    0.5236       112\n    Positivo     0.6828    0.6111    0.6450       162\n\n    accuracy                         0.5573       323\n   macro avg     0.5748    0.4792    0.4833       323\nweighted avg     0.5866    0.5573    0.5477       323\n"
+}

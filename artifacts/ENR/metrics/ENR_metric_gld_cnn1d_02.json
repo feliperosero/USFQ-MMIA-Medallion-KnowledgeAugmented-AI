@@ -1,0 +1,88 @@
+{
+  "model": "CNN1D_ENR",
+  "version": "v01",
+  "layer": "gold",
+  "type": "enriched",
+  "test_metrics": {
+    "loss": 1.191122551759084,
+    "accuracy": 0.6006191950464397,
+    "f1_macro": 0.5526608309829687,
+    "precision": [
+      0.4666666666666667,
+      0.5188679245283019,
+      0.686046511627907
+    ],
+    "recall": [
+      0.42857142857142855,
+      0.49107142857142855,
+      0.7283950617283951
+    ],
+    "f1_per_class": [
+      0.44680851063829785,
+      0.5045871559633027,
+      0.7065868263473054
+    ],
+    "support": [
+      49,
+      112,
+      162
+    ]
+  },
+  "hyperparameters": {
+    "embedding_dim": 300,
+    "num_filters": 128,
+    "kernel_sizes": [
+      3,
+      4,
+      5
+    ],
+    "ont_dim": 9,
+    "ont_features": [
+      "ont_total_negativo_mentions",
+      "ont_InteligenciaArtificial_Negativo",
+      "ont_domain_density",
+      "ont_Robot_Negativo",
+      "ont_total_positivo_mentions",
+      "ont_InteligenciaArtificial_Neutro",
+      "ont_Datos_Negativo",
+      "ont_Innovacion_Neutro",
+      "ont_Automatizacion_Negativo"
+    ],
+    "dropout": 0.5,
+    "max_len": 246,
+    "vocab_size": 4817,
+    "batch_size": 32,
+    "learning_rate": 0.001,
+    "num_epochs": 20,
+    "best_epoch": 12
+  },
+  "dataset": {
+    "train_size": 968,
+    "val_size": 323,
+    "test_size": 323,
+    "num_classes": 3,
+    "class_names": [
+      "Negativo",
+      "Neutro",
+      "Positivo"
+    ]
+  },
+  "confusion_matrix": [
+    [
+      21,
+      17,
+      11
+    ],
+    [
+      14,
+      55,
+      43
+    ],
+    [
+      10,
+      34,
+      118
+    ]
+  ],
+  "timestamp": "2025-11-14T12:14:38.161495"
+}

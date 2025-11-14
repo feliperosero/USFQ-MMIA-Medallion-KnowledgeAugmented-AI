@@ -1,0 +1,63 @@
+{
+  "best_global_step": 2,
+  "best_metric": 0.2235939643347051,
+  "best_model_checkpoint": "/home/froserop/tesis/artifacts/BSL/models/BSL_model_gld_xlmr_05_v2/checkpoint-2",
+  "epoch": 1.0,
+  "eval_steps": 500,
+  "global_step": 2,
+  "is_hyper_param_search": false,
+  "is_local_process_zero": true,
+  "is_world_process_zero": true,
+  "log_history": [
+    {
+      "epoch": 0.5,
+      "grad_norm": 1.1654398441314697,
+      "learning_rate": 0.0,
+      "loss": 1.1109,
+      "step": 1
+    },
+    {
+      "epoch": 1.0,
+      "eval_accuracy": 0.5046439628482973,
+      "eval_f1_macro": 0.2235939643347051,
+      "eval_f1_weighted": 0.33850603269247925,
+      "eval_loss": 1.1128548383712769,
+      "eval_precision_macro": 0.16821465428276575,
+      "eval_recall_macro": 0.3333333333333333,
+      "eval_runtime": 0.6352,
+      "eval_samples_per_second": 508.478,
+      "eval_steps_per_second": 1.574,
+      "step": 2
+    }
+  ],
+  "logging_steps": 5,
+  "max_steps": 12,
+  "num_input_tokens_seen": 0,
+  "num_train_epochs": 6,
+  "save_steps": 500,
+  "stateful_callbacks": {
+    "EarlyStoppingCallback": {
+      "args": {
+        "early_stopping_patience": 3,
+        "early_stopping_threshold": 0.0
+      },
+      "attributes": {
+        "early_stopping_patience_counter": 0
+      }
+    },
+    "TrainerControl": {
+      "args": {
+        "should_epoch_stop": false,
+        "should_evaluate": false,
+        "should_log": false,
+        "should_save": true,
+        "should_training_stop": false
+      },
+      "attributes": {}
+    }
+  },
+  "total_flos": 127346894180352.0,
+  "train_batch_size": 256,
+  "trial_name": null,
+  "trial_params": null
+}

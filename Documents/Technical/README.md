@@ -85,6 +85,33 @@ ont_cols = [col for col in df.columns if col.startswith('ont_')]
 
 ## 🔬 Análisis y Decisiones Técnicas
 
+#### **[RESUMEN_IMPLEMENTACION_CNN1D.md](./RESUMEN_IMPLEMENTACION_CNN1D.md)** ⭐ **NUEVO**
+> **Implementación completa de modelos CNN 1D para sentiment analysis**
+
+**Contenido**:
+- ✅ Arquitectura Kim (2014): CNN multi-kernel (kernels 3,4,5)
+- ✅ Notebooks BSL y ENR implementados
+- ✅ Comparación CNN vs BiLSTM (velocidad, captura secuencial, interpretabilidad)
+- ✅ Resultados BSL: F1-macro=0.5512, Acc=62.85% (9 epochs, ~7s)
+- ✅ Hiperparámetros alineados con literatura
+- ✅ Fundamento teórico completo (Kim 2014, Zhang & Wallace 2017)
+- ✅ Features ontológicas Top 9 integradas
+- ✅ Visualizaciones y métricas detalladas
+
+**Para quién**:
+- 👨‍💻 Desarrolladores implementando modelos DL
+- 🔬 Investigadores en NLP y sentiment analysis
+- 📊 Data Scientists comparando arquitecturas CNN vs RNN
+
+**Resultados destacados**:
+```
+CNN 1D Baseline (BSL):
+- F1-Macro: 0.5512 | Accuracy: 62.85%
+- Entrenamiento: 9 epochs, ~7 segundos (GPU H200)
+- Parámetros: 1.87M
+- Ventaja: 100x más rápido que BiLSTM
+```
+
 #### **[dataset-silver-eda.md](./dataset-silver-eda.md)**
 > **Análisis exploratorio del dataset Silver**
 
@@ -121,6 +148,88 @@ ont_cols = [col for col in df.columns if col.startswith('ont_')]
 - XLM-RoBERTa, mBERT, SetFit
 - Métricas de evaluación (F1-macro, precision, recall)
 - Análisis de performance
+
+---
+
+### 🧠 Implementaciones Deep Learning
+
+#### **[RESUMEN_IMPLEMENTACION_CNN1D.md](./RESUMEN_IMPLEMENTACION_CNN1D.md)** ⭐ **COMPLETADO**
+> **Documentación completa: CNN 1D Baseline y Enriched**
+
+**Contenido**:
+- ✅ Notebooks creados: BSL_DL_gld_cnn1d_02 y ENR_DL_gld_cnn1d_02
+- ✅ Arquitectura CNN 1D (Kim 2014): Multi-kernel [3,4,5]
+- ✅ Diferencias CNN vs BiLSTM (tabla comparativa)
+- ✅ Hiperparámetros y configuración
+- ✅ Features ontológicas Top 9 integradas
+- ✅ Resultados completos BSL y ENR
+- ✅ Análisis comparativo: +0.27% F1 con ontología
+- ✅ Sustento bibliográfico (Kim 2014, Zhang 2017)
+- ✅ Recomendaciones para producción
+
+**Resultados**:
+- CNN BSL: F1=0.5512, Acc=62.85%, ~7 seg
+- CNN ENR: F1=0.5527, Acc=60.06%, ~12 seg
+- Mejora con ontología: +0.27% F1 (marginal)
+- Clase Neutro: +13.2% F1 ✅ | Clase Positivo: -7.4% F1 ⚠️
+
+**Para quién**:
+- 🔬 Investigadores comparando arquitecturas DL
+- 📊 Data Scientists evaluando CNN para sentiment analysis
+- 👨‍💻 Desarrolladores implementando modelos en producción
+
+#### **[RESUMEN_IMPLEMENTACION_MISTRAL.md](./RESUMEN_IMPLEMENTACION_MISTRAL.md)** ⭐ **NUEVO - FASE 2**
+> **Implementación Mistral-7B con LoRA fine-tuning para sentiment analysis**
+
+**Contenido**:
+- ✅ Notebook creado: BSL_DL_gld_mistral_03.ipynb
+- ✅ Arquitectura Mistral-7B (7 billion parámetros)
+- ✅ LoRA fine-tuning (rank=16, alpha=32)
+- ✅ Quantization 4-bit NF4 (~7-8 GB VRAM)
+- ✅ Prompt engineering para clasificación de sentimiento
+- ✅ Hiperparámetros optimizados para GPU H200
+- ✅ Sustento bibliográfico (Jiang 2023, Hu 2021 LoRA, Dettmers 2023 QLoRA)
+- ✅ Comparación vs CNN/BiLSTM (contexto largo, multilingüe, transfer learning)
+- ⏳ Pendiente: Ejecutar notebook (~15-20 min)
+
+**Arquitectura destacada**:
+- Mistral-7B-Instruct-v0.2 (32 decoder layers)
+- Sliding Window Attention (hasta 32k tokens)
+- Grouped-Query Attention (reduce memoria)
+- LoRA adapters (~70M params entrenables = 1% del total)
+
+**Ventajas sobre CNN/BiLSTM**:
+- Contexto largo: 32k tokens vs 246 (CNN)
+- Multilingüe nativo (ES/EN)
+- Zero-shot y few-shot capability
+- Transfer learning superior
+- F1 esperado: 0.62-0.65 (vs 0.55 CNN)
+
+**Para quién**:
+- 🔬 Investigadores en LLMs y sentiment analysis
+- 📊 Data Scientists evaluando modelos transformer
+- 👨‍💻 Desarrolladores con GPU disponible (≥8GB VRAM)
+
+#### **[RESULTADOS_CNN1D_BSL.md](./RESULTADOS_CNN1D_BSL.md)**
+> **Resumen ejecutivo: CNN 1D Baseline (solo texto)**
+
+**Contenido**:
+- Métricas detalladas por clase
+- Matriz de confusión y análisis de errores
+- Observaciones de overfitting (Train F1=0.98 vs Val=0.55)
+- Comparación con literatura (Kim 2014: 81.5% MR dataset)
+- Velocidad: ~7 segundos (9 epochs, NVIDIA H200)
+
+#### **[RESULTADOS_CNN1D_ENR.md](./RESULTADOS_CNN1D_ENR.md)** ⭐ **NUEVO**
+> **Resumen ejecutivo: CNN 1D + Features Ontológicas**
+
+**Contenido**:
+- Métricas test: F1=0.5527, Acc=60.06%
+- Comparación vs BSL: +0.27% F1-Macro
+- Análisis de impacto por clase (Neutro +13%, Positivo -7%)
+- Interpretación: CNN no aprovecha features globales
+- Recomendaciones: BiLSTM mejor para fusión ontología
+- Conclusión: BSL preferible para producción (más simple, rápido)
 
 ---
 
@@ -161,6 +270,8 @@ Contenido:
 1. Empieza con: [GUIA_USO_DATASET_GOLD_v05.md](./GUIA_USO_DATASET_GOLD_v05.md)
 2. Contexto: [DOCUMENTACION_ONTOLOGIA_v04.md](./DOCUMENTACION_ONTOLOGIA_v04.md)
 3. Modelado: [models-comparison.md](./models-comparison.md)
+4. Deep Learning: [RESUMEN_IMPLEMENTACION_CNN1D.md](./RESUMEN_IMPLEMENTACION_CNN1D.md)
+5. Resultados CNN: [RESULTADOS_CNN1D_BSL.md](./RESULTADOS_CNN1D_BSL.md) y [RESULTADOS_CNN1D_ENR.md](./RESULTADOS_CNN1D_ENR.md)
 
 ### Por Tema
 
@@ -169,11 +280,20 @@ Contenido:
 - [data-schemas.md](./data-schemas.md)
 - [dataset-silver-eda.md](./dataset-silver-eda.md)
 
+**🧠 Deep Learning**:
+- [RESUMEN_IMPLEMENTACION_CNN1D.md](./RESUMEN_IMPLEMENTACION_CNN1D.md) ← **CNN 1D (COMPLETADO)**
+- [RESUMEN_IMPLEMENTACION_MISTRAL.md](./RESUMEN_IMPLEMENTACION_MISTRAL.md) ← **Mistral-7B (NUEVO - FASE 2)**
+- [RESULTADOS_CNN1D_BSL.md](./RESULTADOS_CNN1D_BSL.md) ← **CNN Baseline**
+- [RESULTADOS_CNN1D_ENR.md](./RESULTADOS_CNN1D_ENR.md) ← **CNN Enriched**
+- [models-comparison.md](./models-comparison.md) ← **Comparación ML/DL**
+
 **🧬 Ontología**:
 - [DOCUMENTACION_ONTOLOGIA_v04.md](./DOCUMENTACION_ONTOLOGIA_v04.md) ← **PRINCIPAL**
 - [Ontology/](./Ontology/)
 
 **🤖 Modelos ML/DL**:
+- [RESUMEN_IMPLEMENTACION_MISTRAL.md](./RESUMEN_IMPLEMENTACION_MISTRAL.md) ← **Mistral-7B (FASE 2 - NUEVO)**
+- [RESUMEN_IMPLEMENTACION_CNN1D.md](./RESUMEN_IMPLEMENTACION_CNN1D.md) ← **CNN 1D (FASE 2)**
 - [models-comparison.md](./models-comparison.md)
 - [class-weight-balanced-decision.md](./class-weight-balanced-decision.md)
 

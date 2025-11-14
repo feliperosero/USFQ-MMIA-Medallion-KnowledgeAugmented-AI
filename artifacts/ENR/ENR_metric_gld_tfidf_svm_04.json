@@ -1,0 +1,21 @@
+{
+  "model_name": "LinearSVC_Enriched",
+  "dataset": "gold_enriched_ontology.parquet",
+  "n_train": 968,
+  "n_test": 323,
+  "f1_macro": 0.5613236822914242,
+  "tfidf_features": 5000,
+  "ontology_features": 9,
+  "total_features": 5009,
+  "ontology_features_selected": [
+    "ont_total_negativo_mentions",
+    "ont_InteligenciaArtificial_Negativo",
+    "ont_domain_density",
+    "ont_Robot_Negativo",
+    "ont_total_positivo_mentions",
+    "ont_InteligenciaArtificial_Neutro",
+    "ont_Datos_Negativo",
+    "ont_Innovacion_Neutro",
+    "ont_Automatizacion_Negativo"
+  ]
+}
