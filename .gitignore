@@ -34,6 +34,9 @@ data/reports/*.png
 models/*.pkl
 models/*.joblib
 
+# LLaMA 3 and other large models - Exclude entire src/models/ directory
+src/models/
+
 # Large model files (>100MB) - Use Git LFS or exclude from repo
 *.safetensors
 *.bin
@@ -42,6 +45,8 @@ models/*.joblib
 *.onnx
 *.pkl.zst
 *.joblib.zst
+*.gguf
+*.ggml
 
 # ML/DL model artifacts (large files)
 artifacts/*/models/*/*.safetensors

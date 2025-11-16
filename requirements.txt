@@ -45,3 +45,11 @@ black>=24.3.0
 flake8>=7.0.0
 isort>=5.13.0
 nbqa>=1.8.0
+
+# RAG y LLaMA 3
+llama-cpp-python>=0.2.0  # LLaMA 3 inference
+faiss-cpu>=1.7.4  # Vector store (o faiss-gpu para GPU)
+langchain>=0.1.0  # RAG pipeline
+langchain-community>=0.0.20  # Community integrations
+chromadb>=0.4.0  # Alternative vector store (opcional)
+tiktoken>=0.5.0  # Tokenización para LLMs

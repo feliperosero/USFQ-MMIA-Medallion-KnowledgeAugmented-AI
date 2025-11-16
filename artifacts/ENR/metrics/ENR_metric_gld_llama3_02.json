@@ -1,0 +1,82 @@
+{
+  "model_name": "ENR_RAG_gld_llama3_02",
+  "version": "v02_optimized",
+  "model_type": "llama3_8b_instruct_with_ontology_optimized",
+  "approach": "rag_enriched_v02",
+  "dataset": "gold_enriched_ontology",
+  "split": "test",
+  "num_samples": 323,
+  "timestamp": "2025-11-15T20:37:29.277355",
+  "config": {
+    "llm_model": "/home/froserop/tesis/src/models/LLaMA3/llama-3-8b-instruct.Q4_K_M.gguf",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "max_tokens": 512,
+    "temp_conservative": 0.1,
+    "temp_exploratory": 0.3,
+    "top_p": 0.9,
+    "top_k_triples": 10,
+    "max_context_length": 500,
+    "seed": 42
+  },
+  "optimizations_v02": {
+    "few_shot_prompting": true,
+    "chain_of_thought": true,
+    "adaptive_temperature": true,
+    "specialized_filtering": "70% sentiment / 30% domain",
+    "top_k_doubled": "5 → 10 triples",
+    "context_expanded": "300 → 500 chars"
+  },
+  "ontology": {
+    "files": [
+      "rr-core.ttl",
+      "rr-domain.ttl",
+      "rr-sentiment.ttl"
+    ],
+    "total_triples": 388,
+    "sentiment_triples": 17,
+    "domain_triples": 371,
+    "index_type": "FAISS-L2",
+    "embedding_dim": 384
+  },
+  "test_accuracy": 0.33126934984520123,
+  "test_f1_macro": 0.20685692038463907,
+  "test_f1_weighted": 0.22483578339357266,
+  "test_precision_macro": 0.2737954019092809,
+  "test_recall_macro": 0.3140117157974301,
+  "confusion_matrix": [
+    [
+      1,
+      46,
+      2
+    ],
+    [
+      5,
+      97,
+      10
+    ],
+    [
+      15,
+      138,
+      9
+    ]
+  ],
+  "classification_report": "              precision    recall  f1-score   support\n\n    Negativo     0.0476    0.0204    0.0286        49\n      Neutro     0.3452    0.8661    0.4936       112\n    Positivo     0.4286    0.0556    0.0984       162\n\n    accuracy                         0.3313       323\n   macro avg     0.2738    0.3140    0.2069       323\nweighted avg     0.3419    0.3313    0.2248       323\n",
+  "predictions_distribution": {
+    "NEGATIVO": 21,
+    "NEUTRO": 281,
+    "POSITIVO": 21
+  },
+  "comparison_vs_v01": {
+    "v01_f1_macro": 0.2644542685921996,
+    "v02_f1_macro": 0.20685692038463907,
+    "improvement_absolute": -0.057597348207560545,
+    "improvement_percent": -21.779700707489148
+  },
+  "comparison_vs_bsl": {
+    "bsl_f1_macro": 0.24802874177984194,
+    "v02_f1_macro": 0.20685692038463907,
+    "improvement_absolute": -0.04117182139520287,
+    "improvement_percent": -16.599617084599117
+  },
+  "notes": "ENR v02 OPTIMIZADO: Few-Shot + CoT + Temp Adaptativa + Filtrado Especializado + Top-K=10"
+}
