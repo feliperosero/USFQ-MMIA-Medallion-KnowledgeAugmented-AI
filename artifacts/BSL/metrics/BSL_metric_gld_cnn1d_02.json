@@ -1,0 +1,76 @@
+{
+  "model": "CNN1D_BSL",
+  "version": "v01",
+  "layer": "gold",
+  "type": "baseline",
+  "test_metrics": {
+    "loss": 0.9278334180514017,
+    "accuracy": 0.628482972136223,
+    "f1_macro": 0.5511998634579279,
+    "precision": [
+      0.4782608695652174,
+      0.5492957746478874,
+      0.6893203883495146
+    ],
+    "recall": [
+      0.41509433962264153,
+      0.375,
+      0.8554216867469879
+    ],
+    "f1_per_class": [
+      0.4444444444444444,
+      0.44571428571428573,
+      0.7634408602150538
+    ],
+    "support": [
+      53,
+      104,
+      166
+    ]
+  },
+  "hyperparameters": {
+    "embedding_dim": 300,
+    "num_filters": 128,
+    "kernel_sizes": [
+      3,
+      4,
+      5
+    ],
+    "dropout": 0.5,
+    "max_len": 253,
+    "vocab_size": 4700,
+    "batch_size": 32,
+    "learning_rate": 0.001,
+    "num_epochs": 20,
+    "best_epoch": 4
+  },
+  "dataset": {
+    "train_size": 968,
+    "val_size": 323,
+    "test_size": 323,
+    "num_classes": 3,
+    "class_names": [
+      "Negativo",
+      "Neutro",
+      "Positivo"
+    ]
+  },
+  "confusion_matrix": [
+    [
+      22,
+      15,
+      16
+    ],
+    [
+      17,
+      39,
+      48
+    ],
+    [
+      7,
+      17,
+      142
+    ]
+  ],
+  "timestamp": "2025-11-14T12:04:26.820509"
+}

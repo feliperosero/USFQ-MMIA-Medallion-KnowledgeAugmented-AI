@@ -1,0 +1,38 @@
+{
+  "validation": {
+    "accuracy": 0.5882352941176471,
+    "f1_macro": 0.5441580137214593,
+    "f1_weighted": 0.5877979629796628,
+    "f1_class_0": 0.417910447761194,
+    "f1_class_1": 0.5524475524475524,
+    "f1_class_2": 0.6621160409556314
+  },
+  "test": {
+    "accuracy": 0.5696594427244582,
+    "f1_macro": 0.5250038382125509,
+    "f1_weighted": 0.5685391036522618,
+    "f1_class_0": 0.39436619718309857,
+    "f1_class_1": 0.5390070921985816,
+    "f1_class_2": 0.6416382252559727
+  },
+  "training": {
+    "time_seconds": 157.348895072937,
+    "samples_per_second": 6.151933889026017,
+    "num_epochs": 1,
+    "num_iterations": 20
+  },
+  "metadata": {
+    "model": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+    "model_type": "SetFit",
+    "technique": "Contrastive Learning + Few-Shot",
+    "num_labels": 3,
+    "label_names": [
+      "negativo",
+      "neutral",
+      "positivo"
+    ],
+    "seed": 42,
+    "created_at": "2025-11-10T17:08:01.195045",
+    "paper": "Tunstall et al. (2022) - Efficient Few-Shot Learning Without Prompts"
+  }
+}

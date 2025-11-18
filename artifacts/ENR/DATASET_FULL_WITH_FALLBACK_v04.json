@@ -1,0 +1,40 @@
+{
+  "metadata": {
+    "timestamp": "2025-11-11T22:08:15.291717",
+    "script": "build_full_dataset_with_fallback.py",
+    "source_dataset": "data/gold/gold_enriched_ontology_v04.parquet",
+    "output_dataset": "artifacts/ENR/DATASET_FULL_WITH_FALLBACK_v04.parquet"
+  },
+  "dataset_stats": {
+    "total_rows": 1614,
+    "total_columns": 51,
+    "file_size_mb": 0.47278594970703125
+  },
+  "column_breakdown": {
+    "metadata_columns": 2,
+    "baseline_columns": 12,
+    "ontology_columns": 37
+  },
+  "fallback_stats": {
+    "rows_with_ontology": 420,
+    "rows_without_ontology": 1194,
+    "fallback_pct": 73.97769516728624,
+    "fallback_explanation": "Filas sin detección ontológica (ont_* = 0) usan solo features baseline. El pipeline de modelado debe vectorizar texto y concatenar con ont_* (ceros o valores)."
+  },
+  "usage_notes": {
+    "modeling_pipeline": [
+      "1. Cargar DATASET_FULL_WITH_FALLBACK_v04.parquet",
+      "2. Separar features: baseline + ontology",
+      "3. Vectorizar texto (TF-IDF/embeddings) si necesario",
+      "4. Concatenar: X_final = [X_text, X_baseline, X_onto]",
+      "5. Entrenar modelo (todas las filas incluidas)"
+    ],
+    "fallback_behavior": "Filas con fallback_pct (sin ontología) tendrán ont_* = 0. El modelo aprenderá a usar features baseline cuando ontología no está disponible."
+  },
+  "validation": {
+    "no_data_loss": true,
+    "original_rows": 1614,
+    "final_rows": 1614,
+    "rows_lost": 0
+  }
+}

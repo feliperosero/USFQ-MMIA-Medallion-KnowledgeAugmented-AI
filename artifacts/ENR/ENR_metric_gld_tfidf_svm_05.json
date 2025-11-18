@@ -1,0 +1,12 @@
+{
+  "model_name": "LinearSVC_Enriched_v02",
+  "dataset": "gold_enriched_ontology.parquet",
+  "n_train": 968,
+  "n_test": 323,
+  "f1_macro": 0.5648546658208494,
+  "max_features": 10000,
+  "tfidf_features": 10000,
+  "ontology_features": 9,
+  "total_features": 10009,
+  "version": "v02"
+}

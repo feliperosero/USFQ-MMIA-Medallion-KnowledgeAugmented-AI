@@ -1,0 +1,58 @@
+{
+  "model_name": "XGBoost_Enriched",
+  "dataset": "gold_enriched_ontology.parquet",
+  "n_train": 968,
+  "n_test": 323,
+  "f1_macro": 0.5425577313762968,
+  "n_estimators": 300,
+  "max_depth": 6,
+  "learning_rate": 0.1,
+  "subsample": 0.8,
+  "colsample_bytree": 0.8,
+  "tfidf_features": 10000,
+  "ontology_features": 37,
+  "total_features": 10009,
+  "ontology_coverage": 92.25526641883519,
+  "top_ont_features": [
+    {
+      "feature": "ont_total_negativo_mentions",
+      "importance": 0.006395632866770029
+    },
+    {
+      "feature": "ont_InteligenciaArtificial_Negativo",
+      "importance": 0.00515119731426239
+    },
+    {
+      "feature": "ont_Datos_Neutro",
+      "importance": 0.0034397791605442762
+    },
+    {
+      "feature": "ont_Robot_Neutro",
+      "importance": 0.002411506837233901
+    },
+    {
+      "feature": "ont_AprendizajeAutomatico_Neutro",
+      "importance": 0.0019303772132843733
+    },
+    {
+      "feature": "ont_InteligenciaArtificial_Neutro",
+      "importance": 0.0017574798548594117
+    },
+    {
+      "feature": "ont_Innovacion_Neutro",
+      "importance": 0.0013341557933017612
+    },
+    {
+      "feature": "ont_total_positivo_mentions",
+      "importance": 0.0010581578826531768
+    },
+    {
+      "feature": "ont_domain_density",
+      "importance": 0.001023637130856514
+    },
+    {
+      "feature": "ont_Etica_Neutro",
+      "importance": 0.0008990905480459332
+    }
+  ]
+}

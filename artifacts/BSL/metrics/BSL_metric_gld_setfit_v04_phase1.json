@@ -1,0 +1,52 @@
+{
+  "version": "v04_phase1",
+  "model": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+  "optimization": "phase1",
+  "best_hyperparameters": {
+    "num_epochs": 2,
+    "body_learning_rate": 0.0005,
+    "batch_size": 32,
+    "num_iterations": 20,
+    "max_iter": 200,
+    "solver": "newton-cg"
+  },
+  "test": {
+    "f1_macro": 0.5497413864425444,
+    "accuracy": 0.6160990712074303,
+    "f1_per_class": {
+      "negativo": 0.35443037974683544,
+      "neutral": 0.5823754789272031,
+      "positivo": 0.7124183006535948
+    }
+  },
+  "comparison": {
+    "original": {
+      "f1_macro": 0.5250038382125509,
+      "accuracy": 0.5696594427244582,
+      "training_time": 157.58402562141418
+    },
+    "phase1": {
+      "f1_macro": 0.5497413864425444,
+      "accuracy": 0.6160990712074303,
+      "training_time": 192.37658143043518,
+      "improvement_vs_original": 0.024737548229993522
+    },
+    "hpo": {
+      "f1_macro": 0.492848158131177,
+      "accuracy": 0.5572755417956656,
+      "training_time": 338.13969373703003,
+      "hpo_time": 4906.460225105286,
+      "total_time": 5244.599918842316,
+      "improvement_vs_original": -0.03215568008137393,
+      "trials": 20
+    },
+    "vs_ml_baseline": {
+      "ml_f1": 0.554,
+      "best_setfit_f1": 0.5497413864425444,
+      "difference": -0.004258613557455604,
+      "surpassed": false,
+      "relative_improvement": -0.7687028082049826
+    }
+  },
+  "verdict": "Fase 1 mejor que HPO"
+}

@@ -13,10 +13,10 @@ else
     ENV_CMD :=
 endif
 
-venv:
+install-dependences:
 	python -m venv .venv && . .venv/bin/activate && pip install -U pip && pip install -r requirements.txt
 
-ingest:
+bronze:
 	@echo "🚀 Iniciando proceso de ingesta de datos..."
 	$(ENV_CMD) $(PYTHON_EXE) -m src.ingest
 	@echo "✅ Proceso de ingesta completado"
@@ -26,72 +26,147 @@ silver:
 	$(ENV_CMD) $(PYTHON_EXE) -m src.silver
 	@echo "✅ Procesamiento Silver completado"
 
-features:
-	@echo "⚙️ Generando características Gold..."
-	$(ENV_CMD) $(PYTHON_EXE) -m src.gold_features
+gold:
+	@echo "⚙️ Procesando datos en la zona Gold con enriquecimiento ontológico..."
+	$(ENV_CMD) $(PYTHON_EXE) -m src.gold_enrichment
 	@echo "✅ Características Gold generadas"
 
-semantic-check:
-	@echo "🔄 Ejecutando pipeline de validación semántica completo..."
-	$(ENV_CMD) $(PYTHON_EXE) src/ontology/rdf_generator.py
-	$(ENV_CMD) $(PYTHON_EXE) scripts/ontology/validate-ontology.py
-	$(ENV_CMD) $(PYTHON_EXE) src/quality/oquare_metrics.py
-	$(ENV_CMD) $(PYTHON_EXE) src/ontology/sparql_queries.py
-	@echo "✅ Pipeline de validación semántica completado exitosamente"
+# ============================================================================
+# MODELOS BASELINE (BSL)
+# ============================================================================
 
-predict_A:
-	@echo "🎯 Ejecutando predicción del Modelo A..."
-	$(ENV_CMD) $(PYTHON_EXE) -m src.predict_A
-	@echo "✅ Predicción Modelo A completada"
+# Modelos ML Baseline
+bsl-ml-lr:
+	@echo "🤖 Ejecutando BSL: Logistic Regression..."
+	$(ENV_CMD) jupyter nbconvert --to notebook --execute notebooks/BSL_ML_gld_tfidf_lr_01.ipynb --inplace
+	@echo "✅ BSL Logistic Regression completado"
 
-predict_B:
-	@echo "🎯 Ejecutando predicción del Modelo B..."
-	$(ENV_CMD) $(PYTHON_EXE) -m src.predict_B
-	@echo "✅ Predicción Modelo B completada"
+bsl-ml-rf:
+	@echo "🤖 Ejecutando BSL: Random Forest..."
+	$(ENV_CMD) jupyter nbconvert --to notebook --execute notebooks/BSL_ML_gld_tfidf_rf_02.ipynb --inplace
+	@echo "✅ BSL Random Forest completado"
 
-metrics:
-	@echo "📊 Calculando métricas comparativas..."
-	$(ENV_CMD) $(PYTHON_EXE) -m src.metrics_ab
-	@echo "✅ Métricas calculadas"
+bsl-ml-xgb:
+	@echo "🤖 Ejecutando BSL: XGBoost..."
+	$(ENV_CMD) jupyter nbconvert --to notebook --execute notebooks/BSL_ML_gld_tfidf_xgb_03.ipynb --inplace
+	@echo "✅ BSL XGBoost completado"
 
-all_once: ingest silver features predict_A predict_B metrics
+bsl-ml-svm:
+	@echo "🤖 Ejecutando BSL: SVM..."
+	$(ENV_CMD) jupyter nbconvert --to notebook --execute notebooks/BSL_ML_gld_tfidf_svm_04.ipynb --inplace
+	@echo "✅ BSL SVM completado"
 
-notebook:
-	@echo "📓 Abriendo Jupyter Lab..."
-	$(ENV_CMD) $(PYTHON_EXE) -m jupyter lab
+# Modelos DL Baseline
+bsl-dl-bilstm:
+	@echo "🧠 Ejecutando BSL: BiLSTM..."
+	$(ENV_CMD) jupyter nbconvert --to notebook --execute notebooks/BSL_DL_gld_bilstm_01.ipynb --inplace
+	@echo "✅ BSL BiLSTM completado"
 
-# Pipeline completo de validación
-validate:
-	@echo "🧪 Validando configuración del entorno..."
-	$(ENV_CMD) $(PYTHON_EXE) verify_setup.py
-	@echo "✅ Validación completada"
+bsl-dl-cnn:
+	@echo "🧠 Ejecutando BSL: CNN1D..."
+	$(ENV_CMD) jupyter nbconvert --to notebook --execute notebooks/BSL_DL_gld_cnn1d_02.ipynb --inplace
+	@echo "✅ BSL CNN1D completado"
 
-# Validar proceso de ingesta específicamente
-validate-ingest:
-	@echo "🔍 Validando proceso de ingesta..."
-	$(ENV_CMD) $(PYTHON_EXE) validate_ingest_process.py
-	@echo "📊 Reporte disponible en: REPORTE_VALIDACION_INGESTA.md"
+bsl-dl-mistral:
+	@echo "🧠 Ejecutando BSL: Mistral..."
+	$(ENV_CMD) jupyter nbconvert --to notebook --execute notebooks/BSL_DL_gld_mistral_03.ipynb --inplace
+	@echo "✅ BSL Mistral completado"
 
-# Validar nomenclatura de notebooks
-validate-notebooks:
-	@echo "📓 Validando nomenclatura de notebooks..."
-	@$(ENV_CMD) $(PYTHON_EXE) -m src.quality.validate_nomenclature --type notebooks \
-		$$(find notebooks -type f -name "*.ipynb" -not -path "*/.*" -not -path "*checkpoint*")
-	@echo "✅ Validación de notebooks completada"
+bsl-dl-xlmr:
+	@echo "🧠 Ejecutando BSL: XLM-RoBERTa..."
+	$(ENV_CMD) jupyter nbconvert --to notebook --execute notebooks/BSL_DL_gld_xlmr_05.ipynb --inplace
+	@echo "✅ BSL XLM-RoBERTa completado"
 
-# Validar nomenclatura de artifacts
-validate-artifacts:
-	@echo "📦 Validando nomenclatura de artifacts..."
-	@$(ENV_CMD) $(PYTHON_EXE) -m src.quality.validate_nomenclature --type artifacts \
-		$$(find artifacts -type f \( -name "*.joblib" -o -name "*.json" -o -name "*.pt" -o -name "*.npy" \) 2>/dev/null || true)
-	@echo "✅ Validación de artifacts completada"
+# RAG Baseline
+bsl-rag-llama:
+	@echo "🦙 Ejecutando BSL: RAG LLaMA3..."
+	$(ENV_CMD) jupyter nbconvert --to notebook --execute notebooks/BSL_RAG_gld_llama3_01.ipynb --inplace
+	@echo "✅ BSL RAG LLaMA3 completado"
 
-# Bloquear archivos legacy
-validate-no-legacy:
-	@echo "🚫 Verificando archivos legacy..."
-	@$(ENV_CMD) $(PYTHON_EXE) -m src.quality.validate_nomenclature --type legacy \
-		$$(find artifacts -type f \( -name "*.joblib" -o -name "*.json" -o -name "*.npy" \) 2>/dev/null || true)
-	@echo "✅ No se encontraron archivos legacy"
+# Ejecutar todos los modelos ML Baseline
+bsl-ml: bsl-ml-lr bsl-ml-rf bsl-ml-xgb bsl-ml-svm
+	@echo "✅ Todos los modelos ML Baseline completados"
+
+# Ejecutar todos los modelos DL Baseline
+bsl-dl: bsl-dl-bilstm bsl-dl-cnn bsl-dl-mistral bsl-dl-xlmr
+	@echo "✅ Todos los modelos DL Baseline completados"
+
+# Ejecutar todos los modelos Baseline
+run-bsl: bsl-ml bsl-dl bsl-rag-llama
+	@echo "✅ Todos los modelos Baseline completados"
+
+# ============================================================================
+# MODELOS ENRIQUECIDOS (ENR)
+# ============================================================================
+
+# Modelos ML Enriquecidos
+enr-ml-lr:
+	@echo "🤖 Ejecutando ENR: Logistic Regression..."
+	$(ENV_CMD) jupyter nbconvert --to notebook --execute notebooks/ENR_ML_gld_tfidf_lr_01.ipynb --inplace
+	@echo "✅ ENR Logistic Regression completado"
+
+enr-ml-rf:
+	@echo "🤖 Ejecutando ENR: Random Forest..."
+	$(ENV_CMD) jupyter nbconvert --to notebook --execute notebooks/ENR_ML_gld_tfidf_rf_02.ipynb --inplace
+	@echo "✅ ENR Random Forest completado"
+
+enr-ml-xgb:
+	@echo "🤖 Ejecutando ENR: XGBoost..."
+	$(ENV_CMD) jupyter nbconvert --to notebook --execute notebooks/ENR_ML_gld_tfidf_xgb_03.ipynb --inplace
+	@echo "✅ ENR XGBoost completado"
+
+enr-ml-svm:
+	@echo "🤖 Ejecutando ENR: SVM..."
+	$(ENV_CMD) jupyter nbconvert --to notebook --execute notebooks/ENR_ML_gld_tfidf_svm_04.ipynb --inplace
+	@echo "✅ ENR SVM completado"
+
+# Modelos DL Enriquecidos
+enr-dl-bilstm:
+	@echo "🧠 Ejecutando ENR: BiLSTM..."
+	$(ENV_CMD) jupyter nbconvert --to notebook --execute notebooks/ENR_DL_gld_bilstm_01.ipynb --inplace
+	@echo "✅ ENR BiLSTM completado"
+
+enr-dl-cnn:
+	@echo "🧠 Ejecutando ENR: CNN1D..."
+	$(ENV_CMD) jupyter nbconvert --to notebook --execute notebooks/ENR_DL_gld_cnn1d_02.ipynb --inplace
+	@echo "✅ ENR CNN1D completado"
+
+enr-dl-mistral:
+	@echo "🧠 Ejecutando ENR: Mistral..."
+	$(ENV_CMD) jupyter nbconvert --to notebook --execute notebooks/ENR_DL_gld_mistral_03.ipynb --inplace
+	@echo "✅ ENR Mistral completado"
+
+enr-dl-xlmr:
+	@echo "🧠 Ejecutando ENR: XLM-RoBERTa..."
+	$(ENV_CMD) jupyter nbconvert --to notebook --execute notebooks/ENR_DL_gld_xlmr_05.ipynb --inplace
+	@echo "✅ ENR XLM-RoBERTa completado"
+
+# RAG Enriquecido
+enr-rag-llama:
+	@echo "🦙 Ejecutando ENR: RAG LLaMA3..."
+	$(ENV_CMD) jupyter nbconvert --to notebook --execute notebooks/ENR_RAG_gld_llama3_01.ipynb --inplace
+	@echo "✅ ENR RAG LLaMA3 completado"
+
+# Ejecutar todos los modelos ML Enriquecidos
+enr-ml: enr-ml-lr enr-ml-rf enr-ml-xgb enr-ml-svm
+	@echo "✅ Todos los modelos ML Enriquecidos completados"
+
+# Ejecutar todos los modelos DL Enriquecidos
+enr-dl: enr-dl-bilstm enr-dl-cnn enr-dl-mistral enr-dl-xlmr
+	@echo "✅ Todos los modelos DL Enriquecidos completados"
+
+# Ejecutar todos los modelos Enriquecidos
+run-enr: enr-ml enr-dl enr-rag-llama
+	@echo "✅ Todos los modelos Enriquecidos completados"
+
+# ============================================================================
+# EJECUTAR TODOS LOS MODELOS
+# ============================================================================
+
+run-all-models: run-bsl run-enr
+	@echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+	@echo "✅ TODOS LOS MODELOS (BSL + ENR) COMPLETADOS"
+	@echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
 # Validación completa de nomenclatura
 validate-nomenclature: validate-notebooks validate-artifacts validate-no-legacy
@@ -99,62 +174,72 @@ validate-nomenclature: validate-notebooks validate-artifacts validate-no-legacy
 	@echo "✅ VALIDACIÓN COMPLETA DE NOMENCLATURA EXITOSA"
 	@echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-# Instalar pre-commit hooks
-install-hooks:
-	@echo "🔧 Instalando pre-commit hooks..."
-	$(ENV_CMD) pip install pre-commit
-	$(ENV_CMD) pre-commit install
-	@echo "✅ Pre-commit hooks instalados"
-	@echo "💡 Los commits ahora validarán automáticamente la nomenclatura"
-
-# Ejecutar pre-commit en todos los archivos
-lint-all:
-	@echo "🔍 Ejecutando pre-commit en todos los archivos..."
-	$(ENV_CMD) pre-commit run --all-files
-	@echo "✅ Linting completado"
-
 # Ayuda
 help:
 	@echo "🚀 Comandos disponibles para el proyecto de análisis sentimental:"
 	@echo ""
+	@echo "Setup:"
+	@echo "  make install-dependences - Crea virtual environment e instala dependencias"
+	@echo ""
 	@echo "Pipeline de Datos:"
-	@echo "  make ingest       - Ejecuta la ingesta de datos (Bronze)"
-	@echo "  make silver       - Procesa datos a zona Silver"
-	@echo "  make features     - Genera características Gold"
-	@echo "  make semantic-check - Valida ontología y semántica"
-	@echo "  make predict_A    - Ejecuta predicción Modelo A"
-	@echo "  make predict_B    - Ejecuta predicción Modelo B"
-	@echo "  make metrics      - Calcula métricas comparativas"
-	@echo "  make all_once     - Ejecuta pipeline completo"
+	@echo "  make bronze              Ejecuta la ingesta de datos a la zona Bronze. para ver con el detalle del progreso usar SHOW_PROGRESS=true make bronze. Para pararlo usar Ctrl + C"
+	@echo "  make silver              Procesa los datos de la zona Bronze a la zona Silver, ejecutando el limpiado de los datos"
+	@echo "  make gold                Procesa datos en la zona gold enriqueciendo con ingeniería de características basadas en ontologías"
+	@echo ""
+	@echo "Modelos Baseline (BSL):"
+	@echo "  make bsl-ml-lr           Ejecuta BSL: Logistic Regression"
+	@echo "  make bsl-ml-rf           Ejecuta BSL: Random Forest"
+	@echo "  make bsl-ml-xgb          Ejecuta BSL: XGBoost"
+	@echo "  make bsl-ml-svm          Ejecuta BSL: SVM"
+	@echo "  make bsl-dl-bilstm       Ejecuta BSL: BiLSTM"
+	@echo "  make bsl-dl-cnn          Ejecuta BSL: CNN1D"
+	@echo "  make bsl-dl-mistral      Ejecuta BSL: Mistral"
+	@echo "  make bsl-dl-xlmr         Ejecuta BSL: XLM-RoBERTa"
+	@echo "  make bsl-rag-llama       Ejecuta BSL: RAG LLaMA3"
+	@echo "  make bsl-ml              Ejecuta todos los modelos ML Baseline"
+	@echo "  make bsl-dl              Ejecuta todos los modelos DL Baseline"
+	@echo "  make run-bsl             Ejecuta TODOS los modelos Baseline ⭐"
+	@echo ""
+	@echo "Modelos Enriquecidos (ENR):"
+	@echo "  make enr-ml-lr           Ejecuta ENR: Logistic Regression"
+	@echo "  make enr-ml-rf           Ejecuta ENR: Random Forest"
+	@echo "  make enr-ml-xgb          Ejecuta ENR: XGBoost"
+	@echo "  make enr-ml-svm          Ejecuta ENR: SVM"
+	@echo "  make enr-dl-bilstm       Ejecuta ENR: BiLSTM"
+	@echo "  make enr-dl-cnn          Ejecuta ENR: CNN1D"
+	@echo "  make enr-dl-mistral      Ejecuta ENR: Mistral"
+	@echo "  make enr-dl-xlmr         Ejecuta ENR: XLM-RoBERTa"
+	@echo "  make enr-rag-llama       Ejecuta ENR: RAG LLaMA3"
+	@echo "  make enr-ml              Ejecuta todos los modelos ML Enriquecidos"
+	@echo "  make enr-dl              Ejecuta todos los modelos DL Enriquecidos"
+	@echo "  make run-enr             Ejecuta TODOS los modelos Enriquecidos ⭐"
+	@echo ""
+	@echo "Ejecución Completa:"
+	@echo "  make run-all-models      Ejecuta TODOS los modelos (BSL + ENR) 🚀"
 	@echo ""
 	@echo "Validación y Calidad:"
-	@echo "  make validate           - Valida configuración del entorno"
-	@echo "  make validate-ingest    - Valida proceso de ingesta"
-	@echo "  make validate-notebooks - Valida nomenclatura de notebooks"
-	@echo "  make validate-artifacts - Valida nomenclatura de artifacts"
-	@echo "  make validate-no-legacy - Bloquea archivos con nombres legacy"
 	@echo "  make validate-nomenclature - Validación completa de nomenclatura ⭐"
-	@echo "  make install-hooks      - Instala pre-commit hooks automáticos"
-	@echo "  make lint-all          - Ejecuta linters en todo el proyecto"
 	@echo ""
 	@echo "Desarrollo:"
-	@echo "  make notebook     - Abre Jupyter Lab"
-	@echo "  make clean        - Limpia archivos generados"
 	@echo "  make help         - Muestra esta ayuda"
 	@echo ""
 	@echo "🔧 Variables disponibles:"
 	@echo "  SHOW_PROGRESS=true  - Muestra progreso detallado"
 	@echo ""
 	@echo "📘 Ejemplos:"
-	@echo "  make install-hooks              # Instalar hooks una vez"
 	@echo "  make validate-nomenclature      # Validar antes de commit"
-	@echo "  SHOW_PROGRESS=true make ingest  # Ingesta con progreso"
+	@echo "  SHOW_PROGRESS=true make bronze  # Ingesta con progreso"
 
 clean:
 	@echo "🧹 Limpiando archivos generados..."
 	rm -rf data/bronze/*.parquet data/silver/*.parquet data/gold/*.parquet data/reports/* models/*.pkl
 	@echo "✅ Limpieza completada"
 
-.PHONY: venv ingest silver features semantic-check predict_A predict_B metrics all_once \
-	notebook validate validate-ingest validate-notebooks validate-artifacts \
-	validate-no-legacy validate-nomenclature install-hooks lint-all help clean
+.PHONY: install-dependences bronze silver gold clean help \
+        bsl-ml-lr bsl-ml-rf bsl-ml-xgb bsl-ml-svm \
+        bsl-dl-bilstm bsl-dl-cnn bsl-dl-mistral bsl-dl-xlmr \
+        bsl-rag-llama bsl-ml bsl-dl run-bsl \
+        enr-ml-lr enr-ml-rf enr-ml-xgb enr-ml-svm \
+        enr-dl-bilstm enr-dl-cnn enr-dl-mistral enr-dl-xlmr \
+        enr-rag-llama enr-ml enr-dl run-enr \
+        run-all-models

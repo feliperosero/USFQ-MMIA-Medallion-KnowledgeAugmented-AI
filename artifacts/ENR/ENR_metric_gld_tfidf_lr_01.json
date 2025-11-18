@@ -1,0 +1,11 @@
+{
+  "model_name": "LogisticRegression_Enriched",
+  "dataset": "gold_enriched_ontology.parquet",
+  "n_train": 968,
+  "n_test": 323,
+  "f1_macro": 0.5857,
+  "max_features": 5000,
+  "tfidf_features": 5000,
+  "ontology_features": 37,
+  "total_features": 5081
+}

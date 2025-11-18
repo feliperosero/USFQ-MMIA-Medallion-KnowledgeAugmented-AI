@@ -1,0 +1,33 @@
+{
+  "validation": {
+    "accuracy": 0.4674922600619195,
+    "f1_macro": 0.3847008015299918,
+    "f1_weighted": 0.4393752311703215,
+    "f1_class_0": 0.29357798165137616,
+    "f1_class_1": 0.24390243902439024,
+    "f1_class_2": 0.6166219839142091
+  },
+  "test": {
+    "accuracy": 0.43034055727554177,
+    "f1_macro": 0.3357643357643358,
+    "f1_weighted": 0.40416887475711005,
+    "f1_class_0": 0.19047619047619047,
+    "f1_class_1": 0.2222222222222222,
+    "f1_class_2": 0.5945945945945946
+  },
+  "training": {
+    "loss": 17.34788818359375,
+    "runtime": 36.717,
+    "samples_per_second": 131.819
+  },
+  "metadata": {
+    "model": "xlm-roberta-base",
+    "num_labels": 3,
+    "max_length": 512,
+    "seed": 42,
+    "train_samples": 968,
+    "val_samples": 323,
+    "test_samples": 323,
+    "created_at": "2025-11-10T15:08:26.250725"
+  }
+}

@@ -30,9 +30,35 @@ data/reports/*.png
 !data/labels/*.parquet
 !data/labels/README.md
 
-# Models
-models/*.pkl
-models/*.joblib
+# Models - Exclude entire models directories to prevent large files
+src/models/
+artifacts/*/models/
+models/
+
+# Large model files (>100MB) - Use Git LFS or exclude from repo
+*.safetensors
+*.bin
+*.h5
+*.pb
+*.onnx
+*.pkl.zst
+*.joblib.zst
+*.gguf
+*.ggml
+
+# ML/DL model artifacts (large files)
+artifacts/*/models/*/*.safetensors
+artifacts/*/models/*/*.bin
+artifacts/*/models/*/*.h5
+artifacts/*/models/*/*.pb
+artifacts/*/models/*/*.onnx
+
+# Keep model config files (small)
+!artifacts/*/models/*/config.json
+!artifacts/*/models/*/config_*.json
+!artifacts/*/models/*/*.txt
+!artifacts/*/models/*/*.md
+!artifacts/*/models/*/*.json
 
 # IDE
 .vscode/
@@ -64,3 +90,14 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+
+# Examples folder - Exclude from version control
+ejemplos/
+
+# Large checkpoint files - Exclude from version control
+*.pt
+*.pth
+*.bin
+*.safetensors
+checkpoints/
+outputs/checkpoints*/

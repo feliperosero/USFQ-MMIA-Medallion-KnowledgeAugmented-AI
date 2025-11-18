@@ -1,0 +1,77 @@
+{
+  "implementacion": "v03",
+  "fecha": "2025-11-11 18:58:17",
+  "estado": "COMPLETADA",
+  "cumplimiento_objetivos": {
+    "total": "2/4 criterios (50%)",
+    "cobertura_85pct": "❌ FAIL (26.0%)",
+    "fp_test_max2": "✅ PASS (0/4)",
+    "ia_xpolarity_0pct": "✅ PASS (0.0%)",
+    "f1_min_010": "❌ FAIL (+0.0326)"
+  },
+  "cambios_implementados": {
+    "smart_word_boundaries": "✅ Implementado",
+    "tech_compounds_whitelist": "✅ Implementado (3 conceptos, ~20 términos)",
+    "top_k_aumentado": "✅ 5→10 conceptos",
+    "sinonimos_compuestos": "✅ 111→115 mapeos",
+    "limpieza_conservativa": "✅ Solo code blocks (preserva URLs/emails)"
+  },
+  "resultados": {
+    "detecciones_ia": {
+      "v01": 1263,
+      "v02": 206,
+      "v03": 227,
+      "mejora_v02_v03": "+21 (+10.2%)",
+      "gap_vs_objetivo": "-1143 (-83.4%)"
+    },
+    "cobertura": {
+      "v01": "94.9%",
+      "v02": "25.8%",
+      "v03": "26.0%",
+      "mejora_v02_v03": "+0.2pp",
+      "gap_vs_objetivo": "-59pp"
+    },
+    "f1_macro": {
+      "v01": "+0.1574",
+      "v02": "+0.0067",
+      "v03": "+0.0326",
+      "mejora_v02_v03": "+0.0259 (+386.6%)",
+      "gap_vs_objetivo": "-0.0674"
+    }
+  },
+  "tests_internos": {
+    "total": 9,
+    "pasados": 9,
+    "tasa_exito": "100%",
+    "positivos": "5/5 (AI-powered, OpenAI, IA generativa)",
+    "negativos": "4/4 (again, maintain, email, said)"
+  },
+  "artefactos_generados": [
+    "data/gold/gold_enriched_ontology_v03.parquet (1,614 × 53)",
+    "artifacts/ENR/ENR_validation_v03_metrics.json",
+    "scripts/validate_v03_enrichment.py",
+    "artifacts/ENR/VALIDACION_ARTEFACTOS_ONTOLOGIA_v03.md"
+  ],
+  "diagnostico": {
+    "smart_boundaries_efectivos": "Sí (0 FP en test cases)",
+    "cobertura_recuperada": "Parcial (+10.2% detecciones IA vs v02)",
+    "hipotesis_baja_cobertura": [
+      "Boundaries aún restrictivos (requieren separadores explícitos)",
+      "Compound terms posiblemente no matching correctamente",
+      "Dataset puede tener menos menciones explícitas AI/IA que asumido",
+      "Top-K=10 insuficiente para capturar todos conceptos"
+    ]
+  },
+  "recomendaciones": {
+    "opcion_preferida": "Iterar a v04 con estrategia híbrida",
+    "acciones_v04": [
+      "Smart boundaries para términos cortos (≤3 chars)",
+      "Substring matching para frases completas (artificial intelligence)",
+      "Logging de compound matches para debugging",
+      "Top-K=15 para mayor diversidad",
+      "Muestreo manual de 30 posts para análisis cualitativo"
+    ],
+    "meta_v04": "Cobertura ≥60%, Δ F1 ≥+0.08, FP ≤1/4"
+  },
+  "veredicto_final": "V03 es el mejor balance precisión/recall hasta ahora, pero insuficiente para producción. Requiere iteración v04."
+}

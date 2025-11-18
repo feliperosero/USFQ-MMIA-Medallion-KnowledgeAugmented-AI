@@ -1,0 +1,41 @@
+{
+  "model_name": "ENR_model_gld_xlmr_05",
+  "dataset": "gold_enriched_ontology",
+  "approach": "feature_extraction_with_ontology",
+  "ontology_features": [
+    "ont_domain_score",
+    "ont_total_neutro_mentions",
+    "ont_InteligenciaArtificial_Neutro",
+    "ont_count_domain_concepts",
+    "ont_AprendizajeAutomatico_Neutro",
+    "ont_Tecnologia_Neutro",
+    "ont_Datos_Neutro",
+    "ont_Futuro_Neutro",
+    "ont_Robot_Neutro"
+  ],
+  "num_ontology_features": 9,
+  "test_accuracy": 0.4613003095975232,
+  "test_f1_macro": 0.30545506136057315,
+  "test_f1_weighted": 0.36594176878421536,
+  "test_precision_macro": 0.25224140938426654,
+  "test_recall_macro": 0.3872511967750063,
+  "confusion_matrix": [
+    [
+      17,
+      0,
+      32
+    ],
+    [
+      31,
+      0,
+      81
+    ],
+    [
+      30,
+      0,
+      132
+    ]
+  ],
+  "classification_report": "              precision    recall  f1-score   support\n\n    Negativo     0.2179    0.3469    0.2677        49\n      Neutro     0.0000    0.0000    0.0000       112\n    Positivo     0.5388    0.8148    0.6486       162\n\n    accuracy                         0.4613       323\n   macro avg     0.2522    0.3873    0.3055       323\nweighted avg     0.3033    0.4613    0.3659       323\n",
+  "training_loss": 1.10138837993145
+}

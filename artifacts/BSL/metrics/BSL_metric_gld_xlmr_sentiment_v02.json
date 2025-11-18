@@ -1,0 +1,38 @@
+{
+  "validation": {
+    "loss": 1.1351302862167358,
+    "accuracy": 0.42105263157894735,
+    "f1_macro": 0.39693510900717205,
+    "f1_weighted": 0.4268581424616537,
+    "f1_class_0": 0.32142857142857145,
+    "f1_class_1": 0.3776824034334764,
+    "f1_class_2": 0.49169435215946844,
+    "runtime": 0.8467,
+    "samples_per_second": 381.491,
+    "steps_per_second": 1.181
+  },
+  "test": {
+    "loss": 1.1842880249023438,
+    "accuracy": 0.4086687306501548,
+    "f1_macro": 0.37275587741692046,
+    "f1_weighted": 0.42078259798355505,
+    "f1_class_0": 0.24615384615384617,
+    "f1_class_1": 0.3486238532110092,
+    "f1_class_2": 0.5234899328859061,
+    "runtime": 0.9283,
+    "samples_per_second": 347.951,
+    "steps_per_second": 1.077
+  },
+  "training": {
+    "loss": 1.2513381242752075,
+    "runtime": 16.0304
+  },
+  "metadata": {
+    "model": "cardiffnlp/twitter-xlm-roberta-base-sentiment",
+    "model_type": "XLM-R-Sentiment (pre-fine-tuned)",
+    "pre_training": "200M tweets sentiment",
+    "num_labels": 3,
+    "seed": 42,
+    "created_at": "2025-11-10T16:19:55.777828"
+  }
+}

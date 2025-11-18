@@ -1,0 +1,15 @@
+{
+  "timestamp": "2025-11-11T19:32:50.040354",
+  "enricher_version": "v03",
+  "ontology_features": 37,
+  "dataset_size": 1614,
+  "check_3_fp_test_cases": 0,
+  "check_3_fp_potential": 348,
+  "check_4_x_polarity_forced_zero": true,
+  "check_4_cooccurrence_ia_xp": 0.0,
+  "check_5_outliers": 17,
+  "check_5_winsorization_needed": true,
+  "check_6_f1_baseline": 0.23873873873873874,
+  "check_6_f1_enriched": 0.28863920632213313,
+  "check_6_delta_f1": 0.04990046758339439
+}

@@ -1,0 +1,9 @@
+{
+  "model_name": "LogisticRegression_Baseline",
+  "dataset": "silver.parquet",
+  "n_train": 968,
+  "n_test": 323,
+  "f1_macro": 0.5742920951118436,
+  "max_features": 5000,
+  "tfidf_features": 5000
+}

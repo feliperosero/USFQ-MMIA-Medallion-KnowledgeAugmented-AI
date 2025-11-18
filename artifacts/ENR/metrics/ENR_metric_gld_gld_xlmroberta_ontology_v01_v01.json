@@ -1,0 +1,22 @@
+{
+  "val": {
+    "eval_loss": 1.029213547706604,
+    "eval_accuracy": 0.5046439628482973,
+    "eval_f1_macro": 0.46143898787966586,
+    "eval_f1_weighted": 0.5030364237920517,
+    "eval_runtime": 0.3159,
+    "eval_samples_per_second": 1022.465,
+    "eval_steps_per_second": 34.821,
+    "epoch": 3.0
+  },
+  "test": {
+    "eval_loss": 1.0028564929962158,
+    "eval_accuracy": 0.4891640866873065,
+    "eval_f1_macro": 0.45052906893070704,
+    "eval_f1_weighted": 0.4927476146506487,
+    "eval_runtime": 0.3139,
+    "eval_samples_per_second": 1028.907,
+    "eval_steps_per_second": 35.04,
+    "epoch": 3.0
+  }
+}

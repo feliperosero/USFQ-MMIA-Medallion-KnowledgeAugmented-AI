@@ -1,0 +1,112 @@
+{
+  "comparison_table": {
+    "M\u00e9trica": [
+      "Accuracy",
+      "F1-Macro",
+      "F1-Weighted"
+    ],
+    "Baseline_Test": [
+      0.6833,
+      0.4521,
+      0.6892
+    ],
+    "Enriquecido_Test": [
+      0.8380281690140845,
+      0.6817939065628594,
+      0.822334196471961
+    ],
+    "Baseline_Val": [
+      0.6901,
+      0.4623,
+      0.6934
+    ],
+    "Enriquecido_Val": [
+      0.8109540636042403,
+      0.6283896854630883,
+      0.7874647212017611
+    ],
+    "Mejora_Test": [
+      22.644251282611513,
+      50.80599570069884,
+      19.31720784561245
+    ],
+    "Mejora_Val": [
+      17.51254363197221,
+      35.92681926521485,
+      13.565722699994392
+    ]
+  },
+  "summary": {
+    "average_improvement_test": 30.92248494297427,
+    "average_improvement_val": 22.33502853239382,
+    "best_metric": "F1-Macro",
+    "worst_metric": "F1-Weighted",
+    "conclusion": "improved"
+  },
+  "enriched_metrics": {
+    "model_name": "TF-IDF + Logistic Regression (Enriched)",
+    "validation": {
+      "accuracy": 0.8109540636042403,
+      "f1_macro": 0.6283896854630883,
+      "f1_weighted": 0.7874647212017611
+    },
+    "test": {
+      "accuracy": 0.8380281690140845,
+      "f1_macro": 0.6817939065628594,
+      "f1_weighted": 0.822334196471961
+    },
+    "dataset_info": {
+      "train_size": 2649,
+      "val_size": 566,
+      "test_size": 568,
+      "total_size": 3783,
+      "random_state": 42,
+      "test_split_ratio": 0.15,
+      "val_split_ratio": 0.176,
+      "train_distribution": {
+        "1": 1967,
+        "0": 375,
+        "2": 307
+      },
+      "val_distribution": {
+        "1": 420,
+        "0": 80,
+        "2": 66
+      },
+      "test_distribution": {
+        "1": 422,
+        "0": 80,
+        "2": 66
+      }
+    },
+    "model_params": {
+      "max_features": 10000,
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_df": 2,
+      "max_df": 0.95,
+      "C": 1.0,
+      "class_weight": "balanced",
+      "random_state": 42
+    },
+    "class_weights": {
+      "0": 2.3546666666666667,
+      "1": 0.4489069649211998,
+      "2": 2.8762214983713354
+    }
+  },
+  "baseline_metrics": {
+    "test": {
+      "accuracy": 0.6833,
+      "f1_macro": 0.4521,
+      "f1_weighted": 0.6892
+    },
+    "validation": {
+      "accuracy": 0.6901,
+      "f1_macro": 0.4623,
+      "f1_weighted": 0.6934
+    }
+  }
+}
