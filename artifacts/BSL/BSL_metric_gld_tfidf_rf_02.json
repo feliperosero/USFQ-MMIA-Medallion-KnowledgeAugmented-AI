@@ -3,11 +3,11 @@
   "dataset": "silver.parquet",
   "n_train": 968,
   "n_test": 323,
-  "f1_macro": 0.5601052540061516,
+  "f1_macro": 0.5261339639750887,
   "n_estimators": 300,
   "max_depth": 20,
   "min_samples_leaf": 2,
   "class_weight": "balanced",
   "tfidf_features": 10000,
-  "silver_hash": "b6b373b7bebd7015344603aa4fa710b8"
+  "silver_hash": "a8a9d2adec67322a3bf080e0d74180f4"
 }

@@ -1,10 +1,10 @@
 {
   "version": "v04.1",
-  "created_at": "2025-11-12T19:07:45.268691",
+  "created_at": "2025-11-18T15:19:51.375075",
   "dataset_stats": {
     "total_rows": 1614,
-    "total_columns": 127,
-    "file_size_mb": 3.19
+    "total_columns": 126,
+    "file_size_mb": 3.07
   },
   "split_distribution": {
     "train": 968,
@@ -34,6 +34,6 @@
   "quality": {
     "no_data_loss": true,
     "no_nan_in_ontology": true,
-    "sha256_hash": "89fbaf3bc7c66f06d16cf7d2c66df41c0ebf3fc95abffa94d6166bb092ba2647"
+    "sha256_hash": "53e40e0655bbc92c79acbe7c282de6c4a025dee957095f0b2c8acf651aedd274"
   }
 }

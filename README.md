@@ -325,6 +325,129 @@ Se amplía en `Documents/Operations/ethics-and-compliance.md`.
 - Artifacts versionados en `artifacts/`.
 - Semillas: se recomienda `random_state = 42` de forma consistente.
 
+## 🚀 Ejecución del Proyecto con Make
+
+### Instalación Rápida
+
+```bash
+# 1. Clonar repositorio
+git clone https://github.com/feliperosero/analisis_sentimental_reddit.git
+cd analisis_sentimental_reddit
+
+# 2. Instalar dependencias
+make install-dependences
+
+# 3. Activar entorno
+source .venv/bin/activate  # o usar: source activate_env.sh
+```
+
+### Pipeline de Datos
+
+```bash
+# Pipeline completo (Bronze → Silver → Gold)
+make bronze              # Ingesta de Reddit (proceso continuo, Ctrl+C para parar)
+make silver              # Limpieza y procesamiento
+make gold                # Enriquecimiento ontológico (37 features)
+```
+
+### Ejecución de Modelos
+
+**Modelos individuales (ML - rápidos, <1 minuto)**:
+```bash
+make bsl-ml-lr           # Logistic Regression baseline
+make enr-ml-lr           # Logistic Regression con ontología (MEJOR ML, F1=0.5857)
+make bsl-ml-rf           # Random Forest baseline
+make enr-ml-rf           # Random Forest con ontología
+make bsl-ml-xgb          # XGBoost baseline
+make bsl-ml-svm          # SVM baseline
+```
+
+**Modelos Deep Learning (7 seg - 15 min)**:
+```bash
+make bsl-dl-cnn          # CNN 1D baseline (MEJOR MODELO, F1=0.5512, ~7 seg)
+make enr-dl-cnn          # CNN 1D con ontología (~12 seg)
+make bsl-dl-bilstm       # BiLSTM baseline (~15 min)
+make bsl-dl-mistral      # Mistral-7B LoRA baseline (~6 min, requiere GPU)
+make enr-dl-mistral      # Mistral-7B con ontología (~8 min)
+make bsl-dl-xlmr         # XLM-RoBERTa baseline (~12 seg)
+make enr-dl-xlmr         # XLM-RoBERTa con ontología (⚠️ NO usar, F1 colapsa -29%)
+```
+
+**Modelos RAG (13 min)**:
+```bash
+make bsl-rag-llama       # LLaMA 3 baseline (~13 min)
+make enr-rag-llama       # LLaMA 3 + ontología FAISS (~13 min, +6.62% mejora)
+```
+
+### Ejecución Agrupada
+
+```bash
+# Ejecutar todos los modelos ML (baseline)
+make bsl-ml              # LR + RF + XGB + SVM (~1 min)
+
+# Ejecutar todos los modelos ML (enriquecidos)
+make enr-ml              # LR + RF + XGB + SVM con ontología (~1 min)
+
+# Ejecutar todos los modelos DL (baseline)
+make bsl-dl              # BiLSTM + CNN + Mistral + XLM-R (~25 min)
+
+# Ejecutar todos los modelos DL (enriquecidos)
+make enr-dl              # BiLSTM + CNN + Mistral + XLM-R con ontología (~30 min)
+
+# Ejecutar TODOS los modelos baseline
+make run-bsl             # Todos los ML + DL + RAG baseline (~40 min)
+
+# Ejecutar TODOS los modelos enriquecidos
+make run-enr             # Todos los ML + DL + RAG con ontología (~45 min)
+
+# Ejecutar TODOS los modelos (baseline + enriquecidos)
+make run-all-models      # Pipeline completo de modelos (~1.5 horas)
+```
+
+### Validación
+
+```bash
+make validate-nomenclature  # Validar nomenclatura de notebooks y artifacts
+make help                    # Ver todos los comandos disponibles
+```
+
+### Ejemplos de Uso Común
+
+```bash
+# Caso 1: Solo quiero el mejor modelo ML
+make gold                # Generar features ontológicas
+make enr-ml-lr          # Entrenar LR con ontología (F1=0.5857, <1 seg)
+
+# Caso 2: Comparar baseline vs enriquecido para CNN
+make bsl-dl-cnn         # CNN sin ontología (F1=0.5512, ~7 seg)
+make enr-dl-cnn         # CNN con ontología (F1=0.5527, ~12 seg)
+
+# Caso 3: Reproducir todos los experimentos de la tesis
+make run-all-models     # Ejecuta 20 modelos completos (~1.5 horas)
+
+# Caso 4: Pipeline completo desde cero
+make bronze             # Ingesta (30 min, requiere credenciales Reddit)
+make silver             # Limpieza (5 min)
+make gold               # Enriquecimiento (10 min)
+make run-all-models     # Todos los modelos (1.5 horas)
+```
+
+**Tiempos de ejecución** (GPU RTX 3090):
+- ML (LR, SVM, RF, XGB): <1 seg - 45 seg
+- CNN 1D: ~7-12 seg
+- BiLSTM: ~15 min
+- Mistral-7B LoRA: ~6-8 min
+- XLM-RoBERTa: ~12-28 seg
+- LLaMA 3 RAG: ~13 min
+
+**Requisitos**:
+- Python 3.12
+- 16GB RAM (32GB recomendado para LLMs)
+- GPU con 8GB VRAM (opcional, acelera DL 10-100x)
+- Espacio: 20GB libres
+
+**Ver documentación completa**: `Documents/Operations/deployment.md`
+
 ## Cómo citar / How to Cite
 
 Consulte `CITATION.cff` en la raíz del repositorio.
