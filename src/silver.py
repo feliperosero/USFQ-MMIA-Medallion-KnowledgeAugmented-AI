@@ -1,7 +1,7 @@
 import json
 import logging
 import re
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import polars as pl
@@ -174,35 +174,10 @@ class SilverTransformer:
             else:
                 column_types[col] = types.pop()
 
-        # Log consolidado de conflictos de tipos (solo resumen para evitar logs extensos)
-        if type_conflicts:
-            basic_conflicts = {
-                col: types
-                for col, types in type_conflicts.items()
-                if col not in ["extras", "raw_payload", "preview", "media", "secure_media"]
-            }
-
-            if basic_conflicts:
-                logger.info(
-                    f"🔄 Resolviendo {len(type_conflicts)} conflictos de tipos de columnas..."
-                )
-                # Solo logear conflictos de columnas importantes
-                important_cols = [
-                    "author_flair_text",
-                    "link_flair_text",
-                    "crosspost_parent",
-                    "distinguished",
-                    "suggested_sort",
-                    "thumbnail_width",
-                    "thumbnail_height",
-                    "author_flair_css_class",
-                    "url_overridden_by_dest",
-                ]
-
-                for col in important_cols:
-                    if col in basic_conflicts:
-                        types_str = f"{{{', '.join(str(t) for t in basic_conflicts[col])}}}"
-                        logger.info(f"  • {col}: {types_str} → {column_types[col]}")
+        # Log consolidado de conflictos de tipos (solo si hay muchos)
+        if type_conflicts and len(type_conflicts) > 5:
+            # Solo logear si hay conflictos significativos
+            pass  # Silencioso para no saturar logs
 
         # Aplicar conversiones de tipo
         for i, df in enumerate(dfs):
@@ -256,7 +231,7 @@ class SilverTransformer:
         return dfs, column_types
 
     def transform_bronze_to_silver(self) -> None:
-        """Transforma todos los archivos Bronze a Silver"""
+        """Transforma todos los archivos Bronze a Silver con procesamiento por lotes"""
 
         logger.info("Iniciando transformación Bronze -> Silver")
 
@@ -267,177 +242,238 @@ class SilverTransformer:
             logger.warning("No se encontraron archivos Bronze para procesar")
             return
 
-        # Leer y combinar todos los archivos con barra de progreso
-        dfs = []
-        logger.info(f"Iniciando lectura de {len(bronze_files)} archivos Bronze...")
+        logger.info(f"Encontrados {len(bronze_files)} archivos Bronze para procesar")
 
-        for file in tqdm(bronze_files, desc="Procesando archivos Bronze"):
-            try:
-                df = pl.read_parquet(file)
-                dfs.append(df)
-                # Solo log para archivos con errores o si es verboso
-                if len(df) == 0:
-                    logger.warning(f"Archivo vacío: {file.name}")
-            except Exception as e:
-                logger.error(f"Error leyendo {file}: {e}")
+        # OPTIMIZACION: Procesar en lotes para reducir uso de memoria
+        BATCH_SIZE = 10  # Procesar 10 archivos a la vez
+        file_batches = [
+            bronze_files[i : i + BATCH_SIZE] for i in range(0, len(bronze_files), BATCH_SIZE)
+        ]
+
+        # Archivo temporal para ir acumulando resultados procesados
+        temp_output = config.SILVER_DIR / "silver_temp.parquet"
+        config.SILVER_DIR.mkdir(parents=True, exist_ok=True)
+
+        # Variables para tracking de métricas
+        total_records_processed = 0
+        total_records_original = 0
+        seen_ids = set()  # Para deduplicación eficiente
+        subreddit_stats = {}
+        min_date = None
+        max_date = None
+        extras_accumulated = []
+
+        logger.info(f"Procesando {len(file_batches)} lotes de archivos...")
+
+        # Procesar archivos en lotes con barra de progreso
+        pbar = tqdm(total=len(file_batches), desc="Procesando lotes", unit="lote", ncols=100)
+
+        for batch_idx, batch_files in enumerate(file_batches):
+            # Log solo cada 100 lotes para no saturar
+            if batch_idx % 100 == 0:
+                pbar.set_postfix({"registros": f"{total_records_processed:,}"})
+
+            # Leer archivos del lote actual
+            dfs = []
+            for file in batch_files:
+                try:
+                    df = pl.read_parquet(file)
+                    if len(df) > 0:
+                        dfs.append(df)
+                except Exception as e:
+                    if batch_idx % 100 == 0:  # Log solo cada 100 lotes
+                        logger.error(f"Error leyendo archivo: {e}")
+                    continue
+
+            if not dfs:
+                pbar.update(1)
                 continue
 
-        if not dfs:
-            logger.error("No se pudieron leer archivos Bronze")
-            return
+            # Manejar tipos inconsistentes en el lote
+            dfs, column_types = self._handle_inconsistent_types(dfs)
 
-        logger.info(f"Leídos {len(dfs)} archivos exitosamente")
-
-        # Manejar tipos inconsistentes
-        dfs, column_types = self._handle_inconsistent_types(dfs)
-
-        # Log de schema solo una vez, del primer archivo como ejemplo
-        logger.info(f"Schema de ejemplo (primer archivo): {dfs[0].schema}")
-
-        # Preservar la columna 'extras' antes de concatenar
-        # Verificar si la columna 'extras' existe en algún archivo
-        has_extras = any("extras" in df.columns for df in dfs)
-        extras_data = None
-
-        if has_extras:
-            logger.info("Preservando columna 'extras' con datos estructurados")
-            # Extraer y combinar datos de extras
-            extras_dfs = []
+            # Extraer datos de 'extras' si existen (convertir a JSON string para evitar conflictos de schema)
             for df in dfs:
                 if "extras" in df.columns:
-                    extras_df = df.select(["id", "extras"])
-                    extras_dfs.append(extras_df)
+                    # Convertir Struct a JSON string para evitar conflictos de schema
+                    extras_df = df.select(["id", pl.col("extras").cast(pl.Utf8).alias("extras")])
+                    extras_accumulated.append(extras_df)
 
-            if extras_dfs:
-                extras_data = pl.concat(extras_dfs)
-                logger.info(f"Preservados {len(extras_data)} registros con datos 'extras'")
+            # Eliminar columna 'extras' antes de concatenar
+            dfs = [df.drop("extras") if "extras" in df.columns else df for df in dfs]
 
-        # Eliminar la columna 'extras' antes de concatenar para evitar conflictos de schema
-        dfs = [df.drop("extras") if "extras" in df.columns else df for df in dfs]
+            # Combinar archivos del lote
+            batch_df = pl.concat(dfs, how="diagonal")
+            total_records_original += len(batch_df)
 
-        # Combinar todos los DataFrames
-        combined_df = pl.concat(dfs, how="diagonal")  # diagonal maneja columnas faltantes
+            # 🔧 Deduplicar dentro del lote
+            if "_ingest_ts" in batch_df.columns:
+                batch_df = batch_df.sort("_ingest_ts", descending=True)
 
-        # 🔧 FIX BUG #2: Deduplicar por ID manteniendo el registro más reciente
-        original_count = len(combined_df)
+            # Deduplicar contra IDs ya vistos
+            original_batch_size = len(batch_df)
+            batch_df = batch_df.filter(~pl.col("id").is_in(list(seen_ids)))
 
-        # Ordenar por timestamp de ingesta (más reciente primero) y luego deduplicar
-        if "_ingest_ts" in combined_df.columns:
-            combined_df = combined_df.sort("_ingest_ts", descending=True)
-            combined_df = combined_df.unique(
-                subset=["id"], keep="first"
-            )  # Mantiene el más reciente
-            logger.info("✅ Deduplicación por ID manteniendo registro más reciente (_ingest_ts)")
-        else:
-            # Fallback si no hay timestamp de ingesta
-            combined_df = combined_df.unique(subset=["id"])
-            logger.warning("⚠️  Deduplicación por ID sin timestamp de referencia")
+            # Deduplicar dentro del lote mismo
+            batch_df = batch_df.unique(subset=["id"], keep="first")
 
-        dedup_count = len(combined_df)
+            # Actualizar IDs vistos
+            seen_ids.update(batch_df["id"].to_list())
 
-        if original_count != dedup_count:
-            eliminados = original_count - dedup_count
-            porcentaje = eliminados / original_count * 100.0
-            logger.info(f"🗑️  Eliminados {eliminados} duplicados ({porcentaje:.2f}%)")
-            logger.info(f"📊 Dataset final: {dedup_count:,} registros únicos")
+            dedup_in_batch = original_batch_size - len(batch_df)
 
-            # Re-agregar datos de extras si existen
-            if extras_data is not None:
-                # 🔧 FIX: Deduplicar extras_data ANTES de hacer join para evitar multiplicar filas
-                extras_data = extras_data.unique(subset=["id"], keep="first")
-                combined_df = combined_df.join(extras_data, on="id", how="left")
-                logger.info("Columna 'extras' restaurada en el dataset final")
+            # Actualizar métricas de fecha
+            if "created_utc" in batch_df.columns:
+                try:
+                    batch_min = batch_df.select(pl.col("created_utc").min()).to_numpy()[0][0]
+                    batch_max = batch_df.select(pl.col("created_utc").max()).to_numpy()[0][0]
+                    min_date = batch_min if min_date is None else min(min_date, batch_min)
+                    max_date = batch_max if max_date is None else max(max_date, batch_max)
+                except Exception:
+                    pass
 
-        # Calcular métricas básicas
-        subreddit_counts = combined_df.group_by("subreddit").agg(
-            pl.col("id").count().alias("total_posts")
-        )
+            # Actualizar estadísticas por subreddit
+            if "subreddit" in batch_df.columns:
+                batch_counts = batch_df.group_by("subreddit").agg(
+                    pl.col("id").count().alias("count")
+                )
+                for row in batch_counts.iter_rows(named=True):
+                    subreddit = row["subreddit"]
+                    count = row["count"]
+                    subreddit_stats[subreddit] = subreddit_stats.get(subreddit, 0) + count
 
-        # Validar rango de fechas en los datos
-        try:
-            min_date = combined_df.select(pl.col("created_utc").min()).to_numpy()[0][0]
-            max_date = combined_df.select(pl.col("created_utc").max()).to_numpy()[0][0]
+            # Limpiar valores nulos
+            batch_df = self._clean_nulls(batch_df)
 
-            min_datetime = datetime.datetime.fromtimestamp(min_date, datetime.timezone.utc)
-            max_datetime = datetime.datetime.fromtimestamp(max_date, datetime.timezone.utc)
-        except Exception as e:
-            logger.warning(f"Error calculando rango de fechas: {e}")
-            min_datetime = max_datetime = "N/A"
+            # Aplicar transformaciones (sin logs intermedios)
+            batch_df = self._apply_transformations(batch_df, verbose=False)
 
-        # Limpiar y validar datos de manera más robusta
-        logger.info("Aplicando limpieza y validación de datos...")
+            total_records_processed += len(batch_df)
 
-        # Normalizar columnas con valores null/inconsistentes de manera más eficiente
-        null_counts = {col: combined_df[col].null_count() for col in combined_df.columns}
-        columns_with_nulls = [col for col, count in null_counts.items() if count > 0]
+            # Guardar lote procesado (append mode)
+            if batch_idx == 0:
+                # Primera escritura: crear archivo nuevo y guardar schema
+                batch_df.write_parquet(temp_output)
+                master_schema = batch_df.schema
+            else:
+                # Escrituras siguientes: alinear schema y append
+                existing_df = pl.read_parquet(temp_output)
 
-        if columns_with_nulls:
-            logger.info(f"🧹 Limpiando valores nulos en {len(columns_with_nulls)} columnas...")
+                # Asegurar que ambos DataFrames tengan las mismas columnas
+                all_cols = set(existing_df.columns) | set(batch_df.columns)
 
-            for col in columns_with_nulls:
-                col_dtype = combined_df[col].dtype
+                # Agregar columnas faltantes con valores por defecto
+                for col in all_cols:
+                    if col not in existing_df.columns:
+                        # Determinar tipo desde batch_df
+                        col_dtype = batch_df[col].dtype if col in batch_df.columns else pl.Utf8
+                        if col_dtype in [pl.Float64, pl.Int64]:
+                            existing_df = existing_df.with_columns(
+                                pl.lit(0).cast(col_dtype).alias(col)
+                            )
+                        elif col_dtype == pl.Boolean:
+                            existing_df = existing_df.with_columns(pl.lit(False).alias(col))
+                        else:
+                            existing_df = existing_df.with_columns(pl.lit("").alias(col))
 
-                if col_dtype == pl.Null:
-                    combined_df = combined_df.with_columns(pl.col(col).cast(pl.Utf8).fill_null(""))
-                elif col_dtype in [pl.Float64, pl.Int64]:
-                    # Para columnas numéricas, rellenar nulls con 0
-                    fill_value = 0.0 if col_dtype == pl.Float64 else 0
-                    combined_df = combined_df.with_columns(pl.col(col).fill_null(fill_value))
-                elif col_dtype == pl.Utf8:
-                    # Para columnas de texto, rellenar nulls con string vacío
-                    combined_df = combined_df.with_columns(pl.col(col).fill_null(""))
-                elif col_dtype == pl.Boolean:
-                    # Para columnas booleanas, rellenar nulls con False
-                    combined_df = combined_df.with_columns(pl.col(col).fill_null(False))
+                    if col not in batch_df.columns:
+                        # Determinar tipo desde existing_df
+                        col_dtype = (
+                            existing_df[col].dtype if col in existing_df.columns else pl.Utf8
+                        )
+                        if col_dtype in [pl.Float64, pl.Int64]:
+                            batch_df = batch_df.with_columns(pl.lit(0).cast(col_dtype).alias(col))
+                        elif col_dtype == pl.Boolean:
+                            batch_df = batch_df.with_columns(pl.lit(False).alias(col))
+                        else:
+                            batch_df = batch_df.with_columns(pl.lit("").alias(col))
 
-        logger.info(
-            f"Dataset limpio: {len(combined_df)} registros, {len(combined_df.columns)} columnas"
-        )
+                # Alinear tipos de columnas
+                for col in all_cols:
+                    existing_type = existing_df[col].dtype
+                    batch_type = batch_df[col].dtype
 
-        # Aplicar transformaciones
-        transformed_df = self._apply_transformations(combined_df)
+                    if existing_type != batch_type:
+                        # Convertir ambos a String si hay conflicto
+                        if existing_type != pl.Utf8:
+                            existing_df = existing_df.with_columns(pl.col(col).cast(pl.Utf8))
+                        if batch_type != pl.Utf8:
+                            batch_df = batch_df.with_columns(pl.col(col).cast(pl.Utf8))
 
-        # Guardar resultado
-        self._save_silver_data(transformed_df)
+                # Ordenar columnas de la misma manera
+                batch_df = batch_df.select(existing_df.columns)
 
-        # Consolidar resumen final
-        logger.info("\n=== RESUMEN DE TRANSFORMACIÓN BRONZE → SILVER ===")
-        logger.info(f"📁 Archivos procesados: {len(bronze_files)}")
-        logger.info(f"📊 Total registros combinados: {len(combined_df)}")
-        logger.info(f"🔄 Registros únicos después de deduplicación: {dedup_count}")
-        logger.info(f"📅 Rango de fechas: {min_datetime} → {max_datetime}")
-        logger.info("📈 Distribución por subreddit:")
-        logger.info(subreddit_counts)
+                # Concatenar y escribir
+                combined = pl.concat([existing_df, batch_df], how="vertical")
+                combined.write_parquet(temp_output)
 
-        # Comparar Bronze vs Silver
-        bronze_summary = combined_df.group_by("subreddit").agg(
-            pl.col("id").count().alias("total_registros_bronze")
-        )
+            # Liberar memoria
+            del dfs, batch_df
 
-        cleaned_summary = transformed_df.group_by("subreddit_nombre").agg(
-            pl.col("id").count().alias("total_registros_limpios")
-        )
+            # Actualizar barra de progreso
+            pbar.update(1)
+            pbar.set_postfix({"registros": f"{total_records_processed:,}"})
 
-        logger.info("\n📋 Resumen por subreddit (Bronze):")
-        logger.info(bronze_summary)
+        # Cerrar barra de progreso de lotes
+        pbar.close()
 
-        logger.info("\n✨ Resumen por subreddit (Silver):")
-        logger.info(cleaned_summary)
+        # Re-agregar columna extras si fue preservada
+        logger.info("Leyendo datos procesados...")
+        final_df = pl.read_parquet(temp_output)
 
-        # Calcular y mostrar distribución con porcentajes
-        total_posts = len(transformed_df)
-        distribution_with_percentages = cleaned_summary.with_columns(
-            (pl.col("total_registros_limpios") * 100.0 / total_posts).round(1).alias("porcentaje")
-        ).sort("total_registros_limpios", descending=True)
+        if extras_accumulated:
+            logger.info("Restaurando columna 'extras'...")
+            if len(extras_accumulated) == 1:
+                extras_combined = extras_accumulated[0]
+            else:
+                # Concatenar verticalmente (mismo schema ya que convertimos a string)
+                extras_combined = pl.concat(extras_accumulated, how="vertical")
 
-        logger.info(f"\n🎯 Distribución Final por Subreddit ({total_posts} posts totales):")
-        for row in distribution_with_percentages.iter_rows(named=True):
-            subreddit = row["subreddit_nombre"]
-            posts = row["total_registros_limpios"]
-            percent = row["porcentaje"]
-            logger.info(f"   {subreddit}: {posts} posts ({percent}%)")
+            # Deduplicar y hacer join
+            extras_combined = extras_combined.unique(subset=["id"], keep="first")
+            final_df = final_df.join(extras_combined, on="id", how="left")
+            logger.info(f"Restaurados {len(extras_combined)} registros con 'extras'")
 
-        logger.info("✅ Transformación Bronze → Silver completada exitosamente")
+        # Escribir archivo final
+        logger.info(f"Escribiendo archivo final: {total_records_processed:,} registros...")
+        final_output = config.SILVER_DIR / "silver.parquet"
+
+        final_df.write_parquet(final_output)
+        logger.info("Escritura completada")
+
+        # Eliminar archivo temporal
+        if temp_output.exists():
+            temp_output.unlink()
+
+        # Generar resumen final
+        logger.info("\n=== RESUMEN DE TRANSFORMACION BRONZE -> SILVER ===")
+        logger.info(f"Archivos procesados: {len(bronze_files)}")
+        logger.info(f"Total registros originales: {total_records_original:,}")
+        logger.info(f"Registros unicos finales: {total_records_processed:,}")
+
+        duplicates_removed = total_records_original - total_records_processed
+        if duplicates_removed > 0:
+            dup_percent = duplicates_removed / total_records_original * 100
+            logger.info(f"Duplicados eliminados: {duplicates_removed:,} ({dup_percent:.2f}%)")
+
+        # Rango de fechas
+        if min_date and max_date:
+            try:
+                min_datetime = datetime.fromtimestamp(min_date, timezone.utc)
+                max_datetime = datetime.fromtimestamp(max_date, timezone.utc)
+                logger.info(f"Rango de fechas: {min_datetime} -> {max_datetime}")
+            except Exception:
+                pass
+
+        # Distribución por subreddit
+        logger.info("\nDistribucion por Subreddit:")
+        sorted_stats = sorted(subreddit_stats.items(), key=lambda x: x[1], reverse=True)
+        for subreddit, count in sorted_stats:
+            percentage = count / total_records_processed * 100
+            logger.info(f"  {subreddit}: {count:,} posts ({percentage:.1f}%)")
+
+        logger.info(f"\nArchivo generado: {final_output}")
+        logger.info("Transformacion Bronze -> Silver completada exitosamente")
 
     def _cast_null_columns(self, df: pl.DataFrame) -> pl.DataFrame:
         """Convierte columnas con valores Null a tipos predeterminados"""
@@ -446,13 +482,28 @@ class SilverTransformer:
                 df = df.with_columns(pl.col(column).cast(pl.Utf8))
         return df
 
-    def _apply_transformations(self, df: pl.DataFrame) -> pl.DataFrame:
+    def _clean_nulls(self, df: pl.DataFrame) -> pl.DataFrame:
+        """Limpia valores nulos de manera eficiente"""
+        for col in df.columns:
+            col_dtype = df[col].dtype
+
+            if col_dtype == pl.Null:
+                df = df.with_columns(pl.col(col).cast(pl.Utf8).fill_null(""))
+            elif col_dtype in [pl.Float64, pl.Int64]:
+                fill_value = 0.0 if col_dtype == pl.Float64 else 0
+                df = df.with_columns(pl.col(col).fill_null(fill_value))
+            elif col_dtype == pl.Utf8:
+                df = df.with_columns(pl.col(col).fill_null(""))
+            elif col_dtype == pl.Boolean:
+                df = df.with_columns(pl.col(col).fill_null(False))
+
+        return df
+
+    def _apply_transformations(self, df: pl.DataFrame, verbose: bool = True) -> pl.DataFrame:
         """Aplica todas las transformaciones de limpieza y renombrado"""
 
         # Convertir columnas con valores Null a tipos predeterminados
         df = self._cast_null_columns(df)
-
-        logger.info("📝 Aplicando transformaciones de texto y fechas...")
 
         # Aplicar limpieza de texto solo si las columnas existen
         text_transformations = []
@@ -488,7 +539,6 @@ class SilverTransformer:
                 rename_dict[old_col] = new_col
 
         if rename_dict:
-            logger.info(f"🔄 Renombrando {len(rename_dict)} columnas al español...")
             df = df.rename(rename_dict)
 
         # Limpiar columna temporal de fecha
@@ -512,17 +562,12 @@ class SilverTransformer:
                     df = df.with_columns(
                         [pl.col("fecha_creacion_utc").str.to_datetime().alias("fecha_creacion")]
                     )
-            except Exception as e:
-                logger.warning(f"Error procesando timestamp: {e}")
+            except Exception:
                 # Fallback: usar timestamp raw como string
                 if "fecha_creacion_utc" in df.columns:
                     df = df.with_columns(
                         [pl.col("fecha_creacion_utc").cast(pl.Utf8).alias("fecha_creacion")]
                     )
-
-        # Preservar datos estructurados
-        if "extras" in df.columns:
-            logger.info("📦 Columna 'extras' preservada con datos estructurados")
 
         # Manejar columnas con valores Null específicas (después del renombrado)
         nullable_columns_mapping = {
@@ -545,18 +590,6 @@ class SilverTransformer:
                     df = df.with_columns(pl.col(col).fill_null(default_value).cast(pl.Utf8))
 
         return df
-
-    def _save_silver_data(self, df: pl.DataFrame) -> None:
-        """Guarda datos transformados en capa Silver"""
-
-        # Asegurar que el directorio existe
-        config.SILVER_DIR.mkdir(parents=True, exist_ok=True)
-
-        # Guardar archivo (overwrite)
-        filepath = config.SILVER_DIR / "silver.parquet"
-        df.write_parquet(filepath)
-
-        logger.info(f"Guardados {len(df)} registros en {filepath}")
 
 
 def main():
