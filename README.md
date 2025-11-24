@@ -87,40 +87,6 @@ La documentación está organizada por categorías para facilitar la navegación
 | **Ontología** | `Documents/Ontology/` | Diseño, construcción y validación de la ontología de dominio. Archivos OWL/TTL, shapes SHACL, análisis de mejoras por versión, glosario de términos. Documentación del proceso iterativo v01 → v03 → v04 |
 | **Referencias** | `Documents/References/` | Bibliografía, nomenclatura de artifacts, glosario de términos. Sistema de nomenclatura estándar para artifacts (modelos, métricas, vectorizadores) con guías de implementación |
 
-### Nomenclatura de Artifacts
-
-El proyecto utiliza una nomenclatura estándar para todos los artifacts generados (modelos, métricas, configuraciones), siguiendo el formato:
-
-```
-{ENFOQUE}_{CATEGORIA}_{LAYER}_{NOMBRE}_{VERSION}.{EXT}
-```
-
-**Ejemplos:**
-- `BSL_model_gld_tfidf_lr_v01.joblib` - Modelo baseline Logistic Regression
-- `ENR_fe_gld_ontology_enricher_v01.joblib` - Feature extractor con ontología
-- `CMP_metric_gld_bsl_vs_enr_v01.json` - Comparación de métricas
-
-**📖 Documentación completa de nomenclatura**: [`Documents/References/NOMENCLATURA_ARTIFACTS_PROPUESTA.md`](Documents/References/NOMENCLATURA_ARTIFACTS_PROPUESTA.md)
-
-### Navegación Recomendada
-
-**Para usuarios nuevos:**
-1. Leer este `README.md` (visión general del proyecto)
-2. Revisar `Documents/Architecture/architecture-overview.md` (arquitectura del sistema)
-3. Consultar `Documents/Operations/environment-setup.md` (instalación)
-4. Ejecutar `make help` (comandos disponibles)
-
-**Para desarrolladores:**
-1. `Documents/Technical/README.md` (índice técnico completo)
-2. `Documents/Technical/GUIA_USO_DATASETS_SILVER_GOLD.md` (uso de datasets)
-3. `src/` (código fuente comentado)
-4. `notebooks/` (ejemplos de entrenamiento)
-
-**Para revisión académica:**
-1. Este `README.md` (metodología y resultados)
-2. `Documents/Analysis/RESUMEN_EJECUTIVO.md` (resumen de hallazgos)
-3. `Documents/Technical/DOCUMENTACION_ONTOLOGIA_v04.md` (diseño de ontología)
-4. `Documents/Analysis/ANALISIS_COMPARATIVO_BSL_VS_ENR.md` (análisis comparativo)
 
 ## Dataset
 
@@ -785,13 +751,3 @@ make run-all-models     # Todos los modelos (1.5 horas)
 ## Referencias
 
 Las referencias completas se encuentran en `Documents/References/bibliography.md` con estilo numérico. Citas principales en este documento: TF-IDF [5], scikit-learn [4], OWL/SHACL [8][9], Reddit API [19][20].
-
-## Mapa de documentación secundaria
-
-| Categoría | Ubicación | Contenido principal |
-|-----------|-----------|---------------------|
-| Arquitectura | `Documents/Architecture/` | C4 overview, contenedores, secuencias (`architecture-overview.md`, `arquitectura-detallada.md`, `sequence-core-flows.md`) |
-| Técnica | `Documents/Technical/` | EDA del dataset (silver), comparación de modelos, esquemas de datos (si aplica) |
-| Operaciones | `Documents/Operations/` | Setup de entorno, despliegue, validación, ética, pruebas, troubleshooting |
-| Referencias | `Documents/References/` | Bibliografía, nomenclatura de artifacts (propuesta, resumen visual, implementación), glosario |
-| Ontología | `Documents/Ontology/` | Archivos OWL/TTL, shapes SHACL, módulos de ontología |
