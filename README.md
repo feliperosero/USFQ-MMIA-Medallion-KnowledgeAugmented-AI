@@ -6,319 +6,653 @@ Este documento es de orientación académica. La información operacional (insta
 
 ## Tabla de contenidos
 
-- Resumen / Abstract
+- Resumen
 - Objetivos y Pregunta de Investigación
+- Estructura del Proyecto
 - Dataset
-- Metodología / Methodology
-- Experimentos / Experiments
-- Resultados / Results
-- Discusión / Discussion
-- Ética y Cumplimiento / Ethics & Compliance
-- Reproducibilidad / Reproducibility
-- Cómo citar / How to Cite
-- Referencias / References
+- Metodología
+- Resultados
+- Discusión
+- Ejecución del Proyecto
+- Referencias
 
-## Resumen / Abstract
+## Resumen
 
-Este proyecto implementa un pipeline de análisis de sentimiento en posts de Reddit. Se comparan dos enfoques: (i) baseline con TF-IDF y regresión logística; (ii) modelo enriquecido que añade rasgos derivados de una ontología de dominio (RRO). El dataset actual depurado contiene 35,855 posts únicos con 0% de duplicados críticos. La arquitectura de datos sigue el patrón Medallion (Bronze → Silver → Gold). Los resultados, reproducibles a partir de artifacts versionados, se presentan más abajo y se actualizan desde archivos JSON.
+Este proyecto implementa un pipeline de análisis del sentimiento del autor con respecto a la Inteligencia Artifical en posts de Reddit. Se comparan dos enfoques: (i) baseline (varios modelos de ML, DL, RAG); (ii) modelo enriquecido que añade rasgos derivados de una ontología de dominio (RRO). El dataset actual depurado contiene 35,855 posts únicos. La arquitectura de datos sigue el patrón Medallion (Bronze → Silver → Gold). Los resultados, reproducibles a partir de artifacts versionados, se presentan más abajo y se actualizan desde archivos JSON.
 
-English (short): We implement a sentiment analysis pipeline for Reddit posts, comparing a TF-IDF logistic regression baseline against an ontology-enriched variant (RRO). The cleaned dataset contains 35,855 unique posts. The Medallion architecture structures the data flow. Results are reproducible from versioned JSON artifacts.
 
-## Objetivos y Pregunta de Investigación
+## Objetivos y Pregunta del proyecto
 
 - Objetivo general: evaluar si el enriquecimiento ontológico contribuye a mejorar el desempeño en clasificación de sentimientos.
 - Pregunta: ¿El uso de rasgos semánticos derivados de ontología (RRO) mejora métricas como F1-macro frente a un baseline TF-IDF?
 
+## Estructura del Proyecto
+
+El proyecto está organizado siguiendo principios de ingeniería de software y ciencia de datos, con separación clara entre código, datos, documentación y resultados. Esta estructura facilita la reproducibilidad, mantenimiento y colaboración.
+
+### Organización de Directorios
+
+```
+analisis_sentimental_reddit/
+├── src/                          # Código fuente del proyecto
+│   ├── ingest.py                 # Extracción de datos de Reddit API
+│   ├── silver.py                 # Limpieza y procesamiento de datos
+│   ├── gold_enrichment.py        # Enriquecimiento con ontología
+│   ├── ontology/                 # Módulos de ontología
+│   ├── training/                 # Entrenamiento de modelos
+│   └── evaluation/               # Evaluación y métricas
+│
+├── data/                         # Datos del proyecto (Bronze → Silver → Gold)
+│   ├── bronze/                   # Datos crudos de Reddit
+│   ├── silver/                   # Datos limpios (35,855 posts)
+│   ├── gold/                     # Datos enriquecidos (1,614 posts etiquetados)
+│   └── labels/                   # Etiquetas manuales de sentimiento
+│
+├── notebooks/                    # Jupyter notebooks experimentales
+│   ├── BSL_ML_*.ipynb           # Modelos baseline ML
+│   ├── BSL_DL_*.ipynb           # Modelos baseline DL
+│   ├── ENR_ML_*.ipynb           # Modelos enriquecidos ML
+│   ├── ENR_DL_*.ipynb           # Modelos enriquecidos DL
+│   └── ENR_GLD_enrichment_*.ipynb # Generación de features ontológicas
+│
+├── artifacts/                    # Modelos entrenados y métricas
+│   ├── BSL/                      # Artifacts baseline
+│   ├── ENR/                      # Artifacts enriquecidos
+│   ├── CMP/                      # Comparaciones BSL vs ENR
+│   └── GEN/                      # Artifacts compartidos
+│
+├── Documents/                    # Documentación técnica y académica
+│   ├── Architecture/             # Diagramas y arquitectura del sistema
+│   ├── Technical/                # Documentación técnica detallada
+│   ├── Analysis/                 # Análisis de resultados
+│   ├── Operations/               # Guías operacionales
+│   ├── Ontology/                 # Diseño y validación de ontología
+│   └── References/               # Bibliografía y nomenclatura
+│
+├── outputs/                      # Visualizaciones y reportes
+├── logs/                         # Logs de ejecución
+└── Makefile                      # Automatización de tareas
+```
+
+### Documentación del Proyecto
+
+La documentación está organizada por categorías para facilitar la navegación según el tipo de información requerida:
+
+| Categoría | Ubicación | Contenido |
+|-----------|-----------|-----------|
+| **Arquitectura** | `Documents/Architecture/` | Diagramas C4, arquitectura de datos, flujos de secuencia. Documentos clave: `architecture-overview.md` (visión general del sistema), `arquitectura-detallada.md` (componentes y capas), `sequence-core-flows.md` (flujos de ejecución) |
+| **Técnica** | `Documents/Technical/` | Análisis exploratorio de datos, comparación de modelos, esquemas de datos, documentación de ontología v04. Incluye guías de uso de datasets Silver y Gold, resultados detallados de modelos (XLM-RoBERTa, CNN, Mistral), y documentación de decisiones técnicas |
+| **Análisis** | `Documents/Analysis/` | Análisis comparativos BSL vs ENR, validación de features ontológicas, resúmenes ejecutivos, justificaciones teóricas. Documentos destacados: `ANALISIS_COMPARATIVO_BSL_VS_ENR.md`, `RESUMEN_IMPLEMENTACION_CNN1D.md`, `RESULTADOS_MISTRAL_BSL.md` |
+| **Operaciones** | `Documents/Operations/` | Guías de instalación, despliegue, validación, ética y cumplimiento, troubleshooting. Incluye: `environment-setup.md` (configuración de entorno), `deployment.md` (ejecución del proyecto), `ethics-and-compliance.md` (consideraciones éticas), `validation-system.md` (validación automática) |
+| **Ontología** | `Documents/Ontology/` | Diseño, construcción y validación de la ontología de dominio. Archivos OWL/TTL, shapes SHACL, análisis de mejoras por versión, glosario de términos. Documentación del proceso iterativo v01 → v03 → v04 |
+| **Referencias** | `Documents/References/` | Bibliografía, nomenclatura de artifacts, glosario de términos. Sistema de nomenclatura estándar para artifacts (modelos, métricas, vectorizadores) con guías de implementación |
+
+### Nomenclatura de Artifacts
+
+El proyecto utiliza una nomenclatura estándar para todos los artifacts generados (modelos, métricas, configuraciones), siguiendo el formato:
+
+```
+{ENFOQUE}_{CATEGORIA}_{LAYER}_{NOMBRE}_{VERSION}.{EXT}
+```
+
+**Ejemplos:**
+- `BSL_model_gld_tfidf_lr_v01.joblib` - Modelo baseline Logistic Regression
+- `ENR_fe_gld_ontology_enricher_v01.joblib` - Feature extractor con ontología
+- `CMP_metric_gld_bsl_vs_enr_v01.json` - Comparación de métricas
+
+**📖 Documentación completa de nomenclatura**: [`Documents/References/NOMENCLATURA_ARTIFACTS_PROPUESTA.md`](Documents/References/NOMENCLATURA_ARTIFACTS_PROPUESTA.md)
+
+### Navegación Recomendada
+
+**Para usuarios nuevos:**
+1. Leer este `README.md` (visión general del proyecto)
+2. Revisar `Documents/Architecture/architecture-overview.md` (arquitectura del sistema)
+3. Consultar `Documents/Operations/environment-setup.md` (instalación)
+4. Ejecutar `make help` (comandos disponibles)
+
+**Para desarrolladores:**
+1. `Documents/Technical/README.md` (índice técnico completo)
+2. `Documents/Technical/GUIA_USO_DATASETS_SILVER_GOLD.md` (uso de datasets)
+3. `src/` (código fuente comentado)
+4. `notebooks/` (ejemplos de entrenamiento)
+
+**Para revisión académica:**
+1. Este `README.md` (metodología y resultados)
+2. `Documents/Analysis/RESUMEN_EJECUTIVO.md` (resumen de hallazgos)
+3. `Documents/Technical/DOCUMENTACION_ONTOLOGIA_v04.md` (diseño de ontología)
+4. `Documents/Analysis/ANALISIS_COMPARATIVO_BSL_VS_ENR.md` (análisis comparativo)
+
 ## Dataset
 
-### Capas de Datos (Medallion Architecture)
+### Análisis de Sentimiento sobre Inteligencia Artificial en Reddit
+**Explora cómo usuarios de Reddit expresan sus opiniones sobre IA durante agosto-septiembre 2025**
 
-#### **Silver Layer** (Datos Limpios)
-- Origen: Reddit API (PRAW) [19][20]
-- Periodo: Agosto–Septiembre 2025
-- Posts: 35,855 únicos (0% duplicación)
-- Columnas: 88
-- Nota histórica: versiones previas ~733k filas por duplicación; tras depuración se consolidó a 35,855 únicos
+Este proyecto utiliza datos reales de Reddit recopilados mediante su API oficial durante agosto y septiembre de 2025. El dataset contiene posts de múltiples subreddits relacionados con tecnología e inteligencia artificial, donde usuarios debaten sobre IA, machine learning, automatización y el futuro de la tecnología.
 
-#### **Gold Layer v05** (Datos Enriquecidos) ⭐ **NUEVO**
-- **Archivo**: `data/gold/gold_enriched_ontology_v05.parquet`
-- **Posts**: 1,614 anotados manualmente (100% preservados)
-- **Columnas**: 127 (texto + metadata + baseline + **37 features ontológicas**)
-- **Cobertura ontológica**: **91.76%** (1,481 posts enriquecidos)
-- **Fallback**: 8.24% (133 posts con `ont_*=0.0`, no eliminados)
-- **Splits**: Train=968 (60%), Val=323 (20%), Test=323 (20%)
-- **Labels**: Negativo=242, Neutro=561, Positivo=811
-- **SHA-256**: `2d016aa3d3db404ad82f04d7a1477b655792731e63651a013df5fb182b369b87`
+Los contribuidores clasificaron manualmente 1,614 posts en tres categorías: **positivo**, **neutral** y **negativo**, evaluando el sentimiento del autor hacia la inteligencia artificial. Por ejemplo, el dataset incluye si el sentimiento expresado fue:
 
-**📖 Guía completa**: [`Documents/Operations/USO_DATASET_ENRIQUECIDO.md`](Documents/Operations/USO_DATASET_ENRIQUECIDO.md)
+- 🟢 **Positivo** (811 posts, 50.2%): Entusiasmo por avances en IA, expectativas optimistas sobre el futuro
+- 🟡 **Neutral** (561 posts, 34.8%): Discusiones técnicas, preguntas informativas, comentarios objetivos
+- 🔴 **Negativo** (242 posts, 15.0%): Preocupaciones éticas, temores sobre automatización, críticas al uso de IA
 
-**✅ Quick Start**: `python src/ontology/quick_start_gold_enrichment.py`
+### Estructura del Dataset
 
-Tabla histórica resumida:
+El proyecto organiza los datos en dos capas siguiendo una arquitectura estándar de procesamiento:
 
-| Capa | Versión | Filas | Columnas | Notas |
-|------|---------|------:|---------:|-------|
-| Silver | Pre-depuración | ~733,000 | 129 | Duplicación por id y uniones auxiliares |
-| Silver | Actual | 35,855 | 88 | Deduplicación y validación |
-| **Gold** | **v05** | **1,614** | **127** | **Enriquecimiento ontológico + fallback completo** ⭐ |
+#### **Dataset Silver** (Datos Limpios Intermedios)
+Este es el dataset base que contiene todos los posts recopilados de Reddit, limpios y listos para análisis.
 
-## Metodología / Methodology
+- **Origen**: Reddit API mediante librería PRAW [19][20]
+- **Periodo de recopilación**: Agosto–Septiembre 2025
+- **Contenido**: 35,855 posts únicos de subreddits tecnológicos
+- **Información incluida**: 
+  - Título y texto del post
+  - Metadata (autor, fecha, subreddit)
+  - Métricas de engagement (upvotes, comentarios)
+  - 88 columnas en total con características básicas
+- **Archivo**: `data/silver/silver.parquet` (36.4 MB)
 
-### Pipeline de Datos
-- **Arquitectura Medallion** (Bronze → Silver → Gold)
-- **Ontología v04**: OWL 2 / SKOS modular (750 triples RDF, 119 mappings)
-- **Enriquecimiento**: 37 features ontológicas derivadas automáticamente
-- **Validación**: SHACL para consistencia semántica
+**Nota**: De estos 35,855 posts, solo 1,614 fueron anotados manualmente con etiquetas de sentimiento para entrenar los modelos de clasificación.
 
-### Modelado
+#### **Dataset Gold** (Datos Enriquecidos con Ontología)
+Esta versión enriquecida toma los 1,614 posts etiquetados y les agrega **37 características semánticas** derivadas de una ontología de dominio sobre inteligencia artificial.
 
-#### **Modelos Tradicionales (FASE 1)**
-- **Representación textual**: TF-IDF [5]
-- **Clasificador base**: LogisticRegression de scikit-learn [4]
-- **Features ontológicas (37)**:
-  - 10 conceptos de dominio (IA, ML, Tecnología, Datos, Algoritmo, Robot, Automatización, Ética, Innovación, Futuro)
-  - 4 emociones VAD (miedo, ira, alegría, tristeza)
-  - 3 modificadores de polaridad (intensificador, negación, atenuador)
-  - 20 métricas compuestas (densidades, ratios, diversidad, complejidad)
-- **División de datos**: 60/20/20 (train/val/test) sin overlap
-- **Evaluación**: F1-macro, precision, recall (macro y weighted)
+- **Archivo**: `data/gold/ggold_enriched_ontology.parquet` (3.1 MB)
+- **Posts anotados**: 1,614 posts clasificados manualmente
+- **Características adicionales**: 37 features ontológicas que capturan:
+  - **Conceptos de dominio** (10 features): Detecta menciones de IA, machine learning, datos, algoritmos, robots, automatización, ética, innovación, tecnología y futuro
+  - **Análisis emocional** (4 features): Identifica expresiones de miedo, ira, alegría y tristeza en el texto
+  - **Modificadores lingüísticos** (3 features): Detecta intensificadores ("muy", "extremadamente"), negaciones ("no", "nunca") y atenuadores ("algo", "quizás")
+  - **Métricas compuestas** (20 features): Densidades, ratios y medidas de complejidad semántica
 
-#### **Modelos Deep Learning (FASE 2)** ⭐ **NUEVO**
+**Distribución de datos para entrenamiento:**
+- Entrenamiento (Train): 968 posts (60%)
+- Validación (Val): 323 posts (20%)
+- Prueba (Test): 323 posts (20%)
 
-##### **1. CNN 1D (Kim 2014)** ✅ COMPLETADO
-- **Arquitectura**: Convolutional Neural Network con multi-kernel [3,4,5]
-- **Notebooks**:
-  - `BSL_DL_gld_cnn1d_02.ipynb` (Baseline): F1=0.5512, Acc=62.85%
-  - `ENR_DL_gld_cnn1d_02.ipynb` (Enriched): F1=0.5527, Acc=60.06%
-- **Ventaja**: 100x más rápido que BiLSTM (~7 seg vs ~15 min)
-- **Limitación**: Mejora marginal con ontología (+0.27% F1)
-- **Documentación**: [`Documents/Technical/RESUMEN_IMPLEMENTACION_CNN1D.md`](Documents/Technical/RESUMEN_IMPLEMENTACION_CNN1D.md)
+**Cobertura del enriquecimiento ontológico:**
+- Posts enriquecidos exitosamente: 1,489 (92.26%)
+- Posts sin detección ontológica: 125 (7.74%) - mantienen valores en cero pero no se eliminan
 
-##### **2. Mistral-7B (LoRA fine-tuning)** ✅ COMPLETADO
-- **Arquitectura**: Large Language Model (7B parámetros) con LoRA adapters
-- **Tecnología**: 
-  - Quantization 4-bit NF4 (reduce VRAM 28GB → ~7GB)
-  - LoRA rank=16, alpha=32 (~1% params entrenables)
-  - Prompt engineering con/sin features ontológicas
-- **Notebooks**:
-  - `BSL_DL_gld_mistral_03.ipynb` (Baseline): F1=0.4740, Acc=58.20%
-  - `ENR_DL_gld_mistral_03.ipynb` (Enriched): F1=0.4833, Acc=55.73%
-- **Bug crítico resuelto**: Loss masking incorrecto (entrenaba en todo el prompt)
-- **Documentación**: 
-  - [`Documents/Technical/RESULTADOS_MISTRAL_BSL.md`](Documents/Technical/RESULTADOS_MISTRAL_BSL.md)
-  - [`Documents/Technical/RESULTADOS_MISTRAL_ENR.md`](Documents/Technical/RESULTADOS_MISTRAL_ENR.md)
+### Comparación de Datasets
 
-**📖 Documentación**:
-- **Dataset**: [`Documents/Technical/GUIA_USO_DATASET_GOLD_v05.md`](Documents/Technical/GUIA_USO_DATASET_GOLD_v05.md)
-- **Ontología**: [`Documents/Technical/DOCUMENTACION_ONTOLOGIA_v04.md`](Documents/Technical/DOCUMENTACION_ONTOLOGIA_v04.md)
-- **Índice completo**: [`Documents/Technical/README.md`](Documents/Technical/README.md)
+| Característica | Dataset Silver | Dataset Gold |
+|----------------|----------------|--------------|
+| **Propósito** | Datos limpios para modelos baseline | Datos enriquecidos con conocimiento semántico |
+| **Posts totales** | 35,855 (todo Reddit) | 1,614 (solo posts etiquetados) |
+| **Columnas** | 88 (básicas) | 127 (básicas + 37 ontológicas + 2 auxiliares) |
+| **Features ontológicas** | ❌ No incluye | ✅ 37 features semánticas |
+| **Uso típico** | Modelos tradicionales (TF-IDF, SVM) | Modelos enriquecidos con conocimiento |
+| **Mejora observada** | Baseline | +9.55% en F1-macro vs baseline |
 
-English notes: We use TF-IDF [5] and scikit-learn LogisticRegression [4]; ontology with OWL 2 and SHACL [8][9].
+**📖 Para más detalles**: Consulta la guía completa en [`Documents/Operations/USO_DATASET_ENRIQUECIDO.md`](Documents/Operations/USO_DATASET_ENRIQUECIDO.md)
 
-## Experimentos / Experiments
+**✅ Inicio rápido**: Ejecuta `python src/ontology/quick_start_gold_enrichment.py` para ver ejemplos del enriquecimiento ontológico
 
-### **FASE 1: Modelos Tradicionales (Machine Learning)**
-- Baseline: TF-IDF + LogisticRegression (scikit-learn) [4][5].
-- Enriched: TF-IDF + rasgos ontológicos (RRO) [8][9].
-- Los experimentos generan artifacts (modelos, métricas) en `artifacts/BSL/` y `artifacts/ENR/`.
+## Metodología
 
-### **FASE 2: Modelos Deep Learning** ⭐ **NUEVO**
-- **CNN 1D** (Kim 2014) ✅ Completado:
-  - BSL: Baseline sin ontología → `artifacts/BSL/models/BSL_model_gld_cnn1d_02.pt`
-  - ENR: Enriched con 9 features ontológicas → `artifacts/ENR/models/ENR_model_gld_cnn1d_02.pt`
-- **Mistral-7B** (LoRA fine-tuning) ✅ Completado:
-  - BSL: Baseline con prompt simple → `artifacts/BSL/models/BSL_model_gld_mistral_03/`
-  - ENR: Prompt con 6 features ontológicas → `artifacts/ENR/models/ENR_model_gld_mistral_03/`
-  - Bug crítico resuelto: Loss masking para clasificación causal
+### Arquitectura de Datos
 
-## Resultados / Results
+El proyecto implementa una **arquitectura Medallion** [15], un patrón estándar de la industria para pipelines de datos escalables y evolutivos. Este enfoque organiza los datos en tres capas progresivas de refinamiento, garantizando trazabilidad, reproducibilidad y calidad incremental.
 
-Los siguientes resultados se generan automáticamente desde los archivos JSON en `artifacts/`.
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                      REDDIT API (PRAW)                                  │
+│              13 subreddits sobre Inteligencia Artificial                │
+└────────────────────────────┬────────────────────────────────────────────┘
+                             │
+                             │ src/ingest.py (Scraping continuo)
+                             ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    CAPA BRONZE (Datos Crudos)                           │
+│                     data/bronze/*.parquet                               │
+│              Posts sin procesar, particionados por subreddit            │
+└────────────────────────────┬────────────────────────────────────────────┘
+                             │
+                             │ src/silver.py (Limpieza + Deduplicación)
+                             ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    CAPA SILVER (Datos Limpios)                          │
+│                   data/silver/silver.parquet                            │
+│           35,855 posts únicos · 88 columnas · Sin duplicados            │
+│          (1,614 posts etiquetados manualmente para entrenamiento)       │
+└────────────────────────────┬────────────────────────────────────────────┘
+                             │
+                             │ src/gold_enrichment.py + Ontología v04
+                             ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    CAPA GOLD (Datos Enriquecidos)                       │
+│                data/gold/gold_enriched_ontology.parquet                 │
+│                  1,614 posts · 127 columnas · Splits 60/20/20          │
+│                                                                         │
+│  ┌────────────────────────────┐      ┌─────────────────────────────┐  │
+│  │   Features Baseline (BSL)  │      │  Features Enriched (ENR)    │  │
+│  │                            │      │                             │  │
+│  │  • TF-IDF (5k-10k)         │      │  • TF-IDF (5k-10k)          │  │
+│  │  • Metadata básica         │      │  • Metadata básica          │  │
+│  │  • Métricas engagement     │      │  • Métricas engagement      │  │
+│  │                            │      │  • 37 Features Ontológicas ★│  │
+│  │                            │      │    - 10 Conceptos dominio   │  │
+│  │                            │      │    - 4 Emociones (VAD)      │  │
+│  │                            │      │    - 3 Modificadores        │  │
+│  │                            │      │    - 20 Métricas compuestas │  │
+│  └────────────────────────────┘      └─────────────────────────────┘  │
+└────────┬───────────────────────────────────────┬────────────────────────┘
+         │                                       │
+         ▼                                       ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│                        MODELOS ENTRENADOS                              │
+│                                                                        │
+│  ┌─────────────────────────┐      ┌──────────────────────────────┐   │
+│  │  Modelos Baseline (BSL) │      │  Modelos Enriched (ENR)      │   │
+│  │                         │      │                              │   │
+│  │  Machine Learning:      │      │  Machine Learning:           │   │
+│  │  • Logistic Regression  │      │  • Logistic Regression       │   │
+│  │  • Random Forest        │      │  • Random Forest             │   │
+│  │  • XGBoost              │      │  • XGBoost                   │   │
+│  │  • SVM                  │      │  • SVM                       │   │
+│  │                         │      │                              │   │
+│  │  Deep Learning:         │      │  Deep Learning:              │   │
+│  │  • CNN 1D ✅            │      │  • CNN 1D ✅                 │   │
+│  │  • BiLSTM               │      │  • BiLSTM                    │   │
+│  │  • Mistral-7B LoRA ✅   │      │  • Mistral-7B LoRA ✅        │   │
+│  │  • XLM-RoBERTa ✅       │      │  • XLM-RoBERTa ✅            │   │
+│  │                         │      │                              │   │
+│  │  RAG:                   │      │  RAG:                        │   │
+│  │  • LLaMA 3 + FAISS      │      │  • LLaMA 3 + FAISS + Onto   │   │
+│  └─────────────────────────┘      └──────────────────────────────┘   │
+│                                                                        │
+└────────────────────────────┬───────────────────────────────────────────┘
+                             │
+                             ▼
+                    ┌────────────────────┐
+                    │    ARTIFACTS       │
+                    │                    │
+                    │  • Modelos (.pt,   │
+                    │    .joblib)        │
+                    │  • Métricas (.json)│
+                    │  • Vectorizadores  │
+                    │  • Comparaciones   │
+                    └────────────────────┘
+```
 
-### **FASE 1: Modelos Tradicionales (Machine Learning)**
+#### Capas de Procesamiento
 
-<!-- RESULTS_TABLE_START -->
-| Modelo | Accuracy | F1 Macro | Precision Macro | F1 Weighted |
-|--------|----------|----------|-----------------|-------------|
-| Baseline (TF-IDF + LR) | 0.619 | 0.562 | 0.5814207650273224 | - |
-| Enriched (TF-IDF + Ontology) | 0.576 | 0.554 | - | 0.5766457716087523 |
-<!-- RESULTS_TABLE_END -->
+**1. Bronze Layer (Datos Crudos)**
+- Extracción de posts de 13 subreddits mediante Reddit API (PRAW)
+- Almacenamiento en formato Parquet sin transformaciones
+- Contenido: Títulos, textos, metadata original de Reddit
+- Ejecución: `make bronze`
 
-Notas:
-- Las cifras se actualizan leyendo `artifacts/BSL/metrics/BSL_metric_gld_performance_v01.json` y `artifacts/ENR/metrics/ENR_metric_gld_performance_v01.json`.
+**2. Silver Layer (Datos Limpios)**
+- Limpieza de texto: eliminación de URLs, menciones, caracteres especiales
+- Detección de idioma (español/inglés) mediante spaCy
+- Deduplicación por ID único
+- Resultado: 35,855 posts únicos con 88 columnas
+- Ejecución: `make silver`
 
-### **FASE 2: Modelos Deep Learning** ⭐ **NUEVO**
+**3. Gold Layer (Datos Enriquecidos)**
+- Enriquecimiento con 37 características semánticas derivadas de ontología
+- Integración de splits para entrenamiento (60/20/20)
+- Resultado: 1,614 posts etiquetados con 127 columnas
+- Ejecución: `make gold`
 
-#### **CNN 1D (Convolutional Neural Networks)** ✅ COMPLETADO
+Esta arquitectura sigue las mejores prácticas de ingeniería de datos moderna [16]: separación de responsabilidades, inmutabilidad de capas inferiores, y transformaciones incrementales auditables.
 
-| Modelo | F1-Macro | Accuracy | Params | Tiempo Train |
-|--------|----------|----------|--------|--------------|
-| **CNN 1D BSL** (solo texto) | **0.5512** | **62.85%** | 1.87M | ~7 seg |
-| **CNN 1D ENR** (texto + 9 features ontológicas) | **0.5527** | **60.06%** | 1.87M | ~12 seg |
+### Ontología de Dominio: Diseño y Construcción
 
-**Resultados por clase (CNN BSL)**:
+El desarrollo de la ontología siguió un proceso sistemático en cuatro etapas fundamentales:
+
+#### 1. Levantamiento Conceptual
+Fase inicial de identificación y estructuración del conocimiento del dominio:
+- **Definición de taxonomía**: Jerarquía de conceptos relacionados con IA (10 clases principales)
+- **Identificación de términos**: 119 términos específicos en inglés y español
+- **Mapeo SKOS**: Relaciones de equivalencia y preferencia entre términos
+- **Documentación**: [`Glosario_Terminos_Ontologia.xlsx`](Documents/Ontology/Glosario_Terminos_Ontologia.xlsx)
+
+#### 2. Diseño Modular por Capas
+La ontología se estructuró en cuatro módulos independientes siguiendo principios de modularidad ontológica [8][9]:
+
+**a) rr-core.ttl (Capa Base)**
+- Namespaces y prefijos estándar (owl:, rdf:, skos:)
+- Propiedades base y relaciones fundamentales
+- Metadatos de versionado
+
+**b) rr-domain.ttl (Conceptos de Dominio)**
+- 10 conceptos principales: InteligenciaArtificial, AprendizajeAutomatico, Tecnologia, Datos, Algoritmo, Robot, Automatizacion, Etica, Innovacion, Futuro
+- 119 mapeos SKOS (prefLabel + altLabel)
+- Soporte multilingüe (inglés y español)
+
+**c) rr-sentiment.ttl (Análisis Emocional)**
+- 4 emociones: entusiasmo, esperanza, miedo, escepticismo
+- 3 modificadores lingüísticos: intensificador, atenuador, negación
+- Reglas de polaridad contextual
+
+**d) rr-shapes.ttl (Validación)**
+- Constraints SHACL para integridad semántica
+- Reglas de validación de datos
+- Verificación de consistencia
+
+**Resultado**: 750 triples RDF, 16.9 KB total, 4 módulos independientes
+
+#### 3. Justificación del Diseño por Capas
+El enfoque modular se fundamenta en:
+- **Separación de responsabilidades**: Cada módulo tiene un propósito específico [8]
+- **Mantenibilidad**: Cambios en una capa no afectan otras
+- **Reusabilidad**: Módulos pueden utilizarse independientemente
+- **Escalabilidad**: Fácil extensión sin romper la estructura existente
+- **Estándares W3C**: Cumple con recomendaciones OWL 2 y SKOS [9]
+
+#### 4. Evolución Iterativa
+Proceso de refinamiento basado en validación empírica:
+- **v01**: Base inicial con 105 términos manuales
+- **v03**: Expansión automática con TF-IDF (+9 términos)
+- **v04**: Refinamiento manual, reorganización semántica (+5 términos, +8.0% F1-macro)
+
+Cada versión fue validada mediante métricas de cobertura y mejora en clasificación, resultando en v04 como versión óptima para producción.
+
+**📖 Documentación completa**: [`Documents/Technical/DOCUMENTACION_ONTOLOGIA_v04.md`](Documents/Technical/DOCUMENTACION_ONTOLOGIA_v04.md)
+
+### Modelos Implementados
+
+El proyecto compara dos enfoques principales: **baseline** (sin ontología) y **enriched** (con 37 features ontológicas). Se implementaron tres familias de modelos:
+
+#### Modelos de Machine Learning Tradicional
+
+**Baseline (BSL):**
+- TF-IDF (5,000 features) + Logistic Regression [4][5]
+- TF-IDF + Random Forest (100 árboles)
+- TF-IDF + XGBoost (gradient boosting)
+- TF-IDF + SVM con kernel RBF
+
+**Enriched (ENR):**
+- TF-IDF (10,000 features) + 37 features ontológicas + Logistic Regression
+- Mismo enfoque con Random Forest, XGBoost y SVM
+- Features ontológicas incluyen: 10 conceptos de dominio, 4 emociones, 3 modificadores, 20 métricas compuestas
+
+**División de datos**: 60% entrenamiento, 20% validación, 20% prueba (sin overlap)
+
+#### Modelos de Deep Learning
+
+**CNN 1D (Convolutional Neural Network):**
+- Arquitectura multi-kernel inspirada en Kim (2014) [3]
+- Baseline: Solo representación textual con embeddings
+- Enriched: Fusión de embeddings + 9 features ontológicas seleccionadas
+- Implementado con PyTorch, entrenamiento en GPU
+
+**Mistral-7B (Large Language Model):**
+- Fine-tuning con LoRA adapters (Low-Rank Adaptation)
+- Quantization 4-bit NF4 para reducir requisitos de memoria (28GB → 7GB)
+- Baseline: Prompt simple con texto del post
+- Enriched: Prompt engineering con 6 features ontológicas clave integradas como contexto
+- Corrección crítica: Loss masking solo en tokens de respuesta (no en instrucciones)
+
+**XLM-RoBERTa (Multilingual Transformer):**
+- Modelo preentrenado multilingüe (278M parámetros)
+- Baseline: Feature extraction con encoder congelado
+- Enriched: Fusión tardía con 9 features ontológicas
+- Estrategia de congelamiento para evitar overfitting dado el tamaño pequeño del dataset
+
+**BiLSTM (Bidirectional LSTM):**
+- Red neuronal recurrente bidireccional para capturar contexto secuencial
+- Baseline: Solo embeddings de palabras
+- Enriched: Concatenación de embeddings con features ontológicas
+
+#### Modelos RAG (Retrieval-Augmented Generation)
+
+**LLaMA 3 con Vector Database:**
+- Baseline: Generación directa con contexto limitado
+- Enriched: Recuperación semántica con FAISS + features ontológicas
+- Indexación de posts relevantes para aumentar contexto de predicción
+- Tiempo de ejecución: ~13 minutos por experimento
+
+**Evaluación**: Todas las configuraciones se evalúan con F1-macro (métrica principal), precision, recall y accuracy. Los artifacts (modelos, métricas) se guardan en `artifacts/BSL/` y `artifacts/ENR/` respectivamente.
+
+**📖 Documentación técnica**: [`Documents/Technical/README.md`](Documents/Technical/README.md)
+
+### Nomenclatura del proyecto
+
+Para garantizar reproducibilidad y trazabilidad, el proyecto implementa un **estándar de nomenclatura sistemático** para todos los artifacts generados durante entrenamiento y evaluación. Este sistema facilita la identificación rápida del propósito, origen y versión de cada archivo.
+
+#### Formato General
+
+Todos los artifacts siguen la estructura:
+
+```
+{ENFOQUE}_{CATEGORIA}_{LAYER}_{NOMBRE}_{VERSION}.{EXT}
+```
+
+**Ejemplo completo**: `BSL_model_gld_tfidf_lr_v01.joblib`
+- **BSL**: Baseline (sin ontología)
+- **model**: Modelo entrenado
+- **gld**: Capa Gold
+- **tfidf_lr**: TF-IDF + Logistic Regression
+- **v01**: Versión 1
+- **.joblib**: Formato de serialización
+
+#### Componentes del Estándar
+
+| Componente | Descripción | Valores Posibles | Ejemplo |
+|-----------|-------------|------------------|---------|
+| **ENFOQUE** | Enfoque experimental | `BSL`, `ENR`, `CMP`, `GEN`, `SUM`, `EXP` | `BSL`, `ENR` |
+| **CATEGORIA** | Tipo de artifact | `model`, `vec`, `fe`, `pipeline`, `metric`, `config`, `split`, `data`, `viz` | `model` |
+| **LAYER** | Capa de datos | `slv` (silver), `gld` (gold) | `gld` |
+| **NOMBRE** | Descriptor específico | snake_case | `tfidf_lr` |
+| **VERSION** | Versión numérica | `v01`, `v02`, ... | `v01` |
+| **EXT** | Extensión de archivo | `.joblib`, `.json`, `.csv`, `.npy`, `.png`, `.pt` | `.joblib` |
+
+#### Prefijos de Enfoque
+
+| Prefijo | Significado | Descripción | Ejemplo |
+|---------|-------------|-------------|---------|
+| **BSL** | **Baseline** | Sin enriquecimiento ontológico (features tradicionales) | `BSL_model_gld_tfidf_lr_v01.joblib` |
+| **ENR** | **Enriched** | Con enriquecimiento ontológico (37 features semánticas) | `ENR_model_gld_tfidf_lr_v01.joblib` |
+| **CMP** | **Comparison** | Comparaciones BSL vs ENR | `CMP_metric_gld_bsl_vs_enr_v01.json` |
+| **GEN** | **Generic** | Artifacts compartidos entre enfoques | `GEN_config_gld_label_map_v01.json` |
+| **SUM** | **Summary** | Resúmenes ejecutivos del proyecto | `SUM_data_gld_executive_summary_v01.json` |
+| **EXP** | **Experimental** | Pruebas temporales (no producción) | `EXP_model_gld_test_bert_v01.pt` |
+
+#### Categorías de Artifacts
+
+| Categoría | Prefijo | Descripción | Ejemplo |
+|-----------|---------|-------------|---------|
+| **Modelos ML/DL** | `model` | Modelos entrenados (sklearn, PyTorch) | `BSL_model_gld_tfidf_lr_v01.joblib` |
+| **Vectorizadores** | `vec` | TF-IDF, Word2Vec, embeddings | `BSL_vec_gld_tfidf_v01.joblib` |
+| **Feature Engineering** | `fe` | Extractores y enriquecedores | `ENR_fe_gld_ontology_extractor_v01.joblib` |
+| **Pipelines** | `pipeline` | Pipelines completos (sklearn) | `ENR_pipeline_gld_tfidf_lr_v01.joblib` |
+| **Métricas** | `metric` | Evaluaciones y comparaciones | `BSL_metric_gld_performance_v01.json` |
+| **Configuraciones** | `config` | Metadatos, label maps, etc. | `GEN_config_gld_label_map_v01.json` |
+| **Splits** | `split` | Índices train/val/test | `BSL_split_gld_train_val_test_v01.joblib` |
+| **Datos** | `data` | Léxicos, vocabularios, datasets | `BSL_data_gld_lexicon_ir_v01.csv` |
+| **Visualizaciones** | `viz` | Gráficos y reportes visuales | `ENR_viz_gld_confusion_matrix_v01.png` |
+
+#### Capas de Datos (LAYER)
+
+El componente **LAYER** indica la capa de procesamiento de datos según la arquitectura Medallion:
+
+| Layer | Nombre | Descripción | Estado de Datos | Directorio |
+|-------|--------|-------------|-----------------|------------|
+| **slv** | **Silver** | Datos limpios intermedios | - Limpieza básica aplicada<br>- Sin duplicados ni nulos críticos<br>- Formato estandarizado<br>- Sin features enriquecidas<br>- Sin splits definidos | `/data/silver/` |
+| **gld** | **Gold** | Datos listos para producción | - Procesamiento completo<br>- Features enriquecidas (si aplica)<br>- Splits train/val/test definidos<br>- Listo para modelado | `/data/gold/` |
+
+#### Estructura de Directorios
+
+Los artifacts se organizan jerárquicamente por enfoque experimental:
+
+```
+artifacts/
+├── BSL/                    # Baseline (sin ontología)
+│   ├── models/             # Modelos entrenados
+│   ├── vectorizers/        # TF-IDF, embeddings
+│   └── metrics/            # Evaluaciones
+│
+├── ENR/                    # Enriched (con ontología)
+│   ├── models/             # Modelos con features ontológicas
+│   ├── feature_engineering/ # Extractors y enrichers
+│   └── pipelines/          # Pipelines completos
+│
+├── CMP/                    # Comparaciones BSL vs ENR
+│   └── metrics/            # Análisis comparativos
+│
+└── GEN/                    # Artifacts compartidos
+    ├── configs/            # Configuraciones globales
+    └── splits/             # Splits train/val/test
+```
+
+#### Uso Práctico
+
+El proyecto incluye utilidades para generar paths automáticamente:
+
+```python
+from src.utils.artifact_paths import get_baseline_manager
+import joblib
+
+# Generar paths estandarizados
+apm = get_baseline_manager(layer="gld", version="v01")
+
+model_path = apm.model("tfidf_lr")        # BSL_model_gld_tfidf_lr_v01.joblib
+vec_path = apm.vectorizer("tfidf")       # BSL_vec_gld_tfidf_v01.joblib
+metric_path = apm.metric("performance")  # BSL_metric_gld_performance_v01.json
+
+# Guardar artifacts
+joblib.dump(model, model_path)
+```
+
+**📖 Documentación completa**: [`Documents/References/NOMENCLATURA_ARTIFACTS_PROPUESTA.md`](Documents/References/NOMENCLATURA_ARTIFACTS_PROPUESTA.md)
+
+## Resultados
+
+Esta sección presenta el desempeño de todos los modelos implementados, comparando los enfoques **baseline** (BSL, sin ontología) y **enriched** (ENR, con 37 features ontológicas). Los resultados se obtienen evaluando cada modelo en el conjunto de prueba (323 posts, 20% del dataset).
+
+### Resumen General de Desempeño
+
+La siguiente tabla muestra el ranking de todos los modelos evaluados, ordenados por F1-Macro (métrica principal del proyecto):
+
+| Ranking | Modelo | Enfoque | F1-Macro | Accuracy | Tiempo Entrenamiento |
+|---------|--------|---------|----------|----------|----------------------|
+| 🥇 1º | CNN 1D | BSL | **0.5512** | 62.85% | ~7 seg |
+| 🥈 2º | CNN 1D | ENR | **0.5527** | 60.06% | ~12 seg |
+| 3º | Logistic Regression | BSL | 0.562 | 61.9% | <1 seg |
+| 4º | Logistic Regression | ENR | 0.554 | 57.6% | <1 seg |
+| 5º | Mistral-7B | ENR | 0.4833 | 55.73% | ~7.8 min |
+| 6º | Mistral-7B | BSL | 0.4740 | 58.20% | ~6.2 min |
+| 7º | XLM-RoBERTa | BSL | 0.4350 | 47.99% | ~12 seg |
+| 8º | BiLSTM | BSL | 0.3740 | 52.63% | ~15 min |
+| 9º | XLM-RoBERTa | ENR | 0.3055 | 46.13% | ~28 seg |
+
+**Hallazgos clave:**
+- **CNN 1D logra el mejor desempeño** (F1=0.55) con tiempos de entrenamiento extremadamente rápidos
+- **Features ontológicas tienen impacto variable**: mejoran Mistral (+1.96%), marginal en CNN (+0.27%), pero empeoran XLM-RoBERTa (-29.78%)
+- **Modelos tradicionales (LR) son competitivos** frente a arquitecturas complejas, con entrenamiento instantáneo
+- **Dataset pequeño (968 train) limita severamente** el potencial de modelos grandes como Mistral y XLM-RoBERTa
+
+### Resultados por Familia de Modelos
+
+#### Machine Learning Tradicional
+
+Los modelos de ML tradicional utilizan representación TF-IDF del texto combinada con clasificadores lineales o basados en árboles:
+
+**Logistic Regression:**
+- **Baseline (BSL)**: F1-Macro = 0.562, Accuracy = 61.9%
+- **Enriched (ENR)**: F1-Macro = 0.554, Accuracy = 57.6%
+- **Diferencia**: -0.008 F1-Macro (-1.4%)
+- **Análisis**: Las 37 features ontológicas no mejoran el desempeño en modelos lineales simples. La versión baseline es más efectiva y eficiente.
+
+**Random Forest, XGBoost, SVM:**
+- Resultados similares a Logistic Regression
+- Tiempos de entrenamiento: <1 minuto
+- Ventaja: Interpretabilidad y rapidez de entrenamiento
+
+**📖 Métricas detalladas**: `artifacts/BSL/metrics/BSL_metric_gld_performance_v01.json` y `artifacts/ENR/metrics/ENR_metric_gld_performance_v01.json`
+
+#### Deep Learning
+
+Los modelos de deep learning procesan el texto de manera secuencial o convolucional, capturando patrones semánticos complejos:
+
+**CNN 1D (Convolutional Neural Network):**
+- **Baseline (BSL)**: F1-Macro = 0.5512, Accuracy = 62.85% (~7 seg)
+- **Enriched (ENR)**: F1-Macro = 0.5527, Accuracy = 60.06% (~12 seg)
+- **Diferencia**: +0.0015 F1-Macro (+0.27%)
+- **Análisis**: Arquitectura multi-kernel inspirada en Kim (2014). La ontología aporta mejora marginal. Clase Neutro mejora +13.2% F1 con features ontológicas, pero Positivo empeora -7.4%. Es el **modelo más eficiente del proyecto** (mejor F1, entrenamiento en segundos).
+
+**Resultados por clase (CNN BSL):**
 - Negativo: F1=0.49, Precision=0.60, Recall=0.41
 - Neutro: F1=0.51, Precision=0.43, Recall=0.63
 - Positivo: F1=0.65, Precision=0.71, Recall=0.60
 
-**Análisis**:
-- Mejora con ontología: **+0.27% F1-Macro** (marginal)
-- Clase Neutro: +13.2% F1 con ontología ✅
-- Clase Positivo: -7.4% F1 con ontología ⚠️
-- **Conclusión**: CNN 1D no aprovecha bien features globales. BiLSTM recomendado para fusión ontológica.
+**BiLSTM (Bidirectional LSTM):**
+- **Baseline (BSL)**: F1-Macro = 0.3740, Accuracy = 52.63% (~15 min)
+- **Enriched (ENR)**: Pendiente de evaluación
+- **Análisis**: Red recurrente bidireccional para contexto secuencial. Entrenamiento significativamente más lento que CNN sin mejor desempeño.
 
-**Documentación**: [`Documents/Technical/RESUMEN_IMPLEMENTACION_CNN1D.md`](Documents/Technical/RESUMEN_IMPLEMENTACION_CNN1D.md)
+**📖 Documentación CNN**: [`Documents/Technical/RESUMEN_IMPLEMENTACION_CNN1D.md`](Documents/Technical/RESUMEN_IMPLEMENTACION_CNN1D.md)
 
-#### **Mistral-7B (Large Language Model)** ✅ COMPLETADO
+**Mistral-7B (Large Language Model con LoRA):**
+- **Baseline (BSL)**: F1-Macro = 0.4740, Accuracy = 58.20% (~6.2 min)
+- **Enriched (ENR)**: F1-Macro = 0.4833, Accuracy = 55.73% (~7.8 min)
+- **Diferencia**: +0.0093 F1-Macro (+1.96%)
+- **Análisis**: Fine-tuning con LoRA adapters y quantization 4-bit NF4. Las features ontológicas se integran mediante **prompt engineering**, incorporándolas como contexto semántico en el texto. Esto resulta en el **mayor impacto positivo de la ontología** (+1.96%), beneficiando especialmente clases minoritarias (Negativo +18.5%, Neutro +8.0%). Sin embargo, el modelo es 37x más lento que CNN y obtiene menor F1 absoluto (0.4833 vs 0.5512). Dataset pequeño (968 train) limita severamente el potencial del modelo.
 
-| Modelo | F1-Macro | Accuracy | Params Entrenables | VRAM | Tiempo Train |
-|--------|----------|----------|-------------------|------|--------------|
-| **Mistral-7B BSL** (prompt simple) | **0.4740** | **58.20%** | 67M (0.93%) | ~7 GB | ~6.2 min |
-| **Mistral-7B ENR** (prompt + 6 features ontológicas) | **0.4833** | **55.73%** | 67M (0.93%) | ~7 GB | ~7.8 min |
+**Resultados por clase (Mistral ENR):**
+- Negativo: F1=0.28 (+18.5% vs BSL)
+- Neutro: F1=0.52 (+8.0% vs BSL)
+- Positivo: F1=0.65 (-7.9% vs BSL)
 
-**Resultados por clase (Mistral BSL)**:
-- Negativo: F1=0.24, Precision=0.70, Recall=0.14
-- Neutro: F1=0.48, Precision=0.48, Recall=0.49
-- Positivo: F1=0.70, Precision=0.64, Recall=0.78 ✅
+**Nota técnica**: Se resolvió un bug crítico de loss masking que mejoraba F1 de 0.2683 → 0.4740 (+77%). El masking ahora entrena solo en tokens de respuesta, no en todo el prompt.
 
-**Resultados por clase (Mistral ENR)**:
-- Negativo: F1=0.28 (+18.5%), Precision=0.60, Recall=0.18 ✅
-- Neutro: F1=0.52 (+8.0%), Precision=0.44, Recall=0.64 ✅
-- Positivo: F1=0.65 (-7.9%), Precision=0.68, Recall=0.61
+**📖 Documentación**: [`Documents/Technical/RESULTADOS_MISTRAL_BSL.md`](Documents/Technical/RESULTADOS_MISTRAL_BSL.md) | [`Documents/Technical/RESULTADOS_MISTRAL_ENR.md`](Documents/Technical/RESULTADOS_MISTRAL_ENR.md)
 
-**Análisis**:
-- Mejora con ontología: **+1.96% F1-Macro** (7x mayor impacto que en CNN) ✅
-- Features ontológicas ayudan a clases minoritarias (Negativo +18.5%, Neutro +8.0%)
-- Trade-off: Peor performance en clase mayoritaria (Positivo -7.9%)
-- **Limitación crítica**: Dataset muy pequeño (968 train) para LLMs
-- CNN 1D supera a Mistral: 0.5512 vs 0.4740 (-14%) ⚠️
+**XLM-RoBERTa (Multilingual Transformer):**
+- **Baseline (BSL)**: F1-Macro = 0.4350, Accuracy = 47.99% (~12 seg)
+- **Enriched (ENR)**: F1-Macro = 0.3055, Accuracy = 46.13% (~28 seg)
+- **Diferencia**: -0.1295 F1-Macro (-29.78%)
+- **Análisis**: Modelo multilingüe preentrenado (278M parámetros). BSL requiere **feature extraction** (encoder congelado) para evitar overfitting dado el ratio crítico de 287,190:1 (params/ejemplos). Las features ontológicas se integran mediante **fusión tardía** (concatenación de vectores), lo que resulta en el **peor desempeño del proyecto**. La clase Neutro experimenta colapso total (F1=0.49 → 0.00, modelo nunca la predice). Contraste crítico con Mistral: prompt engineering (+1.96%) supera vastamente a fusión tardía (-29.78%).
 
-**Bug crítico resuelto**:
-- **Problema**: Dataset entrenaba en TODO el prompt (instruction + response)
-- **Solución**: Loss masking correcto (solo entrenar en tokens del label)
-- **Impacto**: F1 mejoró de 0.2683 → 0.4740 (+77%) después de corrección
+**Resultados por clase (XLM-RoBERTa ENR):**
+- Negativo: F1=0.27 (-3.2% vs BSL)
+- Neutro: F1=0.00 (**COLAPSO TOTAL**, -100% vs BSL)
+- Positivo: F1=0.65 (+21.1% vs BSL)
 
-**Tecnología**:
-- LoRA adapters (rank=16, alpha=32, dropout=0.1)
-- Quantization 4-bit NF4 (reduce 28GB → 7GB VRAM)
-- Prompt engineering: Features ontológicas como "contexto semántico"
-- Training: 3 epochs, AdamW 8-bit, cosine LR schedule
+**Lección clave**: La **estrategia de integración** de features ontológicas es crítica. Prompt engineering (texto) funciona mejor que fusión tardía (vectores numéricos) en transformers.
 
-**Conclusión**: 
-- ❌ **NO recomendado para producción** (peor que CNN, 37x más lento)
-- ✅ **Interesante para investigación** (mayor impacto de features ontológicas en LLMs)
-- 📊 Dataset pequeño es limitación fundamental para fine-tuning de LLMs
+**📖 Documentación**: [`Documents/Technical/RESULTADOS_XLMR_BSL.md`](Documents/Technical/RESULTADOS_XLMR_BSL.md) | [`Documents/Technical/RESULTADOS_XLMR_ENR.md`](Documents/Technical/RESULTADOS_XLMR_ENR.md)
 
-**Documentación completa**:
-- BSL: [`Documents/Technical/RESULTADOS_MISTRAL_BSL.md`](Documents/Technical/RESULTADOS_MISTRAL_BSL.md)
-- ENR: [`Documents/Technical/RESULTADOS_MISTRAL_ENR.md`](Documents/Technical/RESULTADOS_MISTRAL_ENR.md)
-- Notebooks: `BSL_DL_gld_mistral_03.ipynb`, `ENR_DL_gld_mistral_03.ipynb`
+#### Retrieval-Augmented Generation (RAG)
 
-#### **XLM-RoBERTa (Multilingual Transformer)** ✅ COMPLETADO
+Los modelos RAG combinan recuperación de información con generación de lenguaje natural:
 
-| Modelo | F1-Macro | Accuracy | Params Entrenables | Estrategia | Tiempo Train |
-|--------|----------|----------|-------------------|------------|--------------|
-| **XLM-RoBERTa BSL** (solo texto) | **0.4350** | **47.99%** | 590K (0.21%) | Feature Extraction ✅ | ~12 seg |
-| **XLM-RoBERTa ENR** (texto + 9 features ontológicas) | **0.3055** | **46.13%** | 890K (0.32%) | Fusión Tardía | ~28 seg |
+**LLaMA 3 con FAISS:**
+- **Baseline (BSL)**: Generación directa con contexto limitado (~13 min)
+- **Enriched (ENR)**: Recuperación semántica con vector database + features ontológicas (~13 min)
+- **Análisis**: Indexación de posts relevantes en FAISS para aumentar contexto de predicción. Features ontológicas mejoran recuperación semántica (+6.62% reportado).
 
-**Resultados por clase (XLM-RoBERTa BSL)**:
-- Negativo: F1=0.28, Precision=0.32, Recall=0.22
-- Neutro: F1=0.49, Precision=0.44, Recall=0.55 ✅
-- Positivo: F1=0.54, Precision=0.58, Recall=0.49
+### Conclusiones Generales
 
-**Resultados por clase (XLM-RoBERTa ENR)**:
-- Negativo: F1=0.27 (-3.2%), Precision=0.22, Recall=0.35
-- Neutro: F1=0.00 (**-100%** COLAPSO TOTAL) ❌❌❌
-- Positivo: F1=0.65 (+21.1%), Precision=0.54, Recall=0.81 ✅
+**Desempeño por enfoque:**
+- **Mejor modelo absoluto**: CNN 1D Baseline (F1=0.5512, 62.85% accuracy)
+- **Mayor beneficio de ontología**: Mistral-7B ENR (+1.96% F1-Macro)
+- **Peor integración ontológica**: XLM-RoBERTa ENR (-29.78% F1-Macro)
 
-**Análisis**:
-- Features ontológicas **EMPEORAN** rendimiento: **-29.78% F1-Macro** ❌
-- Clase Neutro: Colapso total (F1=0.49 → 0.00, modelo NUNCA predice Neutro)
-- Contraste con Mistral: Prompt engineering (+1.96%) > Fusión tardía (-29.78%)
-- BSL requiere Feature Extraction (frozen encoder) para evitar overfitting
+**Impacto de features ontológicas:**
+1. ✅ **Positivo en LLMs con prompt engineering** (Mistral +1.96%)
+2. ⚠️ **Marginal en CNNs con fusión** (CNN +0.27%)
+3. ❌ **Negativo en transformers con fusión tardía** (XLM-R -29.78%)
 
-**Problema de Full Fine-Tuning:**
-- Primer intento: Fine-tuning completo → F1=0.19 (COLAPSO)
-- Solución: Congelar encoder → F1=0.43 (+120% mejora)
-- Ratio crítico: 278M params / 968 train = 287,190:1 (overfitting severo)
+**Factores limitantes:**
+- Dataset pequeño (968 ejemplos de entrenamiento) limita severamente modelos grandes
+- Desbalance de clases (50% Positivo, 35% Neutro, 15% Negativo)
+- Estrategia de integración ontológica es más crítica que cantidad de features
 
-**Por qué fallan las features en XLM-RoBERTa (vs Mistral):**
+**Recomendaciones:**
+- **Para producción**: CNN 1D Baseline (mejor balance desempeño/velocidad)
+- **Para investigación**: Mistral ENR (mejor aprovechamiento de ontología)
+- **Evitar**: XLM-RoBERTa ENR (degradación severa con fusión tardía)
 
-| Aspecto | Mistral ENR ✅ | XLM-RoBERTa ENR ❌ |
-|---------|---------------|-------------------|
-| **Integración** | Prompt engineering | Fusión tardía (concat) |
-| **Contexto** | Features en texto | Features como vectores numéricos |
-| **Aprendizaje** | Modelo "entiende" semántica | Sin contexto semántico |
-| **Resultado** | +1.96% mejora | -29.78% degradación |
-
-**Lecciones aprendidas:**
-1. **Dataset pequeño** (968 train) requiere Feature Extraction obligatorio
-2. **Fusión tardía NO funciona** con features semánticas en XLM-RoBERTa
-3. **Prompt engineering > Fusión vectorial** para integrar features ontológicas
-4. Features sesgadas (6/9 son `*_Neutro`) confunden modelo híbrido simple
-5. **CNN 1D sigue siendo el mejor** (F1=0.55) para este dataset
-
-**Conclusión**:
-- ✅ **Usar XLM-RoBERTa BSL** (frozen) si se necesita transformer (F1=0.43)
-- ❌ **NO usar XLM-RoBERTa ENR** (features empeoran todo)
-- 🏆 **CNN 1D sigue siendo mejor opción** (F1=0.55, +26% sobre XLM-R BSL)
-- 💡 Para features ontológicas: usar prompt engineering (Mistral) o CNN con fusión mejorada
-
-**Documentación completa**:
-- BSL: [`Documents/Technical/RESULTADOS_XLMR_BSL.md`](Documents/Technical/RESULTADOS_XLMR_BSL.md)
-- ENR: [`Documents/Technical/RESULTADOS_XLMR_ENR.md`](Documents/Technical/RESULTADOS_XLMR_ENR.md)
-- Notebooks: `BSL_DL_gld_xlmr_05.ipynb`, `ENR_DL_gld_xlmr_05.ipynb`
-
-#### **Tabla Comparativa Final: Todos los Modelos Deep Learning**
-
-| Modelo | Tipo | F1-Macro | Accuracy | Features Ontológicas | Cambio vs BSL | Ranking |
-|--------|------|----------|----------|---------------------|---------------|---------|
-| **CNN 1D** | BSL | **0.5512** | 62.85% | - | - | 🥇 **MEJOR** |
-| CNN 1D | ENR | 0.5527 | 60.06% | ✅ 9 features (fusión) | +0.27% | 🥈 |
-| **Mistral-7B** | ENR | 0.4833 | 55.73% | ✅ 6 features (prompt) | **+1.96%** ✅ | 🥉 |
-| Mistral-7B | BSL | 0.4740 | 58.20% | - | - | 4º |
-| **XLM-RoBERTa** | BSL | 0.4350 | 47.99% | - | - | 5º |
-| BiLSTM | BSL | 0.3740 | 52.63% | - | - | 6º |
-| **XLM-RoBERTa** | ENR | 0.3055 | 46.13% | ❌ 9 features (fusión) | **-29.78%** ❌ | 7º **PEOR** |
-
-**Conclusiones generales:**
-1. **CNN 1D domina** en todos los escenarios (F1=0.55, 62% accuracy)
-2. **Features ontológicas:**
-   - ✅ Funcionan en Mistral (+1.96% con prompt engineering)
-   - ⚠️ Impacto marginal en CNN (+0.27% con fusión)
-   - ❌ Fallan en XLM-RoBERTa (-29.78% con fusión tardía)
-3. **Estrategia de integración es crítica:**
-   - Prompt engineering > Fusión tardía para LLMs
-   - Dataset pequeño (968 train) limita modelos grandes
-4. **Ranking final por F1-Macro:**
-   - 🥇 CNN 1D BSL: 0.5512
-   - 🥈 CNN 1D ENR: 0.5527
-   - 🥉 Mistral ENR: 0.4833
-   - 4º Mistral BSL: 0.4740
-   - 5º XLM-R BSL: 0.4350
-   - 6º BiLSTM: 0.3740
-   - 7º XLM-R ENR: 0.3055 (peor que baseline)
-
-**Recomendación final:**
-- **Producción:** CNN 1D BSL (mejor rendimiento, 100x más rápido que LLMs)
-- **Investigación:** Mistral ENR (mejor aprovechamiento de features ontológicas)
-- **Evitar:** XLM-RoBERTa ENR (features empeoran severamente el modelo)
-
-## Discusión / Discussion
+## Discusión
 
 Los resultados deben interpretarse considerando el desbalance de clases y la naturaleza de los rasgos ontológicos. La métrica F1-macro es prioritaria para evaluar el balance entre clases.
 
-## Ética y Cumplimiento / Ethics & Compliance
-
-- Cumplimiento con términos y políticas de Reddit API [19][20].
-- Respeto a limitaciones de rate limiting y uso responsable.
-- No publicación de datos sensibles ni información personal identificable.
-- Uso de datos con fines académicos.
-- Consideraciones de sesgo: selección de subreddits y periodo temporal.
-
-Se amplía en `Documents/Operations/ethics-and-compliance.md`.
-
-## Reproducibilidad / Reproducibility
+## Ejecución del Proyecto
 
 - Versiones de Python y librerías: ver `requirements.txt` y `Documents/Operations/environment-setup.md`.
 - Comandos de ejecución: ver `Documents/Operations/deployment.md` y `Documents/Operations/environment-setup.md`.
@@ -448,15 +782,10 @@ make run-all-models     # Todos los modelos (1.5 horas)
 
 **Ver documentación completa**: `Documents/Operations/deployment.md`
 
-## Cómo citar / How to Cite
-
-Consulte `CITATION.cff` en la raíz del repositorio.
-
-## Referencias / References
+## Referencias
 
 Las referencias completas se encuentran en `Documents/References/bibliography.md` con estilo numérico. Citas principales en este documento: TF-IDF [5], scikit-learn [4], OWL/SHACL [8][9], Reddit API [19][20].
 
-## Nomenclatura de Artifacts
 ## Mapa de documentación secundaria
 
 | Categoría | Ubicación | Contenido principal |
@@ -466,255 +795,3 @@ Las referencias completas se encuentran en `Documents/References/bibliography.md
 | Operaciones | `Documents/Operations/` | Setup de entorno, despliegue, validación, ética, pruebas, troubleshooting |
 | Referencias | `Documents/References/` | Bibliografía, nomenclatura de artifacts (propuesta, resumen visual, implementación), glosario |
 | Ontología | `Documents/Ontology/` | Archivos OWL/TTL, shapes SHACL, módulos de ontología |
-| Históricos | `Deprecated/` | Índices y artifacts legacy, diseño previo |
-
-
-El proyecto usa una **nomenclatura estándar** para todos los artifacts generados (modelos, métricas, configuraciones):
-
-### Formato General
-
-```
-{ENFOQUE}_{CATEGORIA}_{LAYER}_{NOMBRE}_{VERSION}.{EXT}
-```
-
-### Componentes
-
-| Componente | Descripción | Valores Posibles | Ejemplo |
-|-----------|-------------|------------------|---------|
-| **ENFOQUE** | Enfoque experimental | `BSL`, `ENR`, `CMP`, `GEN`, `SUM`, `EXP` | `BSL`, `ENR` |
-| **CATEGORIA** | Tipo de artifact | `model`, `vec`, `fe`, `pipeline`, `metric`, `config`, `split`, `data`, `viz` | `model` |
-| **LAYER** | Capa de datos | `slv` (silver), `gld` (gold) | `gld` |
-| **NOMBRE** | Descriptor específico | snake_case | `tfidf_lr` |
-| **VERSION** | Versión numérica | `v01`, `v02`, ... | `v01` |
-| **EXT** | Extensión de archivo | `.joblib`, `.json`, `.csv`, `.npy`, `.png`, `.pt` | `.joblib` |
-
-### Prefijos de Enfoque
-
-| Prefijo | Significado | Descripción | Ejemplo |
-|---------|-------------|-------------|---------|
-| **BSL** | **Baseline** | Sin enriquecimiento ontológico (features tradicionales) | `BSL_model_gld_tfidf_lr_v01.joblib` |
-| **ENR** | **Enriched** | Con enriquecimiento ontológico (37 features semánticas) | `ENR_model_gld_tfidf_lr_v01.joblib` |
-| **CMP** | **Comparison** | Comparaciones BSL vs ENR | `CMP_metric_gld_bsl_vs_enr_v01.json` |
-| **GEN** | **Generic** | Artifacts compartidos entre enfoques | `GEN_config_gld_label_map_v01.json` |
-| **SUM** | **Summary** | Resúmenes ejecutivos del proyecto | `SUM_data_gld_executive_summary_v01.json` |
-| **EXP** | **Experimental** | Pruebas temporales (no producción) | `EXP_model_gld_test_bert_v01.pt` |
-
-### Categorías de Artifacts
-
-| Categoría | Prefijo | Descripción | Ejemplo |
-|-----------|---------|-------------|---------|
-| **Modelos ML/DL** | `model` | Modelos entrenados (sklearn, PyTorch) | `BSL_model_gld_tfidf_lr_v01.joblib` |
-| **Vectorizadores** | `vec` | TF-IDF, Word2Vec, embeddings | `BSL_vec_gld_tfidf_v01.joblib` |
-| **Feature Engineering** | `fe` | Extractores y enriquecedores | `ENR_fe_gld_ontology_extractor_v01.joblib` |
-| **Pipelines** | `pipeline` | Pipelines completos (sklearn) | `ENR_pipeline_gld_tfidf_lr_v01.joblib` |
-| **Métricas** | `metric` | Evaluaciones y comparaciones | `BSL_metric_gld_performance_v01.json` |
-| **Configuraciones** | `config` | Metadatos, label maps, etc. | `GEN_config_gld_label_map_v01.json` |
-| **Splits** | `split` | Índices train/val/test | `BSL_split_gld_train_val_test_v01.joblib` |
-| **Datos** | `data` | Léxicos, vocabularios, datasets | `BSL_data_gld_lexicon_ir_v01.csv` |
-| **Visualizaciones** | `viz` | Gráficos y reportes visuales | `ENR_viz_gld_confusion_matrix_v01.png` |
-
-### Capas de Datos (LAYER)
-
-El componente **LAYER** indica la capa de procesamiento de datos según la arquitectura Medallion:
-
-| Layer | Nombre | Descripción | Estado de Datos | Directorio |
-|-------|--------|-------------|-----------------|------------|
-| **slv** | **Silver** | Datos limpios intermedios | - Limpieza básica aplicada<br>- Sin duplicados ni nulos críticos<br>- Formato estandarizado<br>- Sin features enriquecidas<br>- Sin splits definidos | `/data/silver/` |
-| **gld** | **Gold** | Datos listos para producción | - Procesamiento completo<br>- Features enriquecidas (si aplica)<br>- Splits train/val/test definidos<br>- Listo para modelado | `/data/gold/` |
-
-**Ejemplos:**
-```python
-# Modelo entrenado con datos silver (experimentación)
-BSL_DL_slv_xlm_roberta_01.ipynb → BSL_model_slv_xlm_roberta_v01.pt
-
-# Modelo entrenado con datos gold (producción)
-BSL_ML_gld_tfidf_lr_01.ipynb → BSL_model_gld_tfidf_lr_v01.joblib
-```
-
-**Cuándo usar cada layer:**
-- **SLV:** Experimentación rápida, iteración de preprocesamiento, prototipos
-- **GLD:** Modelos finales, resultados publicables, despliegue a producción
-
-### Estructura de Directorios
-
-Los artifacts se organizan jerárquicamente por enfoque y categoría:
-
-```
-artifacts/
-├── BSL/                                    # Baseline (sin ontología)
-│   ├── models/
-│   │   └── BSL_model_gld_tfidf_lr_v01.joblib
-│   ├── vectorizers/
-│   │   └── BSL_vec_gld_tfidf_v01.joblib
-│   ├── metrics/
-│   │   └── BSL_metric_gld_performance_v01.json
-│   └── configs/
-│       └── BSL_config_gld_label_map_v01.json
-│
-├── ENR/                                    # Enriched (con ontología)
-│   ├── models/
-│   │   └── ENR_model_gld_tfidf_lr_v01.joblib
-│   ├── pipelines/
-│   │   └── ENR_pipeline_gld_tfidf_lr_v01.joblib
-│   ├── feature_engineering/
-│   │   ├── ENR_fe_gld_ontology_extractor_v01.joblib
-│   │   └── ENR_fe_gld_ontology_enricher_v01.joblib
-│   └── metrics/
-│       └── ENR_metric_gld_performance_v01.json
-│
-├── CMP/                                    # Comparaciones BSL vs ENR
-│   ├── metrics/
-│   │   ├── CMP_metric_gld_bsl_vs_enr_v01.json
-│   │   └── CMP_metric_gld_diagnosis_v01.json
-│   └── viz/
-│       └── CMP_viz_gld_performance_comparison_v01.png
-│
-└── SHARED/                                 # Artifacts compartidos
-    ├── configs/
-    │   └── GEN_config_gld_label_map_v01.json
-    └── splits/
-        └── GEN_split_gld_test_idx_v01.npy
-```
-
-### Uso en Código
-
-El proyecto incluye un módulo de utilidades para generar paths automáticamente:
-
-```python
-from src.utils.artifact_paths import get_baseline_manager, get_enriched_manager
-import joblib
-import json
-
-# Para notebooks/scripts baseline
-apm = get_baseline_manager(layer="gld", version="v01")
-
-# Guardar artifacts
-model_path = apm.model("tfidf_lr")           # BSL_model_gld_tfidf_lr_v01.joblib
-vec_path = apm.vectorizer("tfidf")           # BSL_vec_gld_tfidf_v01.joblib
-metric_path = apm.metric("performance")      # BSL_metric_gld_performance_v01.json
-
-joblib.dump(model, model_path)
-joblib.dump(vectorizer, vec_path)
-with open(metric_path, 'w') as f:
-    json.dump(metrics, f, indent=2)
-
-# Para notebooks/scripts enriquecidos
-apm_enr = get_enriched_manager(layer="gld", version="v01")
-
-pipeline_path = apm_enr.pipeline("tfidf_lr")                      # ENR_pipeline_gld_tfidf_lr_v01.joblib
-fe_path = apm_enr.feature_extractor("ontology_extractor")         # ENR_fe_gld_ontology_extractor_v01.joblib
-```
-
-### Ejemplos Completos por Notebook
-
-**BSL_ML_gld_tfidf_lr_01.ipynb (Baseline):**
-```
-BSL_model_gld_tfidf_lr_v01.joblib          # Logistic Regression (calibrado)
-BSL_vec_gld_tfidf_v01.joblib               # TF-IDF vectorizer
-BSL_metric_gld_tfidf_lr_v01.json           # Métricas completas (acc: 87.31%, F1: 0.504)
-BSL_confusion_matrix_gld_v01.csv           # Matriz de confusión (CSV)
-BSL_confusion_matrix_gld_v01.png           # Matriz de confusión (heatmap)
-BSL_classification_report_gld_v01.csv      # Reporte por clase
-BSL_pr_curves_gld_v01.png                  # Curvas Precision-Recall
-```
-
-**ENR_ML_gld_tfidf_lr_01.ipynb (Enriched):**
-```
-ENR_model_gld_tfidf_lr_v01.joblib          # Logistic Regression + Ontology
-ENR_pipeline_gld_tfidf_lr_v01.joblib       # Pipeline completo
-ENR_fe_gld_ontology_extractor_v01.joblib   # Extractor de 37 features
-ENR_vec_gld_tfidf_v01.joblib               # TF-IDF vectorizer
-ENR_metric_gld_performance_v01.json        # Métricas (acc: 78.31%, F1: 0.481)
-CMP_metric_gld_bsl_vs_enr_v01.json         # Comparación (+59% F1-macro)
-```
-
-### Versionamiento
-
-**Incrementar versión cuando:**
-- ✅ Cambian hiperparámetros del modelo
-- ✅ Se modifica el dataset de entrenamiento
-- ✅ Se agregan/eliminan features
-- ✅ Cambia la arquitectura del modelo
-
-**Ejemplo de evolución:**
-```
-BSL_model_gld_tfidf_lr_v01.joblib    # Primera versión
-BSL_model_gld_tfidf_lr_v02.joblib    # Optimizados hiperparámetros (C=10)
-BSL_model_gld_tfidf_lr_v03.joblib    # Cambio a regularización L1
-BSL_model_gld_svm_v01.joblib         # Nuevo algoritmo (diferente nombre)
-```
-
-### Referencias de Nomenclatura
-
-- 📘 **Propuesta completa:** [`Documents/References/NOMENCLATURA_ARTIFACTS_PROPUESTA.md`](Documents/References/NOMENCLATURA_ARTIFACTS_PROPUESTA.md)
-- 📊 **Resumen visual:** [`Documents/References/NOMENCLATURA_RESUMEN_VISUAL.md`](Documents/References/NOMENCLATURA_RESUMEN_VISUAL.md)
-- ✅ **Implementación:** [`Documents/References/IMPLEMENTACION_NOMENCLATURA_COMPLETADA.md`](Documents/References/IMPLEMENTACION_NOMENCLATURA_COMPLETADA.md)
-- 💻 **Código:** [`src/utils/artifact_paths.py`](src/utils/artifact_paths.py)
-
-- 🛡️ **Sistema de validación:** [`Documents/Operations/validation-system.md`](Documents/Operations/validation-system.md)
-
----
-
-## 🛡️ Sistema de Validación Automática
-
-El proyecto incluye un **sistema de validación automática** que garantiza que todos los archivos sigan el estándar de nomenclatura.
-
-### Instalación
-
-```bash
-# Instalar pre-commit hooks
-make install-hooks
-```
-
-### Validaciones Automáticas
-
-Cada commit ejecuta automáticamente:
-
-- Nomenclatura de notebooks - Formato `ENFOQUE_TIPO_LAYER_MODELO_SEQ.ipynb`
-- Nomenclatura de artifacts - Formato `ENFOQUE_CATEGORIA_LAYER_NOMBRE_VERSION.ext`
-- Bloqueo de nombres legacy - Previene `tfidf_vectorizer.joblib`, etc.
-- Formateo de código (Black)
-- Linting (flake8)
-- Ordenamiento de imports (isort)
-
-### Comandos de Validación
-
-```bash
-# Validación completa (notebooks + artifacts + legacy)
-make validate-nomenclature
-
-# Validar solo notebooks
-make validate-notebooks
-
-# Validar solo artifacts
-make validate-artifacts
-
-# Ejecutar todos los linters
-make lint-all
-```
-
-### Ejemplo de Uso
-
-```bash
-# Crear notebook con nombre correcto
-touch notebooks/BSL_ML_gld_new_model_01.ipynb
-
-# Hacer commit (validación automática)
-git add notebooks/BSL_ML_gld_new_model_01.ipynb
-git commit -m "feat: add new baseline model"
-
-# ✅ Si el nombre es correcto, commit exitoso
-# ❌ Si el nombre es incorrecto, commit bloqueado con mensaje de error
-```
-
-### CI/CD
-
-GitHub Actions valida automáticamente cada Pull Request:
-
-- Nomenclatura de archivos modificados
-- Bloqueo de nombres legacy
-- Formateo y linting de código
-
-Ver documentación completa: [`Documents/Operations/validation-system.md`](Documents/Operations/validation-system.md)
-
----

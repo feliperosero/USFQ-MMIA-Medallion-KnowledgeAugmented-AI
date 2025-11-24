@@ -1,48 +1,37 @@
-# 📚 Documentación Técnica: Ontología RR-Domain v04
+# Documentación Técnica: Ontología de Dominio v04
 
 **Proyecto:** Análisis de Sentimiento sobre Inteligencia Artificial en Reddit  
-**Versión Ontología:** 0.4  
+**Versión:** 0.4  
 **Fecha:** 11 de Noviembre 2025  
 **Autor:** Felipe Rosero  
 **Estado:** ✅ Estable y aprobada para producción
 
 ---
 
-## 📋 Tabla de Contenidos
+## Resumen Ejecutivo
 
-1. [Resumen Ejecutivo](#resumen-ejecutivo)
-2. [Arquitectura Ontológica](#arquitectura-ontológica)
-3. [Evolución: v01 → v03 → v04](#evolución-v01--v03--v04)
-4. [Cambios Clave v04](#cambios-clave-v04)
-5. [Metodología de Validación](#metodología-de-validación)
-6. [Métricas de Impacto](#métricas-de-impacto)
-7. [Validación de Falsos Positivos](#validación-de-falsos-positivos)
-8. [Artefactos Generados](#artefactos-generados)
-9. [Uso e Integración](#uso-e-integración)
-10. [Referencias y Estándares](#referencias-y-estándares)
+Esta ontología representa un sistema de organización del conocimiento especializado en el dominio de Inteligencia Artificial, diseñado específicamente para análisis de sentimientos en redes sociales. La versión 04 alcanza un **91.76% de cobertura** sobre el corpus de Reddit etiquetado, mejorando el F1-macro en **+8.0%** respecto a modelos baseline sin enriquecimiento semántico.
 
----
-
-## 📊 Resumen Ejecutivo
+La ontología se estructura en cuatro módulos independientes siguiendo estándares W3C (OWL 2, SKOS, SHACL), con 119 mapeos término-concepto en inglés y español. El desarrollo iterativo (v01 → v03 → v04) priorizó la **calidad semántica** sobre la cantidad de términos, resultando en mejor desempeño con reorganización inteligente del conocimiento existente.
 
 ### Logros Principales
 
-- ✅ **Cobertura**: 91.76% de posts etiquetados (1,481/1,614)
-- ✅ **Mejora F1**: +8.0% sobre baseline sin ontología (+0.0499 F1-macro)
-- ✅ **Falsos Positivos**: <20% tasa, 0/4 en casos de prueba
-- ✅ **Mapeos SKOS**: 119 términos (5 nuevos en v04)
-- ✅ **Multilingüe**: Inglés + Español
+- ✅ **Cobertura**: 91.76% de posts etiquetados contienen al menos un concepto ontológico (1,481/1,614)
+- ✅ **Mejora F1-macro**: +8.0% sobre baseline sin ontología (+0.0499 puntos absolutos)
+- ✅ **Tasa de Falsos Positivos**: <20%, validado con casos de prueba negativos
+- ✅ **Mapeos SKOS**: 119 términos distribuidos en 10 conceptos de dominio
+- ✅ **Multilingüe**: Soporte para inglés y español con variantes lingüísticas
 
-### Qué Diferencia v04
+### Qué Diferencia v04 de Versiones Anteriores
 
-**v04 NO agregó muchos términos nuevos**, pero mejoró significativamente la **calidad semántica** mediante:
+La versión 04 **no agregó muchos términos nuevos** (solo 5 netos), pero logró mejoras significativas mediante:
 
-1. **Reorganización semántica inteligente** (LLM: ML → IA)
-2. **Variantes lingüísticas estratégicas** (español con artículos/preposiciones)
-3. **Validación manual rigurosa** (R/P/C framework)
-4. **Corrección de métricas** (coverage real 91.76% vs 26% reportado erróneamente)
+1. **Reorganización semántica inteligente**: Términos como "LLM" fueron reclasificados de AprendizajeAutomatico a InteligenciaArtificial, reflejando mejor su naturaleza conceptual
+2. **Variantes lingüísticas estratégicas**: Incorporación de artículos y preposiciones en español ("la IA", "de IA") para capturar patrones lingüísticos naturales
+3. **Validación manual rigurosa**: Framework R/P/C (Relevancia/Precisión/Cobertura) para aceptar solo términos de alta calidad
+4. **Corrección de métricas de cobertura**: Identificación y corrección de bug que reportaba 26% en lugar del 91.76% real
 
-> **Resultado**: Mejor F1 (+0.0499) que v03 (+0.0386) con MENOS términos nuevos pero MEJOR organización
+**Resultado:** Mejor F1-macro (+0.0499) que v03 (+0.0386) con menos términos nuevos pero mejor organización semántica.
 
 ---
 

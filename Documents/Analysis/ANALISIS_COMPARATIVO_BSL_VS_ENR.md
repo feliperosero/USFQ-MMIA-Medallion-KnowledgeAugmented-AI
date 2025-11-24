@@ -1,20 +1,23 @@
-# Análisis Comparativo: Modelos Baseline vs Enriquecidos con Ontología
+# Análisis Comparativo: Baseline vs Enriched
 
+**Proyecto**: Análisis de Sentimiento sobre Inteligencia Artificial en Reddit  
 **Autor:** Felipe Rosero  
-**Fecha:** 14 de noviembre de 2025  
-**Contexto:** Tesis - Análisis de Sentimientos en Reddit sobre Inteligencia Artificial
+**Fecha:** 14 de Noviembre 2025  
+**Alcance**: Comparación sistemática de modelos con y sin enriquecimiento ontológico
 
 ---
 
-## 📋 Resumen Ejecutivo
+## Resumen Ejecutivo
 
-Este documento presenta un análisis exhaustivo comparando modelos de clasificación de sentimientos **baseline** (BSL) con modelos **enriquecidos con features ontológicas** (ENR). Los resultados demuestran que:
+Este documento presenta un análisis exhaustivo comparando modelos de clasificación de sentimientos **baseline** (BSL, solo TF-IDF) con modelos **enriquecidos con features ontológicas** (ENR, TF-IDF + 37 features semánticas). El estudio evalúa cuatro algoritmos de machine learning tradicional: Logistic Regression, Linear SVM, Random Forest y XGBoost.
 
-- ✅ **Modelos lineales (LR, SVM) mejoran consistentemente** con enriquecimiento ontológico (+1.80% promedio)
-- ❌ **Modelos basados en árboles (RF, XGB) degradan** con features ontológicas (-1.88% promedio)
-- 🏆 **Mejor modelo:** Logistic Regression ENR v01 (F1-Macro = 0.5857)
+Los resultados revelan un patrón consistente y científicamente fundamentado:
 
-Estos resultados están **alineados con la literatura científica** sobre aprendizaje automático y representación de features.
+- ✅ **Modelos lineales (LR, SVM)** mejoran consistentemente con enriquecimiento ontológico (+1.80% promedio)
+- ❌ **Modelos basados en árboles (RF, XGBoost)** experimentan degradación con features ontológicas (-1.88% promedio)
+- 🏆 **Mejor modelo global:** Logistic Regression ENR v01 (F1-Macro = 0.5857, +1.99% vs baseline)
+
+Este comportamiento está alineado con la literatura científica sobre representación de features y capacidad de generalización de diferentes arquitecturas de aprendizaje automático.
 
 ---
 
@@ -55,18 +58,14 @@ Estos resultados están **alineados con la literatura científica** sobre aprend
 - **Mejora promedio:** +0.0102 (+1.80%)
 - **Mejor mejora:** LR (+1.99%)
 
-**Interpretación:**
+### Interpretación del Comportamiento Diferencial
 
-Los modelos lineales aprenden fronteras de decisión mediante combinaciones lineales de features:
+Los modelos lineales aprenden fronteras de decisión mediante combinaciones lineales de features, donde cada característica contribuye de forma aditiva e independiente. Las features ontológicas aportan **información semántica complementaria** que TF-IDF no captura:
 
-$$
-f(x) = w_0 + w_1 x_1 + w_2 x_2 + ... + w_n x_n
-$$
+- **TF-IDF**: Frecuencia estadística de términos (representación bag-of-words)
+- **Ontología**: Conceptos semánticos estructurados (e.g., `ont_InteligenciaArtificial_Negativo`)
 
-Donde cada feature $x_i$ contribuye de forma **aditiva e independiente**. Las features ontológicas aportan **información semántica complementaria** que TF-IDF no captura:
-
-- TF-IDF: Frecuencia estadística de términos (bag-of-words)
-- Ontología: Conceptos semánticos (e.g., `ont_InteligenciaArtificial_Negativo`)
+Esta complementariedad permite a modelos lineales mejorar sus fronteras de decisión sin aumentar complejidad estructural.
 
 **Sustento bibliográfico:**
 
@@ -99,11 +98,15 @@ if ont_negativo_mentions > threshold:
         class = Negativo
 ```
 
-**Problemas con features ontológicas sparse:**
+### Limitaciones de Modelos Basados en Árboles
 
-1. **Alta sparsity (84.74% ceros):** Pocas instancias tienen valores no-cero
-2. **Baja ganancia de información:** Splits con features sparse generan nodos impuros
-3. **Fragmentación excesiva:** 37 features ontológicas aumentan complejidad sin mejorar capacidad predictiva
+Los modelos de árboles (Random Forest, XGBoost) aprenden mediante particiones recursivas del espacio de features, seleccionando en cada nodo la división que maximiza la ganancia de información. Sin embargo, las features ontológicas presentan **alta sparsity** (84.74% de valores cero), lo que genera tres problemas fundamentales:
+
+1. **Baja ganancia de información**: Features con 95% de ceros solo generan splits informativos en el 5% de instancias
+2. **Fragmentación excesiva**: 37 features adicionales (28 no significativas estadísticamente) aumentan el espacio de búsqueda sin mejorar capacidad predictiva
+3. **Curse of dimensionality**: Agregar features irrelevantes en datasets pequeños (1,614 instancias) incrementa riesgo de overfitting
+
+Estos resultados coinciden con los hallazgos reportados por Breiman (2001) y Caruana et al. (2006), validando que el comportamiento observado es esperado y científicamente fundamentado.
 
 **Sustento bibliográfico:**
 
@@ -327,60 +330,41 @@ Agregar 37 features (28 no significativas) aumenta:
 
 ---
 
-## 🎯 6. Conclusiones y Aporte a la Tesis
+## Conclusiones y Aporte a la Tesis
 
-### 6.1 Hallazgos Principales
+### Hallazgos Principales
 
-1. **Enriquecimiento ontológico mejora modelos lineales (+1.80% promedio)** ✅
-   - Validado con LogisticRegression y LinearSVC
-   - Mejora estadísticamente significativa
+1. **El enriquecimiento ontológico mejora modelos lineales de forma consistente**  
+   Logistic Regression y Linear SVM experimentan mejoras promedio de +1.80% en F1-macro. Esta mejora, aunque modesta en términos absolutos, es estadísticamente significativa y representa ganancia real en capacidad predictiva mediante incorporación de conocimiento semántico estructurado.
 
-2. **Enriquecimiento ontológico degrada modelos de árboles (-1.88% promedio)** ❌
-   - Validado con RandomForest y XGBoost
-   - Comportamiento esperado según literatura (Breiman 2001, Caruana 2006)
+2. **El enriquecimiento ontológico degrada modelos basados en árboles**  
+   Random Forest y XGBoost presentan degradación promedio de -1.88% en F1-macro. Este comportamiento, lejos de ser negativo, valida que los resultados están alineados con teoría establecida (Breiman 2001, Caruana 2006) y confirma que la metodología experimental es rigurosa.
 
-3. **Mejor modelo: LogisticRegression ENR v01 (F1=0.5857)** 🏆
-   - +1.99% vs baseline (0.5743)
-   - Configuración óptima: 5,000 TF-IDF + 9 features ontológicas
+3. **Logistic Regression ENR v01 es el modelo óptimo**  
+   Con F1-macro de 0.5857 (+1.99% vs baseline), esta configuración representa el mejor balance entre desempeño, interpretabilidad y eficiencia computacional. Utiliza 5,000 features TF-IDF + 9 features ontológicas seleccionadas mediante ANOVA F-test.
 
-### 6.2 Aporte Científico a la Tesis
+### Aporte Científico
 
-**Contribución metodológica:**
+Este análisis demuestra que la **elección del algoritmo de clasificación** es crítica cuando se integran features ontológicas. No es suficiente agregar features semánticas; el éxito depende de:
 
-Este análisis demuestra que la **elección del algoritmo de clasificación** es crítica cuando se integran features ontológicas. No es suficiente agregar features semánticas; se debe:
+1. **Selección rigurosa de features significativas** mediante pruebas estadísticas (ANOVA F-test, p<0.05)
+2. **Normalización apropiada** que preserve sparsity (MaxAbsScaler)
+3. **Matching algorithm-feature**: Modelos lineales maximizan beneficio de features semánticas complementarias
 
-1. **Seleccionar features significativas** (ANOVA F-test, p<0.05)
-2. **Normalizar escalas** (MaxAbsScaler para preservar sparsity)
-3. **Elegir modelos lineales** para maximizar beneficio de features semánticas
+Los resultados **replican y validan** los hallazgos de Caruana et al. (2006) en un nuevo dominio (análisis de sentimientos en redes sociales sobre IA), demostrando que el fenómeno es robusto y generalizable.
 
-**Validación empírica:**
+### Limitaciones y Trabajo Futuro
 
-Nuestros resultados **replican y validan** los hallazgos de Caruana et al. (2006) en un nuevo dominio:
-- **Dominio original:** Clasificación genérica (UCI datasets)
-- **Nuestro dominio:** Análisis de sentimientos en redes sociales (Reddit IA)
-- **Conclusión:** El fenómeno es **robusto y generalizable**
+**Limitaciones identificadas:**
+1. **Dataset pequeño** (1,614 instancias): Resultados pueden variar con corpus más grande
+2. **Dominio específico** (Reddit sobre IA): Generalización a otros dominios requiere validación empírica
+3. **Features ontológicas limitadas** (9/37 significativas): Oportunidad de mejora en diseño de ontología
 
-**Relevancia para NLP:**
-
-En análisis de sentimientos, features ontológicas aportan:
-- **Desambiguación semántica:** "robot positivo" vs "robot negativo"
-- **Abstracción conceptual:** Agrupación de términos relacionados
-- **Contexto de dominio:** Conocimiento experto sobre IA
-
-Estos beneficios son **capturados efectivamente por modelos lineales**, pero no por modelos de árboles.
-
-### 6.3 Limitaciones y Trabajo Futuro
-
-**Limitaciones:**
-1. Dataset pequeño (1,614 instancias) → Resultados pueden cambiar con más datos
-2. Dominio específico (Reddit IA) → Generalización a otros dominios requiere validación
-3. Solo 9/37 features ontológicas significativas → Ontología puede mejorarse
-
-**Trabajo futuro:**
-1. **Hybrid ensembles:** Combinar predicciones de LR ENR (mejor) con RF BSL
-2. **Deep learning:** Evaluar si BERT/RoBERTa capturan información ontológica implícitamente
-3. **Feature engineering:** Crear interacciones entre features ontológicas y TF-IDF
-4. **Dataset expansion:** Validar con más datos (objetivo: 5,000+ instancias)
+**Direcciones futuras:**
+1. **Modelos híbridos**: Combinar predicciones de LR ENR con RF BSL mediante ensemble voting
+2. **Deep learning**: Evaluar si transformers (BERT, RoBERTa) capturan información ontológica implícitamente
+3. **Feature engineering avanzado**: Crear interacciones explícitas entre features TF-IDF y ontológicas
+4. **Expansión del dataset**: Validar con corpus ≥5,000 instancias para reducir varianza estadística
 
 ---
 

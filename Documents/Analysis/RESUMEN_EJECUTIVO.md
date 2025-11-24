@@ -1,7 +1,20 @@
-# Resumen Ejecutivo - Resultados FASE 1
+# Resumen Ejecutivo: Resultados Experimentales
 
-**Fecha**: 2025-11-13  
-**Modelos**: Logistic Regression, Random Forest, XGBoost (Baseline vs Enriched)
+**Proyecto**: Análisis de Sentimiento sobre Inteligencia Artificial en Reddit  
+**Fecha**: 13 de Noviembre 2025  
+**Autor**: Felipe Rosero  
+**Alcance**: Comparación Baseline vs Enriched (Machine Learning Tradicional)
+
+---
+
+## Visión General
+
+Este documento consolida los resultados de la primera fase experimental de la tesis, donde se evalúa el impacto del **enriquecimiento ontológico** en la clasificación de sentimientos sobre Inteligencia Artificial en posts de Reddit. Se comparan tres algoritmos de Machine Learning tradicional: Logistic Regression, Random Forest y XGBoost, cada uno entrenado con dos enfoques:
+
+- **Baseline (BSL)**: Solo features TF-IDF (representación léxica estándar)
+- **Enriched (ENR)**: TF-IDF + 37 features ontológicas (conocimiento semántico del dominio)
+
+Los resultados validan la hipótesis central de la tesis: **el enriquecimiento ontológico mejora significativamente el desempeño en clasificación de sentimientos**, superando las expectativas iniciales.
 
 ---
 
@@ -16,7 +29,9 @@
 | **XGBoost** | 0.2983 | 0.4445 | +0.1462 | **+49.02%** ✅ |
 | **PROMEDIO** | **0.3079** | **0.4515** | **+0.1436** | **+46.67%** ✅ |
 
-**Conclusión**: Las features ontológicas mejoran significativamente los 3 modelos de ML clásico, superando la hipótesis original (+30-40% esperado).
+### Interpretación
+
+Los tres modelos de machine learning tradicional experimentan **mejoras sustanciales** cuando se enriquecen con features ontológicas, superando consistentemente el rango de mejora esperado (+30-40%) establecido en la hipótesis inicial. Este resultado valida empíricamente que el conocimiento semántico capturado por la ontología de dominio aporta información complementaria que los modelos TF-IDF baseline no pueden detectar.
 
 ### Mejor Modelo por Métrica
 
@@ -26,7 +41,9 @@
 | **Mejora Relativa** | XGBoost | 0.4445 | **+49.02%** 🥇 |
 | **Velocidad** | Logistic Regression | 0.4501 | <1 segundo ⚡ |
 
-**Recomendación**: Random Forest ENR para producción (mejor F1 absoluto), XGBoost ENR para máximo aprovechamiento de features ontológicas.
+### Recomendación Práctica
+
+Para aplicaciones en producción, se recomienda **Random Forest ENR** por su mejor F1-macro absoluto (0.4600). Para investigación experimental enfocada en maximizar el aprovechamiento de features ontológicas, **XGBoost ENR** muestra la mayor mejora relativa (+49.02%), sugiriendo mejor capacidad para capturar interacciones complejas entre features léxicas y semánticas.
 
 ---
 
@@ -41,7 +58,11 @@
 | **F1-Score** | **0.0000** | **0.1951** | **+∞%** |
 | Support | 49 | 49 | - |
 
-**Impacto crítico**: Los 3 modelos BSL **fallan completamente** en detectar sentimiento negativo. Todos los ENR lo detectan gracias a features ontológicas.
+#### Hallazgo Crítico: Detección de Sentimiento Negativo
+
+Los tres modelos baseline presentan un **fallo total** en la detección de sentimiento negativo hacia IA, obteniendo F1-score de 0.0000 en todos los casos. Esto significa que ningún modelo baseline logró identificar correctamente posts con críticas, preocupaciones o expresiones negativas sobre inteligencia artificial.
+
+En contraste, **todos los modelos enriquecidos con ontología logran detectar la clase negativa**, con F1-scores entre 0.1951 y 0.2692. Aunque el desempeño absoluto es moderado, el cambio de F1=0.0 a F1>0.19 representa una **mejora infinita** y resuelve un problema crítico para aplicaciones reales donde identificar opiniones negativas es esencial.
 
 #### Detección Clase Negativo - Comparación de Modelos
 
@@ -51,7 +72,7 @@
 | Random Forest | 0.0000 ❌ | 0.1951 ✅ | **+∞%** |
 | XGBoost | 0.0000 ❌ | 0.2632 ✅ | **+∞%** |
 
-**Conclusión**: El enriquecimiento ontológico es **esencial** para detectar sentimientos negativos hacia IA.
+**Conclusión**: El enriquecimiento ontológico es **esencial** para detectar sentimientos negativos hacia IA, transformando modelos que fallan completamente (F1=0.0) en clasificadores funcionales (F1≈0.20-0.27).
 
 
 #### Clase Neutro (Random Forest)
@@ -63,7 +84,9 @@
 | **F1-Score** | **0.4889** | **0.5285** | **+8.1%** |
 | Support | 112 | 112 | - |
 
-**Observación**: ENR mantiene buen desempeño, con ligera mejora en F1.
+#### Clase Neutro - Desempeño Consistente
+
+La clase Neutro mantiene desempeño sólido en ambos enfoques, con una ligera mejora (+8.1% F1-score) al incorporar features ontológicas. Este resultado indica que los modelos enriquecidos preservan la capacidad de identificar posts informativos y objetivos sobre IA, sin sacrificar precisión por la adición de conocimiento semántico.
 
 #### Clase Positivo (Random Forest)
 
@@ -74,7 +97,9 @@
 | **F1-Score** | **0.5269** | **0.6162** | **+16.9%** |
 | Support | 162 | 162 | - |
 
-**Impacto**: Mejora sustancial en recall (detecta más casos positivos correctamente).
+#### Clase Positivo - Mejora en Recall
+
+La clase Positivo experimenta una mejora sustancial en recall (+26.8%), lo que significa que los modelos enriquecidos detectan significativamente más posts positivos correctos. El incremento en F1-score (+16.9%) confirma que esta mejora no sacrifica precision, manteniendo un balance adecuado entre ambas métricas.
 
 ---
 
