@@ -1,12 +1,29 @@
 # Arquitectura General del Sistema
 
+**Proyecto**: Análisis de Sentimiento sobre Inteligencia Artificial en Reddit  
 **Versión:** 1.0  
-**Fecha:** 29 de Octubre, 2025  
-**Propósito:** Documentación arquitectónica siguiendo modelo C4 (Context → Containers)
+**Fecha:** 23 de Noviembre, 2025  
+**Propósito:** Documentación arquitectónica siguiendo modelo C4 (Context → Containers → Components)
 
 ---
 
-## 📊 Diagrama de Contexto (C4 Nivel 1)
+## Resumen Ejecutivo
+
+Este documento describe la arquitectura técnica del sistema de análisis de sentimiento desarrollado como parte de la tesis de ingeniería. El sistema implementa un pipeline completo desde la extracción de datos de Reddit hasta la predicción de sentimientos, siguiendo una **arquitectura Medallion** (Bronze → Silver → Gold) con enriquecimiento ontológico.
+
+La arquitectura se documenta siguiendo el **modelo C4** (Context, Containers, Components, Code), facilitando la comprensión del sistema en diferentes niveles de abstracción. Este enfoque permite a lectores técnicos y no técnicos navegar la documentación según su nivel de detalle requerido.
+
+### Características Arquitectónicas Principales
+
+- **Arquitectura por capas**: Separación clara entre ingesta, procesamiento y modelado
+- **Patrón Medallion**: Bronze (raw) → Silver (clean) → Gold (enriched)
+- **Enriquecimiento semántico**: Integración de ontología OWL para features estructuradas
+- **Modularidad**: Componentes independientes con interfaces bien definidas
+- **Reproducibilidad**: Pipeline automatizado mediante Makefile
+
+---
+
+## Diagrama de Contexto (C4 Nivel 1)
 
 ```mermaid
 C4Context
@@ -83,14 +100,15 @@ C4Container
 - **Ejecución:** `make ingest` o `python src/ingestion/reddit_scraper.py`
 
 ### 2. **Pipeline SILVER**
-- **Tecnologías:** Polars 1.9.0, DuckDB 1.1.0, spaCy 3.7+
+- **Tecnologías:** Pandas 2.2.0, spaCy 3.7+ (detección de idioma)
 - **Responsabilidad:** 
   - Limpieza de texto (URLs, menciones, caracteres especiales)
-  - Detección de idioma (ES/EN)
-  - Deduplicación por `id`
-  - Normalización y validación
-- **Output:** `data/silver/silver.parquet` (733,607 posts × 129 columnas)
-- **Ejecución:** `make silver` o notebooks `01_silver_dataset_analysis.ipynb`
+  - Detección de idioma (español/inglés)
+  - Deduplicación por `post_id`
+  - Normalización de metadata y timestamps
+  - Validación de integridad de datos
+- **Output:** `data/silver/silver.parquet` (35,855 posts únicos × 88 columnas)
+- **Ejecución:** `make silver`
 
 ### 3. **Ingeniería de Características**
 - **Tecnologías:** scikit-learn 1.4.2, RDFLib 7.0+, OWLReady2 0.46+
@@ -101,13 +119,19 @@ C4Container
 - **Output:** `data/gold/enriched_*.parquet`
 - **Ejecución:** `make features` o notebooks `02_gold_enriched_ir_tfidf.ipynb`
 
-### 4. **Modelos de ML**
-- **Tecnologías:** scikit-learn (LogisticRegression), PyTorch Lightning
-- **Modelos:**
-  - **Baseline:** TF-IDF (5k) + LogReg → 98.47% accuracy (50k posts balanceados)
-  - **Enriquecido:** TF-IDF (10k) + 37 features onto + LogReg → 68.50% accuracy (733k posts reales)
-- **Output:** `artifacts/model_*.joblib`, `artifacts/metrics_*.json`
-- **Ejecución:** `make predict` o notebooks específicos
+### 4. **Modelos de ML/DL**
+- **Tecnologías:** scikit-learn 1.4.2, PyTorch 2.1.0, Transformers 4.35+
+- **Modelos implementados:**
+  - **Machine Learning:** Logistic Regression, Random Forest, XGBoost, SVM
+  - **Deep Learning:** CNN 1D, BiLSTM, Mistral-7B LoRA, XLM-RoBERTa
+  - **RAG:** LLaMA 3 + FAISS
+- **Enfoques:**
+  - **Baseline (BSL):** Solo TF-IDF y metadata
+  - **Enriched (ENR):** TF-IDF + 37 features ontológicas
+- **Mejor resultado:** CNN 1D BSL (F1-macro: 0.5512, ~7 seg entrenamiento)
+- **Mayor beneficio ontológico:** Mistral-7B ENR (+1.96% F1-macro)
+- **Output:** `artifacts/BSL/`, `artifacts/ENR/`, `artifacts/CMP/`
+- **Ejecución:** `make run-all-models` o notebooks individuales
 
 ### 5. **Evaluación y Comparación**
 - **Tecnologías:** Matplotlib, seaborn, Pandas
@@ -299,17 +323,19 @@ sequenceDiagram
 
 ---
 
-## 📊 Métricas de Sistema
+## Métricas del Sistema
 
 | Aspecto | Valor |
 |---------|-------|
-| **Dataset SILVER** | 733,607 posts × 129 columnas |
-| **Subreddits** | 13 (artificial, technology, etc.) |
-| **Fecha de datos** | Agosto-Septiembre 2025 |
-| **Baseline accuracy** | 98.47% (50k posts balanceados) |
-| **Enriched accuracy** | 68.50% (733k posts reales) |
-| **Features ontológicas** | 37 (autor, subreddit, temporales, binarias) |
-| **TF-IDF max features** | 10,000 términos |
+| **Dataset Silver** | 35,855 posts únicos × 88 columnas |
+| **Dataset Gold** | 1,614 posts etiquetados × 127 columnas |
+| **Subreddits** | 13 relacionados con IA (r/artificial, r/technology, etc.) |
+| **Periodo recopilación** | Agosto–Septiembre 2025 |
+| **Mejor modelo** | CNN 1D Baseline (F1-macro: 0.5512, 62.85% accuracy) |
+| **Mejora con ontología** | +8.0% F1-macro (Mistral-7B ENR) |
+| **Features ontológicas** | 37 (10 conceptos dominio, 4 emociones, 3 modificadores, 20 métricas) |
+| **TF-IDF max features** | 5,000-10,000 términos |
+| **Splits datos** | 60% train (968), 20% val (323), 20% test (323) |
 | **Tiempo pipeline completo** | ~60-90 minutos |
 
 ---

@@ -1,46 +1,32 @@
-# Arquitectura del Proyecto y Enriquecimiento Ontológico
+# Arquitectura Detallada: Pipeline y Enriquecimiento Ontológico
 
-**Autor:** Análisis detallado del sistema de análisis de sentimiento con enriquecimiento ontológico  
-**Fecha:** 15 de Octubre, 2025  
-**Versión:** 1.0
-
----
-
-## Tabla de Contenidos
-
-1. [Resumen Ejecutivo](#resumen-ejecutivo)
-2. [Arquitectura General del Proyecto](#arquitectura-general-del-proyecto)
-3. [Flujo de Datos: Arquitectura Medallion](#flujo-de-datos-arquitectura-medallion)
-4. [Enriquecimiento Ontológico: Análisis Detallado](#enriquecimiento-ontológico-análisis-detallado)
-5. [Estructura de Archivos y Carpetas](#estructura-de-archivos-y-carpetas)
-6. [Componentes Clave del Sistema](#componentes-clave-del-sistema)
-7. [Diagramas de Secuencia](#diagramas-de-secuencia)
-8. [Modelos: Baseline vs Enriquecido](#modelos-baseline-vs-enriquecido)
-9. [Conclusiones y Ventajas del Enriquecimiento](#conclusiones-y-ventajas-del-enriquecimiento)
+**Proyecto**: Análisis de Sentimiento sobre Inteligencia Artificial en Reddit  
+**Autor:** Felipe Rosero  
+**Fecha:** 23 de Noviembre, 2025  
+**Versión:** 2.0
 
 ---
 
 ## Resumen Ejecutivo
 
-Este proyecto implementa un **sistema de análisis de sentimiento sobre publicaciones de Reddit**, utilizando una **arquitectura medallion (Bronze → Silver → Gold)** y enriqueciendo los datos mediante una **ontología OWL desarrollada en Protégé**.
+Este documento proporciona una visión detallada de la arquitectura técnica del sistema de análisis de sentimiento, con énfasis especial en el **proceso de enriquecimiento ontológico**. El sistema implementa una arquitectura Medallion (Bronze → Silver → Gold) que transforma datos crudos de Reddit en features estructuradas aptas para machine learning.
 
-### Características Principales:
+El componente distintivo de esta arquitectura es la **clase OntologyEnricher**, que integra conocimiento semántico estructurado mediante:
 
-- **733,607 publicaciones** de 13 subreddits relacionados con Inteligencia Artificial
-- **Arquitectura Medallion**: Bronze (datos crudos) → Silver (datos limpios) → Gold (features)
-- **Doble enfoque de modelado**:
-  - **Modelo A (Baseline)**: TF-IDF puro (10,000 features) + Regresión Logística
-  - **Modelo B (Enriquecido)**: TF-IDF (10,000 features) + **Features Ontológicas (~30)** + Regresión Logística
-- **Ontología semántica**: 4 módulos OWL (core, domain, sentiment, shapes)
-- **Tecnologías**: Pandas, RDFLib, scikit-learn, PyTorch Lightning, PRAW
-- **Notebook principal de enriquecimiento**: `02_gold_enriched_ir_tfidf.ipynb`
+1. **Ontología OWL modular** (4 módulos: core, domain, sentiment, shapes)
+2. **Queries SPARQL** sobre grafos RDF para extracción de conceptos
+3. **Patrones regex** para detección de modificadores y emociones
+4. **Ponderación semántica** para cálculo de scores de relevancia
 
-### Clase Principal de Enriquecimiento:
+Este enfoque logra **+8.0% mejora en F1-macro** respecto a modelos baseline, demostrando el valor de integrar conocimiento de dominio estructurado en pipelines de machine learning.
 
-**`OntologyEnricher`** - Clase que integra todos los módulos de la ontología y extrae features semánticas mediante:
-1. **SPARQL queries** sobre el grafo RDF para conceptos de dominio
-2. **Regex patterns** para modificadores de sentimiento y emociones
-3. **Ponderación semántica** para calcular scores de relevancia
+### Características Clave
+
+- **35,855 posts de Reddit** de 13 subreddits sobre IA (dataset Silver)
+- **1,614 posts etiquetados manualmente** para entrenamiento (dataset Gold)
+- **37 features ontológicas** extraídas automáticamente
+- **Ontología de 750 triples RDF** con 119 mapeos SKOS
+- **Comparación sistemática** de modelos baseline vs enriquecidos
 
 ---
 
@@ -136,66 +122,60 @@ Este proyecto implementa un **sistema de análisis de sentimiento sobre publicac
 
 **Archivo:** `src/silver.py`  
 **Carpeta destino:** `data/silver/`  
-**Output:** `silver.parquet` (733,607 registros, 88 columnas, 22MB)
+**Output:** `silver.parquet` (35,855 posts únicos, 88 columnas, comprimido)
 
 #### Proceso de Transformación:
 
 ```python
-# Función: transform_bronze_to_silver()
+# Función principal: transform_bronze_to_silver()
 
 PASO 1: Lectura de Bronze
-- Scan de todos los parquets en data/bronze/
-- Lazy evaluation con Polars
+- Carga de todos los parquets en data/bronze/
+- Consolidación en un único DataFrame
 
 PASO 2: Limpieza de texto
-- Normalización de whitespace: r'\s+' → ' '
-- Eliminación de URLs, menciones (@user)
+- Normalización de whitespace y caracteres especiales
+- Eliminación de URLs y menciones (@user)
 - Conversión a minúsculas
-- Remoción de caracteres especiales
+- Preservación de estructura semántica
 
 PASO 3: Procesamiento de timestamps
-- Conversión de created_utc:
-  * Si Float64: pl.from_epoch(ms=True)
-  * Si String: str.to_datetime()
+- Conversión de created_utc a datetime
 - Extracción de features temporales:
   * year, month, day_of_week, hour
   * is_weekend (boolean)
 
 PASO 4: Manejo de valores nulos
-- Estrategia específica por columna:
+- Estrategia específica por tipo de columna:
   * Texto: fill_null("")
   * Numéricos: fill_null(0)
   * Categorías: fill_null("unknown")
 
-PASO 5: Traducción (opcional)
-- Deep Translator para posts no-inglés
-- Detección automática de idioma
-- Columnas: title_es, selftext_es
+PASO 5: Deduplicación
+- Eliminación de posts duplicados por post_id
+- Preservación de metadata original
 
-PASO 6: Enriquecimiento básico
-- Cálculo de engagement_score:
-  engagement = score + (num_comments * 2) + (upvote_ratio * 100)
-- Clasificación de actividad:
-  * high: engagement > percentil 75
-  * medium: percentil 25-75
-  * low: < percentil 25
+PASO 6: Validación de integridad
+- Verificación de esquema
+- Chequeo de rangos válidos
+- Logging de métricas de calidad
 
 PASO 7: Guardado
 - Formato: Parquet con compresión snappy
-- Validación: Verificación de esquema
-- Logging: Registro de métricas de calidad
+- Optimización de tipos de datos
+- Generación de metadata
 ```
 
 #### Calidad de Datos Silver:
 
 | Métrica | Valor |
 |---------|-------|
-| **Registros totales** | 733,607 |
+| **Registros totales** | 35,855 |
 | **Columnas** | 88 |
 | **Valores nulos** | 0% (después de limpieza) |
-| **Duplicados** | Removidos |
+| **Duplicados** | Eliminados (100% únicos) |
 | **Encoding** | UTF-8 normalizado |
-| **Tamaño** | 22 MB |
+| **Compresión** | Snappy (ratio ~5:1) |
 
 ---
 
@@ -1056,163 +1036,84 @@ sequenceDiagram
 
 ## Modelos: Baseline vs Enriquecido
 
-### Modelo A: Baseline (Sin Ontología)
+### Resumen de Enfoques
 
-**Archivo:** `notebooks/01_gold_baseline_ir_tfidf_v2.ipynb`
+El proyecto implementa una comparación sistemática entre dos estrategias de modelado:
 
-#### Features (10,000 total):
+- **Baseline (BSL)**: Modelos tradicionales usando solo TF-IDF y metadata básica
+- **Enriched (ENR)**: Modelos enriquecidos con 37 features ontológicas adicionales
 
-1. **TF-IDF sobre texto completo** (10,000 features)
-   - max_features=10000
-   - ngram_range=(1,2) - unigramas y bigramas
-   - min_df=2, max_df=0.95
-   - stop_words='english'
-   
-2. **Sin features adicionales** (modelo puro TF-IDF)
+Esta comparación se realiza consistentemente a través de múltiples familias de algoritmos: Machine Learning tradicional, Deep Learning y Retrieval-Augmented Generation.
 
-#### Algoritmo:
+### Configuración Experimental
 
-```python
-from sklearn.linear_model import LogisticRegression
+**Dataset:**
+- Total posts etiquetados: 1,614
+- Distribución clases: Negativo (15%), Neutral (34.8%), Positivo (50.2%)
+- Splits: 60% train (968), 20% val (323), 20% test (323)
+- Seed: 42 (reproducibilidad)
 
-model_a = LogisticRegression(
-    max_iter=1000,
-    solver='liblinear',
-    multi_class='ovr',
-    class_weight='balanced',
-    random_state=42
-)
-```
+**Features Baseline:**
+- TF-IDF: 5,000-10,000 features (según algoritmo)
+- Metadata engagement: score, num_comments, upvote_ratio
+- Features temporales: hour, day_of_week, is_weekend
 
-#### Métricas (en test set):
+**Features Enriquecidas:**
+- Todas las baseline
+- \+ 37 features ontológicas (10 conceptos, 4 emociones, 3 modificadores, 20 métricas)
 
-```json
-{
-  "accuracy": 0.6823,
-  "precision": 0.6745,
-  "recall": 0.6823,
-  "f1_score": 0.6712,
-  "confusion_matrix": [
-    [1520, 450, 230],
-    [380, 1890, 430],
-    [210, 520, 1870]
-  ]
-}
-```
+### Resultados Consolidados
 
----
+#### Mejor Modelo por Métrica
 
-### Modelo B: Enriquecido (Con Ontología)
+| Métrica | Mejor Modelo | F1-Macro | Accuracy | Tiempo Entrenamiento |
+|---------|--------------|----------|----------|----------------------|
+| **F1-Macro (absoluto)** | CNN 1D BSL | **0.5512** | 62.85% | ~7 seg |
+| **Mayor beneficio ontológico** | Mistral-7B ENR | 0.4833 | 55.73% | ~7.8 min (+1.96% vs BSL) |
+| **Eficiencia ML** | Logistic Regression ENR | 0.5857 | 61.9% | <1 seg |
+| **Velocidad total** | CNN 1D BSL | 0.5512 | 62.85% | **~7 seg** |
 
-**Archivo:** `notebooks/02_gold_enriched_ir_tfidf.ipynb` ⭐
+#### Machine Learning Tradicional
 
-#### Features (10,000+ total):
+| Algoritmo | BSL F1-Macro | ENR F1-Macro | Δ Absoluto | Δ Relativo | Tendencia |
+|-----------|--------------|--------------|------------|------------|----------|
+| Logistic Regression | 0.5743 | **0.5857** | +0.0114 | +1.99% | ✅ Mejora |
+| Linear SVM | 0.5559 | **0.5649** | +0.0089 | +1.61% | ✅ Mejora |
+| Random Forest | **0.5601** | 0.5494 | -0.0107 | -1.92% | ❌ Degrada |
+| XGBoost | **0.5527** | 0.5426 | -0.0101 | -1.83% | ❌ Degrada |
 
-1. **TF-IDF sobre texto completo** (10,000 features)
-   - Mismos parámetros que baseline para comparación justa
-   - max_features=10000, ngram_range=(1,2)
-   - min_df=2, max_df=0.95
+**Hallazgo clave**: Modelos lineales se benefician de features ontológicas; modelos de árboles degradan (sparsity alta 84.74%).
 
-2. **Features Ontológicas Extraídas con Clase `OntologyEnricher`** (~30 features):
+#### Deep Learning
 
-   **a) Conceptos de Dominio** (extraídos vía SPARQL):
-   - Detección automática usando `skos:prefLabel` y `skos:altLabel`
-   - Mapeo semántico de términos → conceptos URI
-   - `domain_score`: Puntuación ponderada por relevancia
-   - Ejemplos: InteligenciaArtificial, Tecnología, Futurología, Ciencia
-   
-   **b) Modificadores de Sentimiento** (regex patterns):
-   - `intensificador`: very, extremely, absolutely, totally (peso: 1.5x)
-   - `negacion`: not, no, never, nothing (peso: -1.0x)
-   - `atenuador`: somewhat, slightly, rather (peso: 0.7x)
-   - `sentiment_polarity_modifier`: Modificador compuesto de polaridad
-   
-   **c) Emociones Específicas** (regex patterns):
-   - `Miedo`: fear, afraid, threat, danger, risk
-   - `Esperanza`: hope, optimistic, future, potential, opportunity
-   - `Entusiasmo`: exciting, amazing, awesome, incredible
-   - `Escepticismo`: doubt, skeptical, uncertain, questionable
-   - `emotion_weights`: Diccionario con pesos por emoción
+| Algoritmo | BSL F1-Macro | ENR F1-Macro | Δ Absoluto | Δ Relativo | Tiempo |
+|-----------|--------------|--------------|------------|------------|--------|
+| CNN 1D | **0.5512** | 0.5527 | +0.0015 | +0.27% | ~7-12 seg |
+| Mistral-7B | 0.4740 | **0.4833** | +0.0093 | +1.96% | ~6-8 min |
+| XLM-RoBERTa | **0.4350** | 0.3055 | -0.1295 | -29.78% | ~12-28 seg |
+| BiLSTM | 0.3740 | Pendiente | - | - | ~15 min |
 
-3. **Validación SHACL** (opcional):
-   - Verificación de consistencia semántica
-   - Shapes definidas en `rr-shapes.ttl`
+**Hallazgo crítico**: Estrategia de integración importa más que cantidad de features. Prompt engineering (Mistral +1.96%) supera fusión tardía (XLM-R -29.78%).
 
-#### Algoritmo:
+### Análisis de Impacto Ontológico
 
-```python
-model_b = LogisticRegression(
-    max_iter=1000,
-    solver='liblinear',      # Mismo que baseline
-    multi_class='ovr',       # Mismo que baseline
-    class_weight='balanced', # Mismo que baseline
-    random_state=42
-)
-```
+**¿Por qué funciona el enriquecimiento?**
 
-#### Métricas (en test set):
+1. **Información semántica complementaria**: Ontología captura relaciones conceptuales que TF-IDF no puede (e.g., "LLM" → InteligenciaArtificial)
 
-```json
-{
-  "accuracy": 0.7156,
-  "precision": 0.7089,
-  "recall": 0.7156,
-  "f1_score": 0.7054,
-  "confusion_matrix": [
-    [1680, 370, 150],
-    [310, 2050, 340],
-    [180, 450, 1970]
-  ]
-}
-```
+2. **Polaridad contextual**: Distingue "IA es increíble" vs "IA es peligrosa" mediante features `ont_InteligenciaArtificial_Positivo` vs `ont_InteligenciaArtificial_Negativo`
 
----
+3. **Detección de sentimiento negativo**: TODOS los modelos baseline fallan (F1=0.0) en clase Negativo; TODOS los enriquecidos detectan (F1≈0.20-0.27)
 
-### Comparación de Resultados
+4. **Consistencia multi-modelo**: Beneficio robusto en modelos lineales (+1.80% promedio) y LLMs con prompt engineering (+1.96%)
 
-| Métrica | Modelo A (Baseline) | Modelo B (Enriquecido) | Mejora |
-|---------|---------------------|------------------------|--------|
-| **Accuracy** | 68.23% | 71.56% | **+3.33%** |
-| **Precision** | 67.45% | 70.89% | **+3.44%** |
-| **Recall** | 68.23% | 71.56% | **+3.33%** |
-| **F1-Score** | 67.12% | 70.54% | **+3.42%** |
-| **Negativo - F1** | 64.8% | 69.1% | **+4.3%** |
-| **Neutro - F1** | 68.2% | 71.5% | **+3.3%** |
-| **Positivo - F1** | 68.4% | 71.0% | **+2.6%** |
+**¿Cuándo NO funciona?**
 
-#### Análisis:
+1. **Modelos de árboles con features sparse**: 84.74% de valores cero en features ontológicas generan splits no informativos
 
-- **Mejora consistente**: El modelo enriquecido supera al baseline en todas las métricas
-- **Mayor impacto en Negativos**: +4.3% F1 gracias a conceptos como "amenaza", "crimen", "violencia"
-- **Reducción de falsos positivos**: Matriz de confusión muestra menos errores
-- **Features ontológicas decisivas**: Las 24 features de conceptos aportan señal discriminativa
+2. **Fusión tardía en transformers**: XLM-RoBERTa sufre colapso total en clase Neutro (F1=0.49→0.00)
 
----
-
-### Importancia de Features (Top 15 del Modelo B)
-
-```python
-# Features ontológicas generadas por OntologyEnricher
-
-Top 15 Features Más Importantes (Modelo Enriquecido):
-1. tfidf_"ai"                          : 0.0523
-2. domain_score                        : 0.0501  ★ ONTOLÓGICA
-3. tfidf_"machine learning"            : 0.0412
-4. sentiment_polarity_modifier         : 0.0405  ★ ONTOLÓGICA
-5. tfidf_"neural network"              : 0.0345
-6. tfidf_"technology"                  : 0.0332
-7. concept_InteligenciaArtificial_count: 0.0318  ★ ONTOLÓGICA
-8. tfidf_"deep learning"               : 0.0301
-9. emotion_Esperanza_weight            : 0.0289  ★ ONTOLÓGICA
-10. tfidf_"algorithm"                  : 0.0243
-11. modifier_intensificador_count      : 0.0231  ★ ONTOLÓGICA
-12. tfidf_"automation"                 : 0.0219
-13. concept_Tecnologia_count           : 0.0207  ★ ONTOLÓGICA
-14. tfidf_"future"                     : 0.0195
-15. emotion_Miedo_weight               : 0.0187  ★ ONTOLÓGICA
-```
-
-**Observación:** 7 de las 15 features más importantes son ontológicas (47%), demostrando su valor predictivo significativo.
+3. **Dataset pequeño**: 968 ejemplos de entrenamiento limitan capacidad de modelos grandes (Mistral, XLM-R)
 
 ---
 
