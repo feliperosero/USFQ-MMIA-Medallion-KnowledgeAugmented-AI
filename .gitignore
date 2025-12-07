@@ -101,3 +101,7 @@ ejemplos/
 *.safetensors
 checkpoints/
 outputs/checkpoints*/
+
+# Deprecated and Poster folders - excluded from versioning
+Deprecated/
+Documents/Poster/

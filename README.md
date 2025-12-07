@@ -4,21 +4,25 @@ Tesis de Ingeniería. Análisis comparativo de clasificación de sentimientos en
 
 Este documento es de orientación académica. La información operacional (instalación y ejecución) se encuentra en `Documents/Operations/`.
 
-## Tabla de contenidos
+## Tabla de Contenidos
 
-- Resumen
-- Objetivos y Pregunta de Investigación
-- Estructura del Proyecto
-- Dataset
-- Metodología
-- Resultados
-- Discusión
-- Ejecución del Proyecto
-- Referencias
+1. [Resumen](#resumen)
+2. [Objetivos y Pregunta del Proyecto](#objetivos-y-pregunta-del-proyecto)
+3. [Estructura del Proyecto](#estructura-del-proyecto)
+4. [Dataset](#dataset)
+5. [Metodología](#metodología)
+   - [Arquitectura de Datos](#arquitectura-de-datos)
+   - [Ontología de Dominio](#ontología-de-dominio-diseño-y-construcción)
+   - [Modelos Implementados](#modelos-implementados)
+   - [Nomenclatura](#nomenclatura-del-proyecto)
+6. [Resultados](#resultados)
+7. [Discusión](#discusión)
+8. [Ejecución del Proyecto](#-ejecución-del-proyecto)
+9. [Referencias](#referencias)
 
 ## Resumen
 
-Este proyecto implementa un pipeline de análisis del sentimiento del autor con respecto a la Inteligencia Artifical en posts de Reddit. Se comparan dos enfoques: (i) baseline (varios modelos de ML, DL, RAG); (ii) modelo enriquecido que añade rasgos derivados de una ontología de dominio (RRO). El dataset actual depurado contiene 35,855 posts únicos. La arquitectura de datos sigue el patrón Medallion (Bronze → Silver → Gold). Los resultados, reproducibles a partir de artifacts versionados, se presentan más abajo y se actualizan desde archivos JSON.
+Este proyecto implementa un pipeline de análisis del sentimiento del autor con respecto a la Inteligencia Artificial en posts de Reddit. Se comparan dos enfoques: (i) baseline (modelos ML, DL y RAG sin conocimiento de dominio); (ii) modelo enriquecido que añade rasgos derivados de una ontología de dominio (RRO, Reddit Representation Ontology). El dataset depurado contiene 35,855 posts únicos, de los cuales 1,614 fueron etiquetados manualmente para entrenamiento. La arquitectura de datos sigue el patrón Medallion (Bronze → Silver → Gold). Todos los resultados son reproducibles a partir de artifacts versionados y scripts automatizados con Make.
 
 
 ## Objetivos y Pregunta del proyecto
@@ -111,7 +115,7 @@ Este es el dataset base que contiene todos los posts recopilados de Reddit, limp
 - **Origen**: Reddit API mediante librería PRAW [19][20]
 - **Periodo de recopilación**: Agosto–Septiembre 2025
 - **Contenido**: 35,855 posts únicos de subreddits tecnológicos
-- **Información incluida**: 
+- **Información incluida**:
   - Título y texto del post
   - Metadata (autor, fecha, subreddit)
   - Métricas de engagement (upvotes, comentarios)
@@ -123,7 +127,7 @@ Este es el dataset base que contiene todos los posts recopilados de Reddit, limp
 #### **Dataset Gold** (Datos Enriquecidos con Ontología)
 Esta versión enriquecida toma los 1,614 posts etiquetados y les agrega **37 características semánticas** derivadas de una ontología de dominio sobre inteligencia artificial.
 
-- **Archivo**: `data/gold/ggold_enriched_ontology.parquet` (3.1 MB)
+- **Archivo**: `data/gold/gold_enriched_ontology.parquet` (3.1 MB)
 - **Posts anotados**: 1,614 posts clasificados manualmente
 - **Características adicionales**: 37 features ontológicas que capturan:
   - **Conceptos de dominio** (10 features): Detecta menciones de IA, machine learning, datos, algoritmos, robots, automatización, ética, innovación, tecnología y futuro
@@ -149,7 +153,7 @@ Esta versión enriquecida toma los 1,614 posts etiquetados y les agrega **37 car
 | **Columnas** | 88 (básicas) | 127 (básicas + 37 ontológicas + 2 auxiliares) |
 | **Features ontológicas** | ❌ No incluye | ✅ 37 features semánticas |
 | **Uso típico** | Modelos tradicionales (TF-IDF, SVM) | Modelos enriquecidos con conocimiento |
-| **Mejora observada** | Baseline | +9.55% en F1-macro vs baseline |
+| **Mejora observada** | Baseline | Variable según modelo (+1.96% Mistral, -29% XLM-R) |
 
 **📖 Para más detalles**: Consulta la guía completa en [`Documents/Operations/USO_DATASET_ENRIQUECIDO.md`](Documents/Operations/USO_DATASET_ENRIQUECIDO.md)
 
@@ -158,6 +162,10 @@ Esta versión enriquecida toma los 1,614 posts etiquetados y les agrega **37 car
 ## Metodología
 
 ### Arquitectura de Datos
+
+![Arquitectura del Sistema - Medallion + Ontología](reports/architecture_spanish.png)
+
+*Figura: Arquitectura completa del sistema mostrando el flujo de datos desde Reddit API hasta los modelos de clasificación, incluyendo el enriquecimiento ontológico.*
 
 El proyecto implementa una **arquitectura Medallion** [15], un patrón estándar de la industria para pipelines de datos escalables y evolutivos. Este enfoque organiza los datos en tres capas progresivas de refinamiento, garantizando trazabilidad, reproducibilidad y calidad incremental.
 
@@ -496,10 +504,10 @@ La siguiente tabla muestra el ranking de todos los modelos evaluados, ordenados 
 
 | Ranking | Modelo | Enfoque | F1-Macro | Accuracy | Tiempo Entrenamiento |
 |---------|--------|---------|----------|----------|----------------------|
-| 🥇 1º | CNN 1D | BSL | **0.5512** | 62.85% | ~7 seg |
-| 🥈 2º | CNN 1D | ENR | **0.5527** | 60.06% | ~12 seg |
-| 3º | Logistic Regression | BSL | 0.562 | 61.9% | <1 seg |
-| 4º | Logistic Regression | ENR | 0.554 | 57.6% | <1 seg |
+| 🥇 1º | Logistic Regression | ENR | **0.5857** | 57.6% | <1 seg |
+| 🥈 2º | Logistic Regression | BSL | **0.5743** | 61.9% | <1 seg |
+| 3º | CNN 1D | ENR | 0.5527 | 60.06% | ~12 seg |
+| 4º | CNN 1D | BSL | 0.5512 | 62.85% | ~7 seg |
 | 5º | Mistral-7B | ENR | 0.4833 | 55.73% | ~7.8 min |
 | 6º | Mistral-7B | BSL | 0.4740 | 58.20% | ~6.2 min |
 | 7º | XLM-RoBERTa | BSL | 0.4350 | 47.99% | ~12 seg |
@@ -507,9 +515,10 @@ La siguiente tabla muestra el ranking de todos los modelos evaluados, ordenados 
 | 9º | XLM-RoBERTa | ENR | 0.3055 | 46.13% | ~28 seg |
 
 **Hallazgos clave:**
-- **CNN 1D logra el mejor desempeño** (F1=0.55) con tiempos de entrenamiento extremadamente rápidos
-- **Features ontológicas tienen impacto variable**: mejoran Mistral (+1.96%), marginal en CNN (+0.27%), pero empeoran XLM-RoBERTa (-29.78%)
-- **Modelos tradicionales (LR) son competitivos** frente a arquitecturas complejas, con entrenamiento instantáneo
+- **Logistic Regression ENR logra el mejor desempeño** (F1=0.5857) con entrenamiento instantáneo
+- **La ontología mejora modelos lineales**: LR ENR supera a LR BSL en +1.99%
+- **CNN 1D es competitivo** (F1=0.55) con tiempos de entrenamiento en segundos
+- **Features ontológicas tienen impacto variable**: mejoran LR (+1.99%) y Mistral (+1.96%), pero empeoran XLM-RoBERTa (-29.78%)
 - **Dataset pequeño (968 train) limita severamente** el potencial de modelos grandes como Mistral y XLM-RoBERTa
 
 ### Resultados por Familia de Modelos
@@ -519,13 +528,13 @@ La siguiente tabla muestra el ranking de todos los modelos evaluados, ordenados 
 Los modelos de ML tradicional utilizan representación TF-IDF del texto combinada con clasificadores lineales o basados en árboles:
 
 **Logistic Regression:**
-- **Baseline (BSL)**: F1-Macro = 0.562, Accuracy = 61.9%
-- **Enriched (ENR)**: F1-Macro = 0.554, Accuracy = 57.6%
-- **Diferencia**: -0.008 F1-Macro (-1.4%)
-- **Análisis**: Las 37 features ontológicas no mejoran el desempeño en modelos lineales simples. La versión baseline es más efectiva y eficiente.
+- **Baseline (BSL)**: F1-Macro = 0.5743, Accuracy = 61.9%
+- **Enriched (ENR)**: F1-Macro = 0.5857, Accuracy = 57.6%
+- **Diferencia**: +0.0114 F1-Macro (+1.99%)
+- **Análisis**: Las 37 features ontológicas mejoran el desempeño en modelos lineales. La versión enriquecida es el **mejor modelo del proyecto**.
 
 **Random Forest, XGBoost, SVM:**
-- Resultados similares a Logistic Regression
+- Los modelos basados en árboles muestran ligera degradación con features ontológicas (-1.88% promedio)
 - Tiempos de entrenamiento: <1 minuto
 - Ventaja: Interpretabilidad y rapidez de entrenamiento
 
@@ -539,7 +548,7 @@ Los modelos de deep learning procesan el texto de manera secuencial o convolucio
 - **Baseline (BSL)**: F1-Macro = 0.5512, Accuracy = 62.85% (~7 seg)
 - **Enriched (ENR)**: F1-Macro = 0.5527, Accuracy = 60.06% (~12 seg)
 - **Diferencia**: +0.0015 F1-Macro (+0.27%)
-- **Análisis**: Arquitectura multi-kernel inspirada en Kim (2014). La ontología aporta mejora marginal. Clase Neutro mejora +13.2% F1 con features ontológicas, pero Positivo empeora -7.4%. Es el **modelo más eficiente del proyecto** (mejor F1, entrenamiento en segundos).
+- **Análisis**: Arquitectura multi-kernel inspirada en Kim (2014). La ontología aporta mejora marginal. Clase Neutro mejora +13.2% F1 con features ontológicas, pero Positivo empeora -7.4%. Es el **modelo Deep Learning más eficiente** del proyecto (mejor F1 entre DL, entrenamiento en segundos).
 
 **Resultados por clase (CNN BSL):**
 - Negativo: F1=0.49, Precision=0.60, Recall=0.41
@@ -595,14 +604,16 @@ Los modelos RAG combinan recuperación de información con generación de lengua
 ### Conclusiones Generales
 
 **Desempeño por enfoque:**
-- **Mejor modelo absoluto**: CNN 1D Baseline (F1=0.5512, 62.85% accuracy)
-- **Mayor beneficio de ontología**: Mistral-7B ENR (+1.96% F1-Macro)
+- **Mejor modelo absoluto**: Logistic Regression ENR (F1=0.5857, <1 seg entrenamiento)
+- **Mayor beneficio de ontología**: LR ENR (+1.99%) y Mistral-7B ENR (+1.96%)
 - **Peor integración ontológica**: XLM-RoBERTa ENR (-29.78% F1-Macro)
 
 **Impacto de features ontológicas:**
-1. ✅ **Positivo en LLMs con prompt engineering** (Mistral +1.96%)
-2. ⚠️ **Marginal en CNNs con fusión** (CNN +0.27%)
-3. ❌ **Negativo en transformers con fusión tardía** (XLM-R -29.78%)
+1. ✅ **Positivo en modelos lineales** (LR +1.99%)
+2. ✅ **Positivo en LLMs con prompt engineering** (Mistral +1.96%)
+3. ⚠️ **Marginal en CNNs con fusión** (CNN +0.27%)
+4. ❌ **Negativo en transformers con fusión tardía** (XLM-R -29.78%)
+5. ❌ **Negativo en modelos basados en árboles** (RF, XGB -1.88% promedio)
 
 **Factores limitantes:**
 - Dataset pequeño (968 ejemplos de entrenamiento) limita severamente modelos grandes
@@ -610,22 +621,38 @@ Los modelos RAG combinan recuperación de información con generación de lengua
 - Estrategia de integración ontológica es más crítica que cantidad de features
 
 **Recomendaciones:**
-- **Para producción**: CNN 1D Baseline (mejor balance desempeño/velocidad)
-- **Para investigación**: Mistral ENR (mejor aprovechamiento de ontología)
+- **Para producción**: Logistic Regression ENR (mejor desempeño, entrenamiento instantáneo)
+- **Para investigación con LLMs**: Mistral ENR (mejor aprovechamiento de ontología en modelos grandes)
+- **Alternativa eficiente**: CNN 1D BSL (F1=0.55, entrenamiento en 7 segundos)
 - **Evitar**: XLM-RoBERTa ENR (degradación severa con fusión tardía)
 
 ## Discusión
 
-Los resultados deben interpretarse considerando el desbalance de clases y la naturaleza de los rasgos ontológicos. La métrica F1-macro es prioritaria para evaluar el balance entre clases.
+Los resultados de este estudio revelan patrones importantes sobre la integración de conocimiento ontológico en modelos de clasificación de sentimiento:
 
-## Ejecución del Proyecto
+### Impacto Diferenciado por Arquitectura
 
-- Versiones de Python y librerías: ver `requirements.txt` y `Documents/Operations/environment-setup.md`.
-- Comandos de ejecución: ver `Documents/Operations/deployment.md` y `Documents/Operations/environment-setup.md`.
-- Artifacts versionados en `artifacts/`.
-- Semillas: se recomienda `random_state = 42` de forma consistente.
+El enriquecimiento ontológico no beneficia uniformemente a todos los modelos. Los **modelos lineales simples** (Logistic Regression, SVM) muestran mejoras modestas (+1-2%), mientras que los **modelos basados en árboles** (Random Forest, XGBoost) experimentan ligera degradación. Este comportamiento sugiere que las features ontológicas aportan información redundante cuando el modelo ya captura patrones léxicos efectivos mediante TF-IDF.
 
-## 🚀 Ejecución del Proyecto con Make
+### Estrategia de Integración como Factor Crítico
+
+El contraste más notable se observa en transformers: **Mistral-7B mejora +1.96%** con prompt engineering, mientras que **XLM-RoBERTa colapsa -29.78%** con fusión tardía. Esto indica que la forma de integrar el conocimiento semántico es más determinante que la cantidad de features. El prompt engineering preserva la coherencia textual, mientras que la concatenación de vectores introduce ruido en representaciones ya optimizadas.
+
+### Limitaciones del Dataset
+
+El tamaño reducido del dataset (968 ejemplos de entrenamiento) limita severamente el potencial de modelos grandes. Con un ratio de 287,190:1 entre parámetros y ejemplos en XLM-RoBERTa, el riesgo de overfitting es crítico. Los modelos más simples (CNN, LR) demuestran mayor robustez en este escenario.
+
+### Desbalance de Clases
+
+La distribución asimétrica (50% Positivo, 35% Neutro, 15% Negativo) afecta consistentemente la detección de la clase minoritaria. La métrica F1-macro, al ponderar equitativamente las clases, refleja mejor el desempeño real del sistema que la accuracy.
+
+### Implicaciones para Investigación Futura
+
+1. **Aumentar dataset**: Más ejemplos etiquetados permitirían aprovechar mejor modelos grandes
+2. **Explorar integración temprana**: Fusión de ontología en capas intermedias de transformers
+3. **Ontologías dinámicas**: Actualización automática con términos emergentes del dominio
+
+## 🚀 Ejecución del Proyecto
 
 ### Instalación Rápida
 
@@ -654,8 +681,8 @@ make gold                # Enriquecimiento ontológico (37 features)
 
 **Modelos individuales (ML - rápidos, <1 minuto)**:
 ```bash
-make bsl-ml-lr           # Logistic Regression baseline
-make enr-ml-lr           # Logistic Regression con ontología (MEJOR ML, F1=0.5857)
+make bsl-ml-lr           # Logistic Regression baseline (F1=0.5743)
+make enr-ml-lr           # Logistic Regression con ontología (MEJOR MODELO, F1=0.5857)
 make bsl-ml-rf           # Random Forest baseline
 make enr-ml-rf           # Random Forest con ontología
 make bsl-ml-xgb          # XGBoost baseline
@@ -664,11 +691,11 @@ make bsl-ml-svm          # SVM baseline
 
 **Modelos Deep Learning (7 seg - 15 min)**:
 ```bash
-make bsl-dl-cnn          # CNN 1D baseline (MEJOR MODELO, F1=0.5512, ~7 seg)
-make enr-dl-cnn          # CNN 1D con ontología (~12 seg)
+make bsl-dl-cnn          # CNN 1D baseline (F1=0.5512, ~7 seg)
+make enr-dl-cnn          # CNN 1D con ontología (F1=0.5527, ~12 seg)
 make bsl-dl-bilstm       # BiLSTM baseline (~15 min)
 make bsl-dl-mistral      # Mistral-7B LoRA baseline (~6 min, requiere GPU)
-make enr-dl-mistral      # Mistral-7B con ontología (~8 min)
+make enr-dl-mistral      # Mistral-7B con ontología (F1=0.4833, ~8 min)
 make bsl-dl-xlmr         # XLM-RoBERTa baseline (~12 seg)
 make enr-dl-xlmr         # XLM-RoBERTa con ontología (⚠️ NO usar, F1 colapsa -29%)
 ```
@@ -714,7 +741,7 @@ make help                    # Ver todos los comandos disponibles
 ### Ejemplos de Uso Común
 
 ```bash
-# Caso 1: Solo quiero el mejor modelo ML
+# Caso 1: Entrenar el mejor modelo (Logistic Regression con ontología)
 make gold                # Generar features ontológicas
 make enr-ml-lr          # Entrenar LR con ontología (F1=0.5857, <1 seg)
 
@@ -723,7 +750,7 @@ make bsl-dl-cnn         # CNN sin ontología (F1=0.5512, ~7 seg)
 make enr-dl-cnn         # CNN con ontología (F1=0.5527, ~12 seg)
 
 # Caso 3: Reproducir todos los experimentos de la tesis
-make run-all-models     # Ejecuta 20 modelos completos (~1.5 horas)
+make run-all-models     # Ejecuta todos los modelos (~1.5 horas)
 
 # Caso 4: Pipeline completo desde cero
 make bronze             # Ingesta (30 min, requiere credenciales Reddit)
