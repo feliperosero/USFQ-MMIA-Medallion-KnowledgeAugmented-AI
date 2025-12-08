@@ -1,18 +1,53 @@
 cff-version: 1.2.0
-message: "Si utiliza este trabajo, por favor cite el siguiente recurso."
-title: "Análisis de Sentimiento en Reddit con Enriquecimiento Ontológico"
+message: "Si utiliza este trabajo en su investigación, por favor cite el siguiente recurso."
+title: "Enriquecimiento ontológico para análisis de sentimiento multilingüe: arquitectura de datos y evaluación con modelos ML, DL y LLM"
 authors:
-  - family-names: Rosero
-    given-names: Felipe
-version: "0.1.0"
+  - family-names: Rosero Polo
+    given-names: William Felipe
+    email: froserop@estud.usfq.edu.ec
+    affiliation: "Universidad San Francisco de Quito - Maestría en Inteligencia Artificial (MMIA)"
+    orcid: "0009-0007-3575-4493"
+version: "1.0.0"
+date-released: "2025-12-13"
 license: MIT
-doi: ""
-url: "https://github.com/feliperosero/analisis_sentimental_reddit"
-abstract: "Este proyecto desarrolla un pipeline avanzado para el análisis de sentimiento en publicaciones de Reddit, comparando un modelo baseline basado en TF-IDF con un modelo enriquecido mediante ontologías específicas del dominio. La arquitectura sigue el patrón Medallion, priorizando la reproducibilidad y la integración de conocimiento semántico para mejorar la precisión y la interpretabilidad."
+repository-code: "https://github.com/feliperosero/USFQ-MMIA-Medallion-KnowledgeAugmented-AI"
+url: "https://github.com/feliperosero/USFQ-MMIA-Medallion-KnowledgeAugmented-AI"
+type: software
+abstract: >
+  Este trabajo aborda los desafíos del análisis de sentimiento en textos informales y multilingües,
+  particularmente en discusiones sobre inteligencia artificial en Reddit. Se integra una ontología
+  modular en OWL 2 dentro de una arquitectura de datos tipo Medallion (Bronze-Silver-Gold),
+  generando un dataset enriquecido con características semánticas derivadas de un grafo RDF
+  validado mediante SHACL. Se compara el rendimiento de modelos de aprendizaje automático clásico
+  (Logistic Regression, Random Forest, XGBoost), Deep Learning (CNN1D) y LLMs (Mistral-7B)
+  aplicados sobre datos con y sin enriquecimiento ontológico. Los resultados muestran mejoras
+  de hasta +4.43% en F1-macro para modelos lineales y efectos positivos en LLMs, especialmente
+  en clases minoritarias. La ontología alcanza 94.92% de cobertura sobre el dataset Gold.
 keywords:
   - sentiment analysis
-  - reddit
-  - ontology
+  - ontology enrichment
+  - knowledge graphs
+  - multilingual NLP
+  - Reddit
+  - Medallion architecture
+  - OWL 2
+  - SHACL validation
   - machine learning
-  - tf-idf
+  - deep learning
+  - large language models
+  - TF-IDF
+  - Mistral-7B
+  - semantic features
   - reproducibility
+preferred-citation:
+  type: thesis
+  title: "Enriquecimiento ontológico para análisis de sentimiento multilingüe: arquitectura de datos y evaluación con modelos ML, DL y LLM"
+  authors:
+    - family-names: Rosero Polo
+      given-names: William Felipe
+  thesis-type: "Trabajo de titulación de posgrado"
+  institution:
+    name: "Universidad San Francisco de Quito"
+    department: "Colegio de Posgrados - Maestría en Inteligencia Artificial"
+  year: 2025
+  month: 12
