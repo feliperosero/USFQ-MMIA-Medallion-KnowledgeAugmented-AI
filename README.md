@@ -1,6 +1,6 @@
-# Análisis de Sentimiento en Reddit con Enriquecimiento Ontológico
+# Enriquecimiento ontológico para análisis de sentimiento multilingüe: arquitectura de datos y evaluación con modelos ML, DL y LLM
 
-Tesis de Ingeniería. Análisis comparativo de clasificación de sentimientos en posts de Reddit usando TF-IDF baseline y TF-IDF con rasgos ontológicos (RRO, Reddit Representation Ontology).
+**Autor**: William Felipe Rosero Polo
 
 Este documento es de orientación académica. La información operacional (instalación y ejecución) se encuentra en `Documents/Operations/`.
 
